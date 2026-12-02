@@ -30,6 +30,7 @@
 |---|---|---|---|
 | 스토리 맵 핀 이동 연출 | `plans/story-map-pin-move/` | v0.28 | **회사에 내는 본 문서는 핵심 기획서 `core.md`**(2~3쪽, 규칙 12개). `spec.md`는 참고 자료, 아트·사운드 전달사항은 `delivery.md`. 계산 공식·상태 전이표·로그·툴 조작 수치 같은 구현 몫은 쓰지 않는다. 구현 규칙은 부록 G |
 | 맵 이동 연출 편집 툴 | `plans/map-move-tool/` | v0.28 | 검사는 오류만(경고 없음). 단축키는 부록 C, 편집 조작 세부는 부록 D, 검증·미결은 부록 E. 사용 안내 문서는 없앴다 |
+| 카메라 액션 전환 타입 | `plans/camera-transition/` | v0.1 | 기존 카메라 액션에 전환(FADE·DISSOLVE·WHIP) 추가. 시간 방식(A/B/C) 미정. 기획서 https://claude.ai/artifact/MaipWPDexcVpE9srBbKkFm |
 
 ### 기획 요약 (스토리 맵 핀 이동 연출)
 스토리 중 배경 지도 위에서 핀(Actor)이 경로를 따라 이동하며 위치 정보를 보여주는 연출. 장소 마크, 이어가기(앞 연출 끝 상태에서 시작), 스토리 행의 열 2개(`map_scene_resource_id`, `map_close`)로 맵 열기·닫기, 속도 프리셋, 출발 조건, 자동 곡선 + 베지어 핸들.
