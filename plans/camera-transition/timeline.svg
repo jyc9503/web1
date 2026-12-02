@@ -1,0 +1,30 @@
+<svg viewBox="0 0 880 300" role="img" aria-label="시간 600ms 예시. 지연시간 뒤 0ms에 전환 시작. 페이드는 240ms 어두워짐, 120ms 유지, 240ms 밝아짐이고 유지 시작에 순간이동. 디졸브는 0ms에 이전 화면을 캡처하고 순간이동한 뒤 600ms 동안 겹쳐 바뀜. 휩은 300ms 번짐이 커지고 순간이동 뒤 300ms 풀림">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+  <text class="sm" x="170" y="28">지연시간</text>
+  <text class="sm" x="260" y="28" text-anchor="middle">0ms</text>
+  <text class="sm" x="545" y="28" text-anchor="middle">300</text>
+  <text class="sm" x="830" y="28" text-anchor="middle">600ms (= 시간)</text>
+  <path class="e" d="M170 40H840" marker-end="url(#ar)"/>
+  <path class="e" d="M260 36V270" stroke-dasharray="3 4"/>
+  <path class="e" d="M830 36V270" stroke-dasharray="3 4"/>
+
+  <text x="10" y="82">FADE 페이드</text><text class="sm" x="10" y="99">40 / 20 / 40</text>
+  <rect class="n" x="170" y="62" width="84" height="42" rx="6" stroke-dasharray="4 3"/>
+  <rect class="n start" x="260" y="62" width="226" height="42" rx="6"/><text x="373" y="88" text-anchor="middle">어두워짐 240</text>
+  <rect class="n mid" x="490" y="62" width="110" height="42" rx="6"/><text x="545" y="88" text-anchor="middle">가림 120</text>
+  <rect class="n start" x="604" y="62" width="226" height="42" rx="6"/><text x="717" y="88" text-anchor="middle">밝아짐 240</text>
+  <path d="M490 54V112" stroke="var(--crit)" stroke-width="2.5"/>
+
+  <text x="10" y="152">DISSOLVE 디졸브</text><text class="sm" x="10" y="169">0 / 0 / 100</text>
+  <rect class="n" x="170" y="132" width="84" height="42" rx="6" stroke-dasharray="4 3"/>
+  <rect class="n start" x="260" y="132" width="570" height="42" rx="6"/><text x="545" y="158" text-anchor="middle">이전 화면 캡처가 600 동안 사라지며 새 화면이 드러남</text>
+  <path d="M262 124V182" stroke="var(--crit)" stroke-width="2.5"/>
+
+  <text x="10" y="222">WHIP 휩</text><text class="sm" x="10" y="239">50 / 0 / 50</text>
+  <rect class="n" x="170" y="202" width="84" height="42" rx="6" stroke-dasharray="4 3"/>
+  <rect class="n start" x="260" y="202" width="283" height="42" rx="6"/><text x="401" y="228" text-anchor="middle">이동 방향으로 번짐 커짐 300</text>
+  <rect class="n start" x="547" y="202" width="283" height="42" rx="6"/><text x="688" y="228" text-anchor="middle">번짐 풀림 300</text>
+  <path d="M545 194V252" stroke="var(--crit)" stroke-width="2.5"/>
+
+  <path d="M170 288H190" stroke="var(--crit)" stroke-width="2.5"/><text class="sm" x="196" y="292">순간이동 시점: 카메라가 목표 위치·줌으로 바로 바뀐다</text>
+</svg>
