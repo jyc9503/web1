@@ -75,4 +75,4 @@
 (아직 없음)
 
 ### 툴·데이터 구조 (`tools-data/`)
-(아직 없음)
+- 2026-12-17 [대화 씬 데이터의 일반적인 계층](tools-data/2026-12-17-dialogue-data-hierarchy.md)
