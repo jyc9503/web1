@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대화 연출 데이터 지도</title>
+<meta name="claude:search" content="대화 장면을 만드는 데이터인 노드, 큐, 타임라인이 어떻게 맞물리는지 보여주는 도식 모음. 전체 계층, 대사 층과 연출 층이 만나는 자리, 노드 흐름, 평면형과 분리형 비교를 그림 네 장으로 설명한다. 라이트와 다크 테마를 지원하는 읽기용 페이지다. 다이어그램, 데이터 구조도, 컷신 파이프라인 도식으로도 부를 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* layout idea: 한 열 카드, 그림 한 장에 주장 하나. 대사 층(청록) / 연출 층(장미) / 연결(황) 색으로 층을 구분한다. */
+  :root {
+    --bg: #f3f6f8;
+    --surface: #ffffff;
+    --ink: #14202b;
+    --muted: #566676;
+    --line: #cbd5de;
+    --teal: #0b7f84;
+    --teal-tint: #dff3f3;
+    --rose: #c0245a;
+    --rose-tint: #fbe3ec;
+    --amber: #9a5700;
+    --amber-tint: #fff0d1;
+    --gray-tint: #e9eef2;
+    --font-display: "IBM Plex Sans KR", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-body: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Nanum Gothic", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1620;
+      --surface: #16212d;
+      --ink: #e7eef5;
+      --muted: #9db0c2;
+      --line: #2c3b4b;
+      --teal: #4fd1d4;
+      --teal-tint: #123a3d;
+      --rose: #ff7aa6;
+      --rose-tint: #3f1827;
+      --amber: #ffc24d;
+      --amber-tint: #3d2c0a;
+      --gray-tint: #1e2b39;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0e1620;
+    --surface: #16212d;
+    --ink: #e7eef5;
+    --muted: #9db0c2;
+    --line: #2c3b4b;
+    --teal: #4fd1d4;
+    --teal-tint: #123a3d;
+    --rose: #ff7aa6;
+    --rose-tint: #3f1827;
+    --amber: #ffc24d;
+    --amber-tint: #3d2c0a;
+    --gray-tint: #1e2b39;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 16px 56px; display: flex; flex-direction: column; gap: 28px; }
+  h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; }
+  h1 { font-size: 26px; line-height: 1.3; }
+  h2 { font-size: 18px; line-height: 1.4; }
+  p { margin: 0; }
+  .lede { color: var(--muted); margin-top: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+  .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .d-teal { background: var(--teal); }
+  .d-rose { background: var(--rose); }
+  .d-amber { background: var(--amber); }
+  .d-gray { background: var(--line); }
+
+  section { display: flex; flex-direction: column; gap: 12px; }
+  figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 12px 12px; }
+  figure svg { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+  figcaption { margin-top: 10px; padding: 0 4px; color: var(--muted); font-size: 13.5px; }
+
+  /* SVG 부품 */
+  svg text { font-family: var(--font-body); fill: var(--ink); font-size: 12px; }
+  svg .t { font-size: 13px; font-weight: 700; }
+  svg .s { font-size: 11px; fill: var(--muted); }
+  svg .b { font-weight: 700; }
+  svg .tt { fill: var(--teal); }
+  svg .tr { fill: var(--rose); }
+  svg .ta { fill: var(--amber); }
+  svg .mono { font-family: var(--font-mono); font-size: 11px; }
+  svg .big { font-size: 17px; font-weight: 700; }
+  svg .box { fill: var(--gray-tint); stroke: var(--line); stroke-width: 1.5; }
+  svg .tbox { fill: var(--teal-tint); stroke: var(--teal); stroke-width: 1.5; }
+  svg .rbox { fill: var(--rose-tint); stroke: var(--rose); stroke-width: 1.5; }
+  svg .abox { fill: var(--amber-tint); stroke: var(--amber); stroke-width: 1.5; }
+  svg .layer-t { fill: none; stroke: var(--teal); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg .layer-r { fill: none; stroke: var(--rose); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  svg .lane { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+  svg .cell { fill: var(--surface); stroke: var(--line); stroke-width: 1; }
+  svg .hd-t { fill: var(--teal-tint); stroke: var(--teal); stroke-width: 1; }
+  svg .hd-r { fill: var(--rose-tint); stroke: var(--rose); stroke-width: 1; }
+  svg .ln { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+  svg .ln-a { fill: none; stroke: var(--amber); stroke-width: 2; }
+  svg .bar { fill: var(--rose); opacity: 0.55; }
+  svg .mk-i { fill: var(--muted); }
+  svg .mk-a { fill: var(--amber); }
+
+  .recall { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .recall li { background: var(--surface); border: 1px solid var(--line); border-left-width: 5px; border-radius: 10px; padding: 10px 14px; }
+  .recall .k { font-family: var(--font-display); font-weight: 600; }
+  .recall .t { border-left-color: var(--teal); }
+  .recall .r { border-left-color: var(--rose); }
+  .recall .a { border-left-color: var(--amber); }
+  .recall span.v { color: var(--muted); display: block; font-size: 13.5px; }
+  .foot { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>대화 연출 데이터 지도</h1>
+    <p class="lede">노드, 큐, 타임라인이 스토리를 풀어내는 데 어떻게 맞물리는지 그림 네 장으로 본다.</p>
+    <div class="legend" aria-label="색 범례">
+      <span class="chip"><i class="dot d-teal"></i>대사 층 (노드)</span>
+      <span class="chip"><i class="dot d-rose"></i>연출 층 (큐·타임라인)</span>
+      <span class="chip"><i class="dot d-amber"></i>두 층의 연결</span>
+      <span class="chip"><i class="dot d-gray"></i>그 밖</span>
+    </div>
+  </header>
+
+  <!-- 그림 1 -->
+  <section>
+    <h2>1. 전체 구조</h2>
+    <figure>
+      <svg viewBox="0 0 360 516" role="img" aria-label="퀘스트가 대화 묶음을 부르고, 대화 묶음 안의 노드가 흐름을 만들며, 노드에 큐나 타임라인이 붙고, 연출이 끝나면 시그널이 노드 쪽으로 돌아오는 구조도">
+        <defs>
+          <marker id="f1i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-i"/></marker>
+          <marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-a"/></marker>
+        </defs>
+
+        <rect class="box" x="30" y="8" width="300" height="50" rx="10"/>
+        <text class="t" x="180" y="30" text-anchor="middle">퀘스트·콘텐츠</text>
+        <text class="s" x="180" y="47" text-anchor="middle">진행 상태 · 조건 · 보상</text>
+
+        <path class="ln" d="M120 60V88" marker-end="url(#f1i)"/>
+        <text class="s" x="128" y="78">호출</text>
+        <path class="ln" d="M240 88V60" marker-end="url(#f1i)"/>
+        <text class="s" x="248" y="78">결과</text>
+
+        <rect class="box" x="30" y="90" width="300" height="48" rx="10"/>
+        <text class="t" x="180" y="111" text-anchor="middle">대화 묶음</text>
+        <text class="s" x="180" y="128" text-anchor="middle">한 번의 대화 씬 · 참가자 · 진입 조건</text>
+
+        <path class="ln" d="M180 140V166" marker-end="url(#f1i)"/>
+        <text class="s" x="188" y="158">포함</text>
+
+        <rect class="layer-t" x="14" y="168" width="332" height="124" rx="12"/>
+        <text class="s tt b" x="28" y="187">대사 층 · 노드</text>
+        <rect class="tbox" x="28" y="198" width="88" height="48" rx="8"/>
+        <text class="t" x="72" y="219" text-anchor="middle">대사</text>
+        <text class="s" x="72" y="236" text-anchor="middle">말하는 칸</text>
+        <rect class="tbox" x="136" y="198" width="88" height="48" rx="8"/>
+        <text class="t" x="180" y="219" text-anchor="middle">선택지</text>
+        <text class="s" x="180" y="236" text-anchor="middle">고르는 칸</text>
+        <rect class="tbox" x="244" y="198" width="88" height="48" rx="8"/>
+        <text class="t" x="288" y="219" text-anchor="middle">분기</text>
+        <text class="s" x="288" y="236" text-anchor="middle">자동 갈림</text>
+        <path class="ln" d="M116 222H134" marker-end="url(#f1i)"/>
+        <path class="ln" d="M224 222H242" marker-end="url(#f1i)"/>
+        <text class="s" x="180" y="274" text-anchor="middle">공통: id · 종류 · 다음 노드 id</text>
+
+        <path class="ln" d="M70 292V330" marker-end="url(#f1i)"/>
+        <text class="s" x="78" y="316">붙는다</text>
+        <path class="ln" d="M190 292V330" marker-end="url(#f1i)"/>
+        <text class="s" x="198" y="316">id 참조</text>
+        <path class="ln-a" d="M320 330V294" marker-end="url(#f1a)"/>
+        <text class="s ta b" x="312" y="316" text-anchor="end">시그널</text>
+
+        <rect class="layer-r" x="14" y="332" width="332" height="96" rx="12"/>
+        <text class="s tr b" x="28" y="351">연출 층</text>
+        <rect class="rbox" x="28" y="362" width="148" height="54" rx="8"/>
+        <text class="t" x="102" y="383" text-anchor="middle">큐</text>
+        <text class="s" x="102" y="401" text-anchor="middle">점: 시점 + 명령</text>
+        <rect class="rbox" x="184" y="362" width="148" height="54" rx="8"/>
+        <text class="t" x="258" y="383" text-anchor="middle">타임라인</text>
+        <text class="s" x="258" y="401" text-anchor="middle">구간: 트랙 · 클립</text>
+
+        <path class="ln" d="M102 428V456" marker-end="url(#f1i)"/>
+        <path class="ln" d="M258 428V456" marker-end="url(#f1i)"/>
+        <text class="s" x="180" y="448" text-anchor="middle">id 참조</text>
+
+        <rect class="box" x="30" y="458" width="300" height="48" rx="10"/>
+        <text class="t" x="180" y="479" text-anchor="middle">리소스</text>
+        <text class="s" x="180" y="496" text-anchor="middle">액터 · 애니 · 음성 · 카메라 에셋</text>
+      </svg>
+      <figcaption>퀘스트가 대화 묶음을 부르고, 묶음 안의 노드가 흐름을 만든다. 연출은 큐나 타임라인으로 붙고, 연출이 끝났다는 시그널이 대사 층으로 돌아온다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 그림 2 -->
+  <section>
+    <h2>2. 두 층이 만나는 자리</h2>
+    <figure>
+      <svg viewBox="0 0 360 276" role="img" aria-label="대사 층의 노드가 타임라인 재생을 시작시키고, 타임라인 끝의 마커가 시그널을 보내 입력 잠금을 풀고 다음 노드로 넘어가는 시간 순서 도식">
+        <defs>
+          <marker id="f2i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-i"/></marker>
+          <marker id="f2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-a"/></marker>
+        </defs>
+
+        <text class="s tt b" x="10" y="16">대사 층</text>
+        <rect class="tbox" x="58" y="24" width="50" height="36" rx="8"/>
+        <text class="t" x="83" y="47" text-anchor="middle">대사</text>
+        <path class="ln" d="M108 42H121" marker-end="url(#f2i)"/>
+        <rect class="tbox" x="122" y="24" width="122" height="36" rx="8"/>
+        <text class="big" x="144" y="49" text-anchor="middle">...</text>
+        <text class="s" x="204" y="46" text-anchor="middle">입력 잠금</text>
+        <path class="ln" d="M244 42H261" marker-end="url(#f2i)"/>
+        <rect class="tbox" x="262" y="24" width="84" height="36" rx="8"/>
+        <text class="t" x="304" y="47" text-anchor="middle">대사</text>
+
+        <path class="ln" d="M122 60V110" marker-end="url(#f2i)"/>
+        <text class="s" x="130" y="88">재생 시작</text>
+        <path class="ln-a" d="M244 222V62" marker-end="url(#f2a)"/>
+        <text class="s ta b" x="252" y="88">시그널</text>
+
+        <rect class="layer-r" x="10" y="112" width="340" height="110" rx="12"/>
+        <text class="s tr b" x="22" y="130">연출 층 · 타임라인</text>
+        <text class="s" x="22" y="157">카메라</text>
+        <text class="s" x="22" y="181">액터</text>
+        <text class="s" x="22" y="205">오디오</text>
+        <rect class="lane" x="58" y="142" width="288" height="20" rx="4"/>
+        <rect class="lane" x="58" y="166" width="288" height="20" rx="4"/>
+        <rect class="lane" x="58" y="190" width="288" height="20" rx="4"/>
+        <rect class="rbox" x="122" y="143" width="64" height="18" rx="4"/>
+        <text class="s" x="154" y="156" text-anchor="middle" style="fill:var(--ink)">블렌드</text>
+        <rect class="rbox" x="188" y="143" width="56" height="18" rx="4"/>
+        <text class="s" x="216" y="156" text-anchor="middle" style="fill:var(--ink)">고정</text>
+        <rect class="rbox" x="134" y="167" width="92" height="18" rx="4"/>
+        <text class="s" x="180" y="180" text-anchor="middle" style="fill:var(--ink)">모션</text>
+        <rect class="rbox" x="122" y="191" width="122" height="18" rx="4"/>
+        <text class="s" x="183" y="204" text-anchor="middle" style="fill:var(--ink)">BGM · 효과음</text>
+
+        <circle cx="244" cy="222" r="4.5" style="fill:var(--amber)"/>
+        <text class="s ta b" x="244" y="240" text-anchor="middle">마커 = 동기화 지점</text>
+
+        <path class="ln" d="M58 262H346" marker-end="url(#f2i)"/>
+        <text class="s" x="22" y="266">시간</text>
+      </svg>
+      <figcaption>노드가 타임라인 재생을 시작시키고, 타임라인 끝의 마커가 시그널을 보내 입력 잠금을 푼다. 이 만나는 자리가 동기화 지점이다. 앞서 본 "..." 대사가 바로 이 모양이다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 그림 3 -->
+  <section>
+    <h2>3. 노드가 흐르는 모양</h2>
+    <figure>
+      <svg viewBox="0 0 360 380" role="img" aria-label="대사에서 선택지로 이어지고, 옵션 A는 대사로, 옵션 B는 분기를 거쳐 두 대사로 갈라졌다가 합류 대사에서 다시 모여 종료되는 노드 흐름도">
+        <defs>
+          <marker id="f3i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-i"/></marker>
+        </defs>
+
+        <rect class="tbox" x="124" y="8" width="112" height="38" rx="8"/>
+        <text class="t" x="180" y="25" text-anchor="middle">대사</text>
+        <text class="s" x="180" y="39" text-anchor="middle">말한다</text>
+        <path class="ln" d="M180 46V64" marker-end="url(#f3i)"/>
+
+        <rect class="tbox" x="124" y="66" width="112" height="38" rx="8"/>
+        <text class="t" x="180" y="83" text-anchor="middle">선택지</text>
+        <text class="s" x="180" y="97" text-anchor="middle">플레이어가 고른다</text>
+
+        <path class="ln" d="M180 104V124H72V138" marker-end="url(#f3i)"/>
+        <path class="ln" d="M180 124H264V138" marker-end="url(#f3i)"/>
+        <text class="s" x="92" y="118">옵션 A</text>
+        <text class="s" x="206" y="118">옵션 B</text>
+
+        <rect class="tbox" x="24" y="140" width="96" height="38" rx="8"/>
+        <text class="t" x="72" y="157" text-anchor="middle">대사 A</text>
+        <text class="s" x="72" y="171" text-anchor="middle">말한다</text>
+        <rect class="tbox" x="216" y="140" width="96" height="38" rx="8"/>
+        <text class="t" x="264" y="157" text-anchor="middle">분기</text>
+        <text class="s" x="264" y="171" text-anchor="middle">조건으로 자동</text>
+
+        <path class="ln" d="M264 178V194H192V208" marker-end="url(#f3i)"/>
+        <path class="ln" d="M264 194H292V208" marker-end="url(#f3i)"/>
+        <text class="s" x="206" y="189">참</text>
+        <text class="s" x="298" y="204">아니면</text>
+
+        <rect class="tbox" x="150" y="210" width="84" height="38" rx="8"/>
+        <text class="t" x="192" y="227" text-anchor="middle">대사 B</text>
+        <text class="s" x="192" y="241" text-anchor="middle">말한다</text>
+        <rect class="tbox" x="250" y="210" width="84" height="38" rx="8"/>
+        <text class="t" x="292" y="227" text-anchor="middle">대사 C</text>
+        <text class="s" x="292" y="241" text-anchor="middle">말한다</text>
+
+        <path class="ln" d="M72 178V262"/>
+        <path class="ln" d="M192 248V262"/>
+        <path class="ln" d="M292 248V262"/>
+        <path class="ln" d="M72 262H292"/>
+        <path class="ln" d="M180 262V280" marker-end="url(#f3i)"/>
+
+        <rect class="tbox" x="124" y="282" width="112" height="38" rx="8"/>
+        <text class="t" x="180" y="299" text-anchor="middle">합류 대사</text>
+        <text class="s" x="180" y="313" text-anchor="middle">다시 한 줄로</text>
+        <path class="ln" d="M180 320V342" marker-end="url(#f3i)"/>
+        <rect class="box" x="140" y="344" width="80" height="28" rx="14"/>
+        <text class="t" x="180" y="363" text-anchor="middle">종료</text>
+      </svg>
+      <figcaption>대부분은 한 줄 흐름이다. 선택지나 분기로 갈라져도 합류 노드로 곧 모아야 경우의 수가 곱으로 불어나지 않는다.</figcaption>
+    </figure>
+  </section>
+
+  <!-- 그림 4 -->
+  <section>
+    <h2>4. 연출을 어디에 두나</h2>
+    <figure>
+      <svg viewBox="0 0 360 300" role="img" aria-label="평면형은 대사 표 한 행에 카메라, 표정, 대기 컬럼이 늘어나고, 분리형은 대사 표에 타임라인 id 컬럼 하나만 두고 타임라인 자산이 따로 있는 비교 도식">
+        <defs>
+          <marker id="f4i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-i"/></marker>
+        </defs>
+
+        <text class="t" x="10" y="16">평면형: 한 행에 전부</text>
+        <rect class="hd-t" x="10" y="26" width="40" height="22"/>
+        <text class="s b" x="30" y="41" text-anchor="middle">id</text>
+        <rect class="hd-t" x="50" y="26" width="44" height="22"/>
+        <text class="s b" x="72" y="41" text-anchor="middle">화자</text>
+        <rect class="hd-t" x="94" y="26" width="56" height="22"/>
+        <text class="s b" x="122" y="41" text-anchor="middle">글자 키</text>
+        <rect class="hd-r" x="150" y="26" width="52" height="22"/>
+        <text class="s b" x="176" y="41" text-anchor="middle">카메라</text>
+        <rect class="hd-r" x="202" y="26" width="48" height="22"/>
+        <text class="s b" x="226" y="41" text-anchor="middle">표정</text>
+        <rect class="hd-r" x="250" y="26" width="48" height="22"/>
+        <text class="s b" x="274" y="41" text-anchor="middle">대기</text>
+        <rect x="298" y="26" width="52" height="66" rx="4" fill="none" stroke="var(--rose)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text class="s tr b" x="324" y="63" text-anchor="middle">+ 컬럼</text>
+
+        <rect class="cell" x="10" y="48" width="40" height="22"/><text class="mono" x="30" y="63" text-anchor="middle">n10</text>
+        <rect class="cell" x="50" y="48" width="44" height="22"/><text class="mono" x="72" y="63" text-anchor="middle">A</text>
+        <rect class="cell" x="94" y="48" width="56" height="22"/><text class="mono" x="122" y="63" text-anchor="middle">s_0010</text>
+        <rect class="cell" x="150" y="48" width="52" height="22"/><text class="s" x="176" y="63" text-anchor="middle" style="fill:var(--ink)">컷 2</text>
+        <rect class="cell" x="202" y="48" width="48" height="22"/><text class="s" x="226" y="63" text-anchor="middle" style="fill:var(--ink)">웃음</text>
+        <rect class="cell" x="250" y="48" width="48" height="22"/><text class="mono" x="274" y="63" text-anchor="middle">500</text>
+
+        <rect class="cell" x="10" y="70" width="40" height="22"/><text class="mono" x="30" y="85" text-anchor="middle">n11</text>
+        <rect class="cell" x="50" y="70" width="44" height="22"/><text class="mono" x="72" y="85" text-anchor="middle">B</text>
+        <rect class="cell" x="94" y="70" width="56" height="22"/><text class="mono" x="122" y="85" text-anchor="middle">s_0011</text>
+        <rect class="cell" x="150" y="70" width="52" height="22"/><text class="s" x="176" y="85" text-anchor="middle" style="fill:var(--ink)">줌</text>
+        <rect class="cell" x="202" y="70" width="48" height="22"/><text class="s" x="226" y="85" text-anchor="middle">-</text>
+        <rect class="cell" x="250" y="70" width="48" height="22"/><text class="s" x="274" y="85" text-anchor="middle">-</text>
+        <text class="s" x="10" y="112">연출이 늘면 컬럼이 오른쪽으로 계속 늘어난다.</text>
+
+        <text class="t" x="10" y="150">분리형: 연출은 id로 참조</text>
+        <rect class="hd-t" x="10" y="160" width="36" height="22"/>
+        <text class="s b" x="28" y="175" text-anchor="middle">id</text>
+        <rect class="hd-t" x="46" y="160" width="36" height="22"/>
+        <text class="s b" x="64" y="175" text-anchor="middle">화자</text>
+        <rect class="hd-t" x="82" y="160" width="58" height="22"/>
+        <text class="s b" x="111" y="175" text-anchor="middle">글자 키</text>
+        <rect class="hd-r" x="140" y="160" width="56" height="22"/>
+        <text class="s b" x="168" y="175" text-anchor="middle">타임라인</text>
+
+        <rect class="cell" x="10" y="182" width="36" height="22"/><text class="mono" x="28" y="197" text-anchor="middle">n10</text>
+        <rect class="cell" x="46" y="182" width="36" height="22"/><text class="mono" x="64" y="197" text-anchor="middle">A</text>
+        <rect class="cell" x="82" y="182" width="58" height="22"/><text class="mono" x="111" y="197" text-anchor="middle">s_0010</text>
+        <rect class="cell" x="140" y="182" width="56" height="22"/><text class="s" x="168" y="197" text-anchor="middle">-</text>
+
+        <rect class="cell" x="10" y="204" width="36" height="22"/><text class="mono" x="28" y="219" text-anchor="middle">n11</text>
+        <rect class="cell" x="46" y="204" width="36" height="22"/><text class="mono" x="64" y="219" text-anchor="middle">A</text>
+        <rect class="cell" x="82" y="204" width="58" height="22"/><text class="mono" x="111" y="219" text-anchor="middle">s_0011</text>
+        <rect class="abox" x="140" y="204" width="56" height="22"/><text class="mono" x="168" y="219" text-anchor="middle">TL_01</text>
+
+        <rect class="cell" x="10" y="226" width="36" height="22"/><text class="mono" x="28" y="241" text-anchor="middle">n12</text>
+        <rect class="cell" x="46" y="226" width="36" height="22"/><text class="mono" x="64" y="241" text-anchor="middle">B</text>
+        <rect class="cell" x="82" y="226" width="58" height="22"/><text class="mono" x="111" y="241" text-anchor="middle">s_0012</text>
+        <rect class="abox" x="140" y="226" width="56" height="22"/><text class="mono" x="168" y="241" text-anchor="middle">TL_02</text>
+
+        <path class="ln" d="M196 215H218V185H238" marker-end="url(#f4i)"/>
+        <path class="ln" d="M196 237H218V251H238" marker-end="url(#f4i)"/>
+
+        <rect class="rbox" x="240" y="162" width="110" height="46" rx="8"/>
+        <text class="mono b tr" x="252" y="177">TL_01</text>
+        <rect class="bar" x="252" y="183" width="44" height="5" rx="2"/>
+        <rect class="bar" x="266" y="191" width="62" height="5" rx="2"/>
+        <rect class="bar" x="252" y="199" width="76" height="5" rx="2"/>
+        <rect class="rbox" x="240" y="226" width="110" height="46" rx="8"/>
+        <text class="mono b tr" x="252" y="241">TL_02</text>
+        <rect class="bar" x="252" y="247" width="70" height="5" rx="2"/>
+        <rect class="bar" x="276" y="255" width="50" height="5" rx="2"/>
+        <rect class="bar" x="252" y="263" width="40" height="5" rx="2"/>
+        <text class="s" x="10" y="292">연출이 늘어도 대사 표의 컬럼은 그대로다.</text>
+      </svg>
+      <figcaption>평면형은 쉽고 빠르지만 연출이 늘수록 컬럼이 늘어난다. 분리형은 대사 표에 타임라인 id 하나만 남기고, 연출은 자산 단위로 재사용한다.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>한 줄로 외우기</h2>
+    <ul class="recall">
+      <li class="t"><span class="k">노드</span><span class="v">무엇을 말하나. 대화 흐름의 한 칸.</span></li>
+      <li class="r"><span class="k">큐</span><span class="v">그때 무슨 일이 벌어지나. 시점에 찍는 점.</span></li>
+      <li class="r"><span class="k">타임라인</span><span class="v">그 일들이 시간 위에서 어떻게 겹치나. 구간이 있는 판.</span></li>
+      <li class="a"><span class="k">시그널</span><span class="v">연출이 끝났다고 대사 쪽에 알리는 신호.</span></li>
+      <li class="a"><span class="k">동기화 지점</span><span class="v">두 층이 만나 서로를 기다리는 자리.</span></li>
+    </ul>
+  </section>
+
+  <p class="foot">업계에서 흔한 구조를 정리한 그림이다. 특정 게임의 실제 데이터가 아니고, 필드 이름과 예시 값은 설명용이다.</p>
+</main>
+</body>
+</html>

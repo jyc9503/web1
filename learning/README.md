@@ -64,6 +64,12 @@
 - 근거: 업계 일반 지식 (출처가 있으면 적는다)
 ```
 
+## 시각 자료
+
+그림으로 정리한 페이지. 원본 HTML은 `visuals/`에 두고 Artifact로 게시해 폰에서 본다.
+
+- [대화 연출 데이터 지도](https://claude.ai/artifact/YbT9p6jNTk3pfuCmvyqi7E): 노드·큐·타임라인의 구조와 관계 (`visuals/story-data-map.html`)
+
 ## 목차
 
 최신이 위.
