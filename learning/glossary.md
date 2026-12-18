@@ -63,6 +63,12 @@
 - 처음: design/2026-12-17-dialogue-input-lock.md
 - 관련: [[비트]]
 
+### 절차적 생성 (procedural generation)
+- 별칭: 프로시저럴 생성
+- 뜻: 사람이 하나하나 만들지 않고 규칙·알고리즘으로 콘텐츠를 자동 생성하는 것. 연출에서는 대사 구조로부터 카메라·배치 초안을 자동으로 만드는 데 쓴다.
+- 처음: tools-data/2026-12-18-modern-dialogue-authoring.md
+- 관련: [[프리비즈]], [[타임라인]]
+
 ### 큐 (cue)
 - 뜻: 정해진 시점에 발동하는 연출 명령 하나. 카메라 전환, 표정 변경, 효과음 재생 등.
 - 처음: tools-data/2026-12-17-dialogue-data-hierarchy.md
@@ -82,3 +88,9 @@
 - 뜻: 타임라인의 층. 카메라, 액터 모션, 오디오처럼 종류별로 나뉘고 그 위에 클립이 놓인다.
 - 처음: tools-data/2026-12-17-timeline.md
 - 관련: [[타임라인]], [[클립]]
+
+### 프리비즈 (previs)
+- 별칭: previsualization, 프리비주얼라이제이션
+- 뜻: 본 제작 전에 대략적인 영상·카메라로 연출을 미리 시각화해 보는 것.
+- 처음: tools-data/2026-12-18-modern-dialogue-authoring.md
+- 관련: [[절차적 생성]]
