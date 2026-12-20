@@ -88,6 +88,7 @@
 (아직 없음)
 
 ### 툴·데이터 구조 (`tools-data/`)
+- 2026-12-20 [카메라 프리셋과 직접 값](tools-data/2026-12-20-camera-presets.md)
 - 2026-12-18 [최근의 대화·연출 제작 방식](tools-data/2026-12-18-modern-dialogue-authoring.md)
 - 2026-12-17 [타임라인: 시간 축 위의 연출 편집](tools-data/2026-12-17-timeline.md)
 - 2026-12-17 [큐: 시점에 발동하는 연출 명령](tools-data/2026-12-17-cue.md)
