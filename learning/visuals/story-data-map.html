@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대화 연출 데이터 지도</title>
-<meta name="claude:search" content="대화 장면을 만드는 데이터인 노드, 큐, 타임라인이 어떻게 맞물리는지 보여주는 도식 모음. 전체 계층, 대사 층과 연출 층이 만나는 자리, 노드 흐름, 평면형과 분리형 비교를 그림 네 장으로 설명한다. 라이트와 다크 테마를 지원하는 읽기용 페이지다. 다이어그램, 데이터 구조도, 컷신 파이프라인 도식으로도 부를 수 있다.">
+<meta name="claude:search" content="대화 장면을 만드는 데이터인 노드, 큐, 타임라인이 어떻게 맞물리는지 보여주는 도식 모음. 전체 계층, 대사 층과 연출 층이 만나는 자리, 노드 흐름, 평면형과 분리형 비교를 그림 다섯 장으로 설명한다. 라이트와 다크 테마를 지원하는 읽기용 페이지다. 다이어그램, 데이터 구조도, 컷신 파이프라인 도식으로도 부를 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -114,6 +114,8 @@
   svg .ln-a { fill: none; stroke: var(--amber); stroke-width: 2; }
   svg .bar { fill: var(--rose); opacity: 0.55; }
   svg .mk-i { fill: var(--muted); }
+  svg .badge { fill: var(--rose); }
+  svg .bt { fill: var(--surface); font-size: 11px; font-weight: 700; }
   svg .mk-a { fill: var(--amber); }
 
   .recall { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
@@ -130,7 +132,7 @@
 <main>
   <header>
     <h1>대화 연출 데이터 지도</h1>
-    <p class="lede">노드, 큐, 타임라인이 스토리를 풀어내는 데 어떻게 맞물리는지 그림 네 장으로 본다.</p>
+    <p class="lede">노드, 큐, 타임라인이 스토리를 풀어내는 데 어떻게 맞물리는지 그림 다섯 장으로 본다.</p>
     <div class="legend" aria-label="색 범례">
       <span class="chip"><i class="dot d-teal"></i>대사 층 (노드)</span>
       <span class="chip"><i class="dot d-rose"></i>연출 층 (큐·타임라인)</span>
@@ -191,10 +193,10 @@
         <text class="s tr b" x="28" y="351">연출 층</text>
         <rect class="rbox" x="28" y="362" width="148" height="54" rx="8"/>
         <text class="t" x="102" y="383" text-anchor="middle">큐</text>
-        <text class="s" x="102" y="401" text-anchor="middle">점: 시점 + 명령</text>
+        <text class="s" x="102" y="401" text-anchor="middle">지시: 언제 + 무엇을</text>
         <rect class="rbox" x="184" y="362" width="148" height="54" rx="8"/>
         <text class="t" x="258" y="383" text-anchor="middle">타임라인</text>
-        <text class="s" x="258" y="401" text-anchor="middle">구간: 트랙 · 클립</text>
+        <text class="s" x="258" y="401" text-anchor="middle">배치: 트랙 · 클립</text>
 
         <path class="ln" d="M102 428V456" marker-end="url(#f1i)"/>
         <path class="ln" d="M258 428V456" marker-end="url(#f1i)"/>
@@ -208,9 +210,76 @@
     </figure>
   </section>
 
+  <!-- 그림 2 (큐와 타임라인 비교) -->
+  <section>
+    <h2>2. 큐와 타임라인, 같은 장면</h2>
+    <figure>
+      <svg viewBox="0 0 360 352" role="img" aria-label="같은 연출 네 가지를 큐는 언제 무엇을 하라는 지시 목록으로, 타임라인은 시간 축 위의 막대 배치로 보여주는 비교 도식. 같은 번호는 같은 지시다">
+        <text class="t" x="10" y="16">큐: 지시를 한 줄씩 적은 목록</text>
+        <rect class="hd-r" x="10" y="26" width="64" height="20"/>
+        <text class="s b" x="42" y="40" text-anchor="middle">언제</text>
+        <rect class="hd-r" x="74" y="26" width="276" height="20"/>
+        <text class="s b" x="212" y="40" text-anchor="middle">무엇을</text>
+
+        <rect class="cell" x="10" y="46" width="64" height="24"/><rect class="cell" x="74" y="46" width="276" height="24"/>
+        <circle class="badge" cx="24" cy="58" r="8"/><text class="bt" x="24" y="62" text-anchor="middle">1</text>
+        <text class="mono" x="40" y="62">+0</text>
+        <text x="84" y="62" style="font-size:12px">카메라 줌인, 800 ms 동안</text>
+
+        <rect class="cell" x="10" y="70" width="64" height="24"/><rect class="cell" x="74" y="70" width="276" height="24"/>
+        <circle class="badge" cx="24" cy="82" r="8"/><text class="bt" x="24" y="86" text-anchor="middle">2</text>
+        <text class="mono" x="40" y="86">+200</text>
+        <text x="84" y="86" style="font-size:12px">A 뒤돌아보기, 1000 ms 동안</text>
+
+        <rect class="cell" x="10" y="94" width="64" height="24"/><rect class="cell" x="74" y="94" width="276" height="24"/>
+        <circle class="badge" cx="24" cy="106" r="8"/><text class="bt" x="24" y="110" text-anchor="middle">3</text>
+        <text class="mono" x="40" y="110">+0</text>
+        <text x="84" y="110" style="font-size:12px">BGM 페이드아웃, 600 ms 동안</text>
+
+        <rect class="cell" x="10" y="118" width="64" height="24"/><rect class="cell" x="74" y="118" width="276" height="24"/>
+        <circle class="badge" cx="24" cy="130" r="8"/><text class="bt" x="24" y="134" text-anchor="middle">4</text>
+        <text class="mono" x="40" y="134">+1000</text>
+        <text x="84" y="134" style="font-size:12px">효과음 '문 닫힘' 재생</text>
+        <text class="s" x="10" y="160">위에서 아래로 읽는다. 겹치는지는 숫자를 계산해야 안다.</text>
+
+        <text class="t" x="10" y="190">타임라인: 같은 지시를 시간 축에 배치</text>
+        <text class="s" x="10" y="208">ms</text>
+        <text class="s" x="58" y="208" text-anchor="middle">0</text>
+        <text class="s" x="154" y="208" text-anchor="middle">500</text>
+        <text class="s" x="250" y="208" text-anchor="middle">1000</text>
+        <text class="s" x="342" y="208" text-anchor="middle">1500</text>
+        <path d="M58 214V320M154 214V320M250 214V320M346 214V320" style="stroke:var(--line);stroke-width:1;stroke-dasharray:3 3"/>
+
+        <text class="s" x="10" y="231">카메라</text>
+        <text class="s" x="10" y="259">액터</text>
+        <text class="s" x="10" y="287">BGM</text>
+        <text class="s" x="10" y="315">효과음</text>
+        <rect class="lane" x="58" y="216" width="288" height="22" rx="4"/>
+        <rect class="lane" x="58" y="244" width="288" height="22" rx="4"/>
+        <rect class="lane" x="58" y="272" width="288" height="22" rx="4"/>
+        <rect class="lane" x="58" y="300" width="288" height="22" rx="4"/>
+
+        <rect class="rbox" x="58" y="217" width="154" height="20" rx="4"/>
+        <circle class="badge" cx="70" cy="227" r="8"/><text class="bt" x="70" y="231" text-anchor="middle">1</text>
+        <text class="s" x="86" y="231" style="fill:var(--ink)">줌인</text>
+        <rect class="rbox" x="96" y="245" width="192" height="20" rx="4"/>
+        <circle class="badge" cx="108" cy="255" r="8"/><text class="bt" x="108" y="259" text-anchor="middle">2</text>
+        <text class="s" x="124" y="259" style="fill:var(--ink)">뒤돌아보기</text>
+        <rect class="rbox" x="58" y="273" width="115" height="20" rx="4"/>
+        <circle class="badge" cx="70" cy="283" r="8"/><text class="bt" x="70" y="287" text-anchor="middle">3</text>
+        <text class="s" x="86" y="287" style="fill:var(--ink)">페이드아웃</text>
+        <rect class="rbox" x="250" y="301" width="58" height="20" rx="4"/>
+        <circle class="badge" cx="262" cy="311" r="8"/><text class="bt" x="262" y="315" text-anchor="middle">4</text>
+        <text class="s" x="246" y="315" text-anchor="end">문 닫힘</text>
+        <text class="s" x="10" y="344">같은 번호는 같은 지시다. 겹침과 길이가 한눈에 보인다.</text>
+      </svg>
+      <figcaption>큐는 "언제 무엇을 하라"는 지시를 한 줄씩 적은 목록이다. 타임라인은 같은 지시를 시간 축 위에 올려 겹침과 길이를 눈으로 맞춘다. 내용은 같고 표현이 다르다.</figcaption>
+    </figure>
+  </section>
+
   <!-- 그림 2 -->
   <section>
-    <h2>2. 두 층이 만나는 자리</h2>
+    <h2>3. 두 층이 만나는 자리</h2>
     <figure>
       <svg viewBox="0 0 360 276" role="img" aria-label="대사 층의 노드가 타임라인 재생을 시작시키고, 타임라인 끝의 마커가 시그널을 보내 입력 잠금을 풀고 다음 노드로 넘어가는 시간 순서 도식">
         <defs>
@@ -263,7 +332,7 @@
 
   <!-- 그림 3 -->
   <section>
-    <h2>3. 노드가 흐르는 모양</h2>
+    <h2>4. 노드가 흐르는 모양</h2>
     <figure>
       <svg viewBox="0 0 360 380" role="img" aria-label="대사에서 선택지로 이어지고, 옵션 A는 대사로, 옵션 B는 분기를 거쳐 두 대사로 갈라졌다가 합류 대사에서 다시 모여 종료되는 노드 흐름도">
         <defs>
@@ -322,7 +391,7 @@
 
   <!-- 그림 4 -->
   <section>
-    <h2>4. 연출을 어디에 두나</h2>
+    <h2>5. 연출을 어디에 두나</h2>
     <figure>
       <svg viewBox="0 0 360 300" role="img" aria-label="평면형은 대사 표 한 행에 카메라, 표정, 대기 컬럼이 늘어나고, 분리형은 대사 표에 타임라인 id 컬럼 하나만 두고 타임라인 자산이 따로 있는 비교 도식">
         <defs>
@@ -408,8 +477,8 @@
     <h2>한 줄로 외우기</h2>
     <ul class="recall">
       <li class="t"><span class="k">노드</span><span class="v">무엇을 말하나. 대화 흐름의 한 칸.</span></li>
-      <li class="r"><span class="k">큐</span><span class="v">그때 무슨 일이 벌어지나. 시점에 찍는 점.</span></li>
-      <li class="r"><span class="k">타임라인</span><span class="v">그 일들이 시간 위에서 어떻게 겹치나. 구간이 있는 판.</span></li>
+      <li class="r"><span class="k">큐</span><span class="v">언제 무엇을 하라는 지시 한 줄.</span></li>
+      <li class="r"><span class="k">타임라인</span><span class="v">그 지시들을 시간 축 위에 겹쳐 놓은 배치도.</span></li>
       <li class="a"><span class="k">시그널</span><span class="v">연출이 끝났다고 대사 쪽에 알리는 신호.</span></li>
       <li class="a"><span class="k">동기화 지점</span><span class="v">두 층이 만나 서로를 기다리는 자리.</span></li>
     </ul>
