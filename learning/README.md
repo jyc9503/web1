@@ -88,6 +88,7 @@
 (아직 없음)
 
 ### 툴·데이터 구조 (`tools-data/`)
+- 2026-12-21 [2D 연출과 3D 연출의 차이](tools-data/2026-12-21-2d-vs-3d-direction.md)
 - 2026-12-20 [카메라 프리셋과 직접 값](tools-data/2026-12-20-camera-presets.md)
 - 2026-12-18 [최근의 대화·연출 제작 방식](tools-data/2026-12-18-modern-dialogue-authoring.md)
 - 2026-12-17 [타임라인: 시간 축 위의 연출 편집](tools-data/2026-12-17-timeline.md)

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>대화 연출 데이터 지도</title>
-<meta name="claude:search" content="대화 장면을 만드는 데이터인 노드, 큐, 타임라인이 어떻게 맞물리는지 보여주는 도식 모음. 전체 계층, 대사 층과 연출 층이 만나는 자리, 노드 흐름, 평면형과 분리형 비교를 그림 여섯 장으로 설명한다. 라이트와 다크 테마를 지원하는 읽기용 페이지다. 다이어그램, 데이터 구조도, 컷신 파이프라인 도식으로도 부를 수 있다.">
+<meta name="claude:search" content="대화 장면을 만드는 데이터인 노드, 큐, 타임라인이 어떻게 맞물리는지 보여주는 도식 모음. 전체 계층, 대사 층과 연출 층이 만나는 자리, 노드 흐름, 평면형과 분리형 비교를 그림과 표로 설명한다. 라이트와 다크 테마를 지원하는 읽기용 페이지다. 다이어그램, 데이터 구조도, 컷신 파이프라인 도식으로도 부를 수 있다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@600&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
@@ -118,6 +118,11 @@
   svg .bt { fill: var(--surface); font-size: 11px; font-weight: 700; }
   svg .mk-a { fill: var(--amber); }
 
+  .tbl-wrap { overflow-x: auto; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: 13px; line-height: 1.5; }
+  table.cmp th, table.cmp td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }
+  table.cmp thead th { background: var(--gray-tint); font-family: var(--font-display); font-weight: 600; }
+  table.cmp tbody th { background: var(--surface); font-weight: 700; white-space: nowrap; }
   .recall { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .recall li { background: var(--surface); border: 1px solid var(--line); border-left-width: 5px; border-radius: 10px; padding: 10px 14px; }
   .recall .k { font-family: var(--font-display); font-weight: 600; }
@@ -132,7 +137,7 @@
 <main>
   <header>
     <h1>대화 연출 데이터 지도</h1>
-    <p class="lede">노드, 큐, 타임라인이 스토리를 풀어내는 데 어떻게 맞물리는지 그림 여섯 장으로 본다.</p>
+    <p class="lede">노드, 큐, 타임라인이 스토리를 풀어내는 데 어떻게 맞물리는지 그림과 표로 본다. 카메라 예시는 3D 전제이고, 2D는 마지막에 대조한다.</p>
     <div class="legend" aria-label="색 범례">
       <span class="chip"><i class="dot d-teal"></i>대사 층 (노드)</span>
       <span class="chip"><i class="dot d-rose"></i>연출 층 (큐·타임라인)</span>
@@ -537,6 +542,27 @@
         <text class="s" x="10" y="292">연출이 늘어도 대사 표의 컬럼은 그대로다.</text>
       </svg>
       <figcaption>평면형은 쉽고 빠르지만 연출이 늘수록 컬럼이 늘어난다. 분리형은 대사 표에 타임라인 id 하나만 남기고, 연출은 자산 단위로 재사용한다.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>7. 2D에서는 무엇이 달라지나</h2>
+    <figure>
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <thead><tr><th>항목</th><th>3D 전제</th><th>2D 전제</th></tr></thead>
+          <tbody>
+            <tr><th>카메라</th><td>위치·회전·화각</td><td>화면 중심 좌표·줌 배율</td></tr>
+            <tr><th>구도</th><td>샷 종류(클로즈업, 오버숄더)</td><td>캐릭터 슬롯(좌·중·우)과 확대</td></tr>
+            <tr><th>캐릭터</th><td>3D 모델 + 모션·표정</td><td>스프라이트·스켈레탈 애니메이션: 포즈·표정 교체</td></tr>
+            <tr><th>배치</th><td>월드 좌표</td><td>화면 슬롯 + 레이어 순서</td></tr>
+            <tr><th>이동</th><td>경로, 보간</td><td>좌표 트윈</td></tr>
+            <tr><th>자주 쓰는 연출</th><td>조명, 카메라 워크</td><td>배경 전환, 플래시, 화면 흔들림, 페이드, 컷인</td></tr>
+            <tr><th>180도 규칙</th><td>적용</td><td>대부분 해당 없음</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>구조(노드, 큐, 타임라인)는 2D도 같고, 연출 대상과 값이 달라진다. 앞 그림들의 카메라 예시는 3D 전제였다. 2D 비주얼노벨류 엔진은 큐 목록(스크립트 명령) 방식이 중심인 경우가 많다.</figcaption>
     </figure>
   </section>
 
