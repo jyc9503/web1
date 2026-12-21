@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>림버스 컷신 도입부 해부 (0:00–0:21)</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0f0f14;color:#e8e8ee;font:15px/1.6 "Malgun Gothic",system-ui,sans-serif}
+  header,main{max-width:1000px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:0 0 6px}
+  .note{color:#9aa;font-size:13px}
+  .phase{border:1px solid #2a2a36;border-radius:10px;margin:18px 0;padding:14px;background:#16161e}
+  .phase h2{margin:0;font-size:16px}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#2d2540;color:#c9b6ff;margin-right:6px}
+  .time{color:#8aa;font-size:13px;margin:2px 0 6px}
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+  .strip figure{margin:0;flex:0 0 auto}
+  .strip img{height:130px;border-radius:4px;display:block;cursor:zoom-in}
+  .strip figcaption{font-size:11px;color:#889;text-align:center}
+  ul{margin:6px 0 0;padding-left:20px}
+  #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center}
+  #lb img{max-width:98vw;max-height:94vh}
+</style>
+</head>
+<body>
+<header>
+  <h1>림버스 컨텐츠 컷신 도입부 해부 (0:00–0:21)</h1>
+  <div class="note">출처: 유튜브 "10분이 사라지는 컷신 몰아보기" 앞 21초. 0.5초 간격 프레임에서 확인했고 소리는 분석하지 못했습니다. 자막은 작아서 글자가 틀렸을 수 있습니다. "추정"은 직접 확인하지 못한 것입니다. 프레임을 탭하면 확대됩니다.</div>
+</header>
+<main><div id="phases"></div></main>
+<div id="lb"><img alt=""></div>
+<script>
+// f_NN.jpg: NN = 초*2 + 1  (f_01 = 0.0s)
+const lab = h => (h/2).toFixed(1)+'s';
+const phases = [
+ {tag:'1', name:'페이드 인 + 과노출', a:0, b:2, bullets:[
+  '어두운 화면에서 시작해 한 프레임 뒤 흰빛으로 과노출되었다가 따뜻한 색감으로 안정됩니다.',
+  '시작이 깜빡이는 느낌을 주는 도입입니다.']},
+ {tag:'2', name:'서재 설정샷 (정지)', a:2, b:6, bullets:[
+  '탁자, 거울, 책장, 깃펜과 잉크병, 벽에 걸린 액자. 인물 없음, 카메라 고정.',
+  '장소를 보여주는 설정샷입니다. 깨진 액자와 바닥의 검은 얼룩이 이후 사건의 복선처럼 보입니다. (추정)']},
+ {tag:'3', name:'푸시인 + 기울임 → 인물', a:7, b:8, bullets:[
+  '3.5초에 책장이 커지고 화면이 기울어집니다. 빠른 푸시인과 더치 앵글로 인물 쪽에 접근합니다.',
+  '4.0초에 책을 멘 소년이 등장합니다. 조명이 갑자기 어두워지고 비네트가 짙어집니다.']},
+ {tag:'4', name:'인물 대기 + 첫 자막', a:8, b:16, bullets:[
+  '카메라는 거의 고정이고 작은 빛 점이 깜빡입니다(4.5s, 5.5s).',
+  '6.0초부터 하단에 "새장을 깨고," 자막이 뜹니다.',
+  '7.0초에 머리를 돌립니다. 같은 시점에 화면 위아래 가장자리에 붓터치 질감의 띠(레터박스)가 생깁니다.']},
+ {tag:'5', name:'충격 + 카메라 휘둘림', a:17, b:20, bullets:[
+  '8.5초 바닥에서 먼지와 파편이 터집니다. 기울어진 거울 속에 인물 그림자가 보입니다.',
+  '9.5초 벽 액자 쪽으로 빠르게 휘두르듯 이동하고, 10.0초에 노란 번개 같은 선이 한 프레임 지나갑니다.']},
+ {tag:'6', name:'하드컷 → 대치 와이드', a:21, b:25, bullets:[
+  '10.5초 밝은 와이드 샷으로 컷이 바뀝니다. 왼쪽은 무기를 든 인물, 오른쪽은 자루를 뒤집어쓴 코트 인물.',
+  '어두운 조명에서 밝은 조명으로 반전되고 레터박스가 두꺼워집니다.',
+  '11.0~12.5초 검은 연기 덩어리가 화면을 덮고, 12.5초에 흰 파편이 연기를 뚫고 나옵니다. 연기를 전환용 가림막으로 씁니다.']},
+ {tag:'7', name:'푸시인 클로즈업', a:26, b:30, bullets:[
+  '13.0초 왼쪽 인물이 오른쪽 인물에게 손을 뻗고 푸른 에너지가 번집니다.',
+  '자막 "자유롭게." (13.0~14.5초). 프레임마다 인물이 조금씩 커지는 서서히 커지는 푸시인입니다.']},
+ {tag:'8', name:'화이트 플래시', a:31, b:31, bullets:[
+  '15.5초 화면 전체가 하얗게 번쩍입니다. 보라색 건물 실루엣이 희미하게 보입니다. 레터박스도 이때 사라집니다.']},
+ {tag:'9', name:'파편 폭발 와이드', a:32, b:36, bullets:[
+  '거울/유리 파편이 방사형으로 퍼지고 금빛 빛기둥과 불티가 터집니다. 인물은 중앙에 작게 보입니다.',
+  '카메라가 크게 물러난 와이드 샷으로 큰 힘이 터지는 순간을 보여줍니다.']},
+ {tag:'10', name:'파편 클로즈업 (시차)', a:37, b:43, bullets:[
+  '18.5초 하드컷으로 클로즈업이 됩니다. 파편이 책장과 벽 위를 가로질러 흘러갑니다.',
+  '앞쪽 파편은 빠르고 배경은 느려 시차(패럴랙스)가 생깁니다.']}
+];
+const root = document.getElementById('phases');
+for (const p of phases){
+  const figs=[];
+  for(let h=p.a;h<=p.b;h++){figs.push(`<figure><img loading="lazy" src="frames/f_${String(h+1).padStart(2,'0')}.jpg"><figcaption>${lab(h)}</figcaption></figure>`)}
+  root.insertAdjacentHTML('beforeend',`<section class="phase"><h2><span class="tag">${p.tag}</span>${p.name}</h2><div class="time">${lab(p.a)} – ${lab(p.b+1)}</div><div class="strip">${figs.join('')}</div><ul>${p.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></section>`);
+}
+const lb=document.getElementById('lb'),lbi=lb.querySelector('img');
+document.addEventListener('click',e=>{
+  if(e.target.matches('.strip img')){lbi.src=e.target.src;lb.style.display='flex'}
+  else{lb.style.display='none'}
+});
+</script>
+</body>
+</html>
