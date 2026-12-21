@@ -567,6 +567,58 @@
   </section>
 
   <section>
+    <h2>8. 2D 무대와 큐 분류</h2>
+    <figure>
+      <svg viewBox="0 0 360 338" role="img" aria-label="2D 무대는 앞에서부터 UI, 전경 효과, 캐릭터, 배경 소품, 배경의 다섯 층으로 쌓이고, 카메라는 UI를 뺀 층을 보는 창이며 창의 중심과 크기가 팬과 줌이 되는 도식">
+        <defs>
+          <marker id="f8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk-a"/></marker>
+        </defs>
+        <text class="t" x="10" y="16">무대 층 (앞 → 뒤)</text>
+        <rect class="tbox" x="42" y="26" width="276" height="28" rx="6"/>
+        <text class="t" x="54" y="44">UI</text><text class="s" x="84" y="44">대사창 · 이름표 · 화면 고정</text>
+        <rect class="rbox" x="34" y="60" width="292" height="28" rx="6"/>
+        <text class="t" x="46" y="78">전경 효과</text><text class="s" x="122" y="78">파티클 · 플래시 · 색 오버레이</text>
+        <rect class="rbox" x="26" y="94" width="308" height="28" rx="6"/>
+        <text class="t" x="38" y="112">캐릭터</text><text class="s" x="96" y="112">슬롯 좌 · 중 · 우, 포즈·표정</text>
+        <rect class="rbox" x="18" y="128" width="324" height="28" rx="6"/>
+        <text class="t" x="30" y="146">배경 소품</text><text class="s" x="106" y="146">나뭇잎 · 연기 같은 장식</text>
+        <rect class="box" x="10" y="162" width="340" height="28" rx="6"/>
+        <text class="t" x="22" y="180">배경</text><text class="s" x="62" y="180">한 장 이미지, 전환의 대상</text>
+
+        <text class="t" x="10" y="216">카메라 = 무대를 보는 창</text>
+        <rect class="box" x="10" y="226" width="340" height="86" rx="6"/>
+        <text class="s" x="18" y="242">무대 전체 (줌 1.0)</text>
+        <rect x="130" y="244" width="130" height="60" rx="4" fill="none" style="stroke:var(--amber);stroke-width:2.5"/>
+        <text class="s ta b" x="195" y="262" text-anchor="middle">카메라 창 (줌인)</text>
+        <circle cx="195" cy="284" r="3.5" style="fill:var(--amber)"/>
+        <text class="s ta" x="203" y="288">중심</text>
+        <path class="ln-a" d="M268 274H326" marker-end="url(#f8a)"/>
+        <text class="s ta b" x="297" y="266" text-anchor="middle">팬</text>
+        <text class="s" x="10" y="330">창의 중심과 크기가 곧 팬과 줌이다.</text>
+      </svg>
+      <figcaption>2D 연출은 층이 쌓인 무대와 그것을 보는 카메라 창으로 보면 된다. UI는 화면에 고정되고, 나머지 네 층이 카메라의 대상이다.</figcaption>
+    </figure>
+    <figure>
+      <div class="tbl-wrap">
+        <table class="cmp">
+          <thead><tr><th>대상</th><th>큐 (전제: 2D)</th></tr></thead>
+          <tbody>
+            <tr><th>배경</th><td>전환(페이드·슬라이드·컷), 스크롤</td></tr>
+            <tr><th>캐릭터</th><td>등장·퇴장, 이동, 포즈·표정 교체, 모션 재생, 좌우 반전, 어둡게</td></tr>
+            <tr><th>카메라</th><td>팬, 줌, 흔들림</td></tr>
+            <tr><th>화면</th><td>페이드, 플래시, 색 오버레이</td></tr>
+            <tr><th>이펙트</th><td>파티클, 이펙트 스프라이트</td></tr>
+            <tr><th>소리</th><td>BGM, 효과음, 보이스</td></tr>
+            <tr><th>대사창</th><td>타이핑 속도, 글자 효과, 숨김</td></tr>
+            <tr><th>흐름</th><td>끝날 때까지 대기, 동시 실행</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figcaption>흔한 분류의 예시이고 이름은 엔진마다 다르다. 대사 연출 대부분은 이 큐 목록으로 충분하고, 컷인처럼 여러 층이 한꺼번에 움직이는 장면에 타임라인을 쓴다.</figcaption>
+    </figure>
+  </section>
+
+  <section>
     <h2>한 줄로 외우기</h2>
     <ul class="recall">
       <li class="t"><span class="k">노드</span><span class="v">무엇을 말하나. 대화 흐름의 한 칸.</span></li>
