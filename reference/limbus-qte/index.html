@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>림버스 QTE 컷신 해부 (03:14–04:23)</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;background:#0f0f14;color:#e8e8ee;font:15px/1.6 "Malgun Gothic",system-ui,sans-serif}
+  header,main{max-width:1100px;margin:0 auto;padding:20px}
+  h1{font-size:22px;margin:0 0 6px}
+  .note{color:#9aa;font-size:13px}
+  .phase{border:1px solid #2a2a36;border-radius:10px;margin:22px 0;padding:16px;background:#16161e}
+  .phase h2{margin:0 0 2px;font-size:17px}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#2d2540;color:#c9b6ff;margin-right:6px}
+  .time{color:#8aa;font-size:13px;margin-bottom:8px}
+  .strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0}
+  .strip figure{margin:0;flex:0 0 auto}
+  .strip img{height:150px;border-radius:4px;cursor:zoom-in;display:block}
+  .strip figcaption{font-size:11px;color:#889;text-align:center}
+  ul{margin:8px 0 0;padding-left:20px}
+  li{margin:2px 0}
+  code{background:#23232e;padding:1px 5px;border-radius:4px;font-size:13px}
+  #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;cursor:zoom-out}
+  #lb img{max-width:96vw;max-height:94vh}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  td,th{border:1px solid #2a2a36;padding:6px 10px;text-align:left;vertical-align:top}
+  th{background:#1d1d28}
+</style>
+</head>
+<body>
+<header>
+  <h1>림버스 컴퍼니 — QTE 컷신 구간 해부 (03:14–04:23)</h1>
+  <div class="note">출처: 유튜브 "10분이 사라지는 컷신 몰아보기"(pinnel). 1초 간격 프레임에서 확인한 내용이며, 소리·정확한 입력 타이밍은 분석하지 못했습니다. "추정"으로 표시한 항목은 화면에서 직접 확인하지 못한 것입니다. 프레임을 클릭하면 확대됩니다.</div>
+</header>
+<main>
+  <div id="phases"></div>
+
+  <div class="phase">
+    <h2>한눈에 보는 구조</h2>
+    <table>
+      <tr><th>레이어</th><th>역할</th><th>관찰 근거</th></tr>
+      <tr><td>배경 플레이트</td><td>밤하늘·보름달·놀이공원 실루엣. 컷마다 달의 크기와 카메라 각도만 바뀜</td><td>03:21~03:25, 03:44~04:00</td></tr>
+      <tr><td>붉은 붓터치 이펙트</td><td>주인공/무기의 궤적. 매 프레임 모양이 달라져 손그림 프레임 애니메이션처럼 보임</td><td>03:26~03:35 (같은 구도, 매 프레임 다른 형태)</td></tr>
+      <tr><td>임팩트 이펙트</td><td>주황 폭발, 불똥, 만화식 별모양 버스트. 구간이 진행될수록 강해짐</td><td>03:44 불똥 → 04:14 별모양 버스트</td></tr>
+      <tr><td>상단 노란 텍스트</td><td>곡의 가사처럼 계속 바뀌는 작은 문구 (대사 자막과 분리)</td><td>03:14, 04:14~04:20</td></tr>
+      <tr><td>하단 자막</td><td>대사 자막. QTE 중에는 어두운 알약형 바 안에 "같이 달려나가는 거야!"</td><td>03:25~03:35</td></tr>
+      <tr><td>입력 프롬프트</td><td>"SPACE" 글자 + 노란 발광 구체. 구체가 맥동하고, 마지막에는 흐려짐</td><td>03:25~04:22</td></tr>
+      <tr><td>레터박스·비네트</td><td>화면 가장자리가 어둡고 약간 흐림</td><td>모든 프레임</td></tr>
+    </table>
+  </div>
+
+  <div class="phase">
+    <h2>직접 만들 때 필요한 것 (추정)</h2>
+    <ul>
+      <li><b>타임라인 + 이벤트 트랙:</b> 컷(배경·카메라), 이펙트, 상단 텍스트, 하단 자막, 입력 프롬프트를 각각 별도 트랙으로 두고 시간 기준으로 재생. 이 영상 구조가 정확히 그렇게 나뉘어 있습니다.</li>
+      <li><b>QTE는 "입력 대기"가 아니라 "연출 위 오버레이":</b> 자막에 따르면 스페이스를 안 눌러도 게이지가 차서 진행됩니다. 입력은 성공 여부가 아니라 몰입용 반응(발광 강화 등)에 쓰는 설계로 보입니다.</li>
+      <li><b>컷 전환 = 하드컷 + 1프레임급 플래시:</b> 03:19→03:20의 흑백 번쩍 프레임, 04:23의 흰색 플래시가 장면을 끊어 줍니다.</li>
+      <li><b>반복 구간은 같은 구도를 재사용:</b> 03:24~03:35와 03:44~04:00은 배경이 거의 같고, 이펙트만 바뀝니다. 에셋 재사용으로 길이를 늘린 방식입니다.</li>
+    </ul>
+  </div>
+</main>
+<div id="lb"><img alt=""></div>
+
+<script>
+// f_NN.jpg 의 NN = (초 - 194) + 1, 즉 f_01 = 03:14
+const T0 = 194;
+const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const phases = [
+ {tag:'A', name:'이동 연출 (붉은 궤적)', a:194, b:199, bullets:[
+  '어두운 보라색 밤하늘 위로 붉은 붓터치 궤적이 대각선으로 가로지릅니다. 하단에 놀이공원 실루엣(관람차).',
+  '매 프레임 카메라가 궤적을 따라가며 각도가 바뀌고, 03:19에는 궤적이 화면 구석으로 빠지며 빈 하늘이 남습니다.',
+  '상단에 노란 소형 텍스트("나는 나의 가장 열렬한 팬", "나는 나의 적이자 친구")가 고정 위치에서 교체됩니다.']},
+ {tag:'B', name:'플래시 컷 (흑백)', a:200, b:200, bullets:[
+  '컬러 장면 사이에 탈색된 흑백 프레임이 약 1초 끼어듭니다. 부서진 다리/타일과 파편이 보입니다.',
+  '분위기를 끊고 다음 장면으로 넘기는 "번쩍" 역할로 보입니다. (영상 자막 02:45의 "번쩍"과 같은 종류인지는 확인 못 함)']},
+ {tag:'C', name:'설정샷 (달 + 관람차)', a:201, b:203, bullets:[
+  '핑크-보라 그라데이션 하늘, 별가루 파티클, 보름달, 관람차. 붉은 창 모양 궤적이 달을 가로지릅니다.',
+  '프레임마다 달이 조금씩 커집니다. 느린 줌인으로 다음 구간(달 클로즈업)에 연결됩니다.']},
+ {tag:'D', name:'QTE 1회차', a:204, b:215, bullets:[
+  '달이 화면을 채우고, 붉은 붓터치 덩어리(무기/인물)가 중앙에서 계속 모양을 바꿉니다. 같은 구도에서 이펙트만 변합니다.',
+  '하단 중앙에 <code>SPACE</code> 글자와 노란 발광 구체, 그 아래 어두운 알약형 바에 "같이 달려나가는 거야!".',
+  '구체의 밝기와 크기가 프레임마다 달라져 맥동하는 것처럼 보입니다. (정확한 주기는 1fps로는 측정 불가)',
+  '03:36에 SPACE가 크게 확대되고 주황빛이 번집니다. 입력 반응 피드백이거나 구간 종료 연출로 보입니다. (추정)']},
+ {tag:'E', name:'카메라 이동 + 인물 컷인', a:215, b:223, bullets:[
+  '03:36~03:39 별이 가득한 어두운 배경으로 카메라가 이동하며 붉은 궤적이 화면을 가릅니다. 이때 QTE 프롬프트는 사라집니다.',
+  '03:40~03:43 금발 인물이 붉은 십자형 무기와 함께 등장하고, 프롬프트 대신 하단에 대사 자막 "꿈에 닿을 수 없더라도…".',
+  '대사가 나오는 구간에는 입력 UI를 내리고, 대사가 끝나면 다시 올립니다.']},
+ {tag:'F', name:'QTE 2회차 (강화)', a:224, b:240, bullets:[
+  'D와 거의 같은 구도지만 오른쪽 위에 주황 폭발과 불똥이 추가됩니다.',
+  '프롬프트와 자막은 그대로이고 이펙트만 세졌습니다. 반복 구간의 지루함을 이펙트 강화로 상쇄하는 구조입니다.']},
+ {tag:'G', name:'전환 + 인물 클로즈업', a:241, b:253, bullets:[
+  '04:01~04:03 어두운 별 배경에 붉은 궤적. 04:04 달 위에서 폭발이 터지며 컷이 바뀝니다.',
+  '04:05~04:12 인물 클로즈업과 무기 클로즈업이 빠르게 교차합니다. 자막은 "닿을 때까지…", "저는 달려 나가겠습니다…". 04:13 불꽃으로 마무리됩니다.']},
+ {tag:'H', name:'QTE 3회차 (클라이맥스)', a:254, b:262, bullets:[
+  '배경이 어두워지고 중앙에 노란 별모양 폭발이 생깁니다. 만화식 버스트 형태이고 프레임마다 모양이 달라집니다.',
+  '상단 노란 텍스트가 "증명하겠네, 나의 정의가" → "그대의 것보다 정의로웠음을"로 교체됩니다.',
+  '하단의 SPACE와 "같이 달려나가는 거야!"는 유지됩니다.']},
+ {tag:'I', name:'QTE 종료 + 흰색 플래시', a:263, b:264, bullets:[
+  '04:21~04:22 SPACE가 흐려지고(페이드), 자막이 "아니… 이 몸은 끝까지 달려나가겠소!!"로 바뀝니다. 입력 UI가 서서히 사라집니다.',
+  '04:23 화면이 하얗게 번쩍이며 인물 클로즈업으로 넘어갑니다. 이후는 이 구간 밖입니다.']}
+];
+const root = document.getElementById('phases');
+for (const p of phases){
+  const frames=[];
+  for(let s=p.a;s<=p.b;s++){const n=String(s-T0+1).padStart(2,'0');frames.push(`<figure><img loading="lazy" src="frames/f_${n}.jpg"><figcaption>${fmt(s)}</figcaption></figure>`)}
+  root.insertAdjacentHTML('beforeend',`<section class="phase"><h2><span class="tag">${p.tag}</span>${p.name}</h2><div class="time">${fmt(p.a)} – ${fmt(p.b+1)}</div><div class="strip">${frames.join('')}</div><ul>${p.bullets.map(b=>`<li>${b}</li>`).join('')}</ul></section>`);
+}
+const lb=document.getElementById('lb'),lbi=lb.querySelector('img');
+document.addEventListener('click',e=>{
+  if(e.target.matches('.strip img')){lbi.src=e.target.src;lb.style.display='flex'}
+  else if(lb.contains(e.target)||e.target===lb){lb.style.display='none'}
+});
+</script>
+</body>
+</html>
