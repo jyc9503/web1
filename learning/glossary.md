@@ -74,6 +74,12 @@
 - 처음: tools-data/2026-12-22-battle-cutscene-qte-concepts.md
 - 관련: [[오버레이]]
 
+### 상태 스택 (state stack)
+- 별칭: 푸시다운 상태 머신
+- 뜻: 게임 상태(전투, 연출, 메뉴 등)를 층층이 쌓는 구조. 새 상태를 위에 얹고(push) 끝나면 걷어내면(pop) 아래 상태로 자동 복귀한다. 위 상태가 아래 상태의 갱신을 멈출지 정할 수 있다.
+- 처음: tools-data/2026-12-22-battle-to-cutscene-handoff.md
+- 관련: [[입력 잠금]], [[동기화 지점]]
+
 ### 샷 (shot)
 - 뜻: 카메라가 한 번에 잡는 구도·화면 단위. 클로즈업, 투샷, 오버숄더 같은 종류가 있다.
 - 처음: tools-data/2026-12-20-camera-presets.md
