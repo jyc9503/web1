@@ -88,6 +88,7 @@
 (아직 없음)
 
 ### 툴·데이터 구조 (`tools-data/`)
+- 2026-12-22 [QTE 기획서 항목: 입력 방식과 영향 유형](tools-data/2026-12-22-qte-spec-items.md)
 - 2026-12-22 [전투 중 컷신 연출의 4가지 개념](tools-data/2026-12-22-battle-cutscene-qte-concepts.md)
 - 2026-12-21 [2D 연출의 무대 구조와 큐](tools-data/2026-12-21-2d-stage-and-cues.md)
 - 2026-12-21 [2D 연출과 3D 연출의 차이](tools-data/2026-12-21-2d-vs-3d-direction.md)
