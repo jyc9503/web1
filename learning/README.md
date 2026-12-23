@@ -88,6 +88,7 @@
 (아직 없음)
 
 ### 툴·데이터 구조 (`tools-data/`)
+- 2026-12-23 [전투 중 연출 데이터: 어디에 붙이고 어떤 테이블로 나누나](tools-data/2026-12-23-battle-direction-data-tables.md)
 - 2026-12-22 [전투에서 연출로 넘기고 돌아오는 구조](tools-data/2026-12-22-battle-to-cutscene-handoff.md)
 - 2026-12-22 [QTE 기획서 항목: 입력 방식과 영향 유형](tools-data/2026-12-22-qte-spec-items.md)
 - 2026-12-22 [전투 중 컷신 연출의 4가지 개념](tools-data/2026-12-22-battle-cutscene-qte-concepts.md)
