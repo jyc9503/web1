@@ -85,7 +85,7 @@
 - 2026-12-17 [대사 중 "..." 입력 잠금의 의도](design/2026-12-17-dialogue-input-lock.md)
 
 ### 업계 용어·상식 (`industry/`)
-(아직 없음)
+- 2026-12-23 [화면에 물방울이 튄 것 같은 비 효과: 이름과 만드는 방식](industry/2026-12-23-lens-rain-effect.md)
 
 ### 툴·데이터 구조 (`tools-data/`)
 - 2026-12-23 [전투 중 연출 데이터: 어디에 붙이고 어떤 테이블로 나누나](tools-data/2026-12-23-battle-direction-data-tables.md)
