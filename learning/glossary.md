@@ -112,6 +112,12 @@
 - 처음: tools-data/2026-12-22-battle-cutscene-qte-concepts.md
 - 관련: [[레이어]], [[사전 렌더링]]
 
+### 외래 키 (foreign key)
+- 별칭: 참조 id, FK
+- 뜻: 한 표의 행이 다른 표의 행을 가리키려고 들고 있는 id 컬럼. "여러 개" 쪽 행이 "하나" 쪽을 가리키게 두는 것이 기본이다. 다대다는 연결 전용 표를 쓴다.
+- 처음: tools-data/2026-12-23-battle-direction-data-tables.md
+- 관련: [[문자열 키]], [[트리거]]
+
 ### 입력 잠금 (input lock)
 - 뜻: 일정 시간 또는 연출이 끝날 때까지 진행 입력을 무시하는 것. 연출 길이를 보장하려고 쓴다.
 - 처음: design/2026-12-17-dialogue-input-lock.md
