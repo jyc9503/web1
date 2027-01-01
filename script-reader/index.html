@@ -54,7 +54,7 @@ dialog::backdrop{background:#0008}dialog header{display:flex;align-items:center;
 .pp{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.pp span{flex:1}.pp button:not(.av){padding-inline:12px;font-size:14px}
 .op{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.op div{display:flex;gap:6px}
 input[type=checkbox]{width:26px;height:26px;accent-color:#b3203f}
-#msg{position:fixed;inset:12px 12px auto;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:10px;z-index:9}
+#msg{pointer-events:none;position:fixed;inset:12px 12px auto;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:14px 16px;border-radius:10px;z-index:9}
 </style></head><body>
 <input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden>
 <main id="home">
@@ -72,7 +72,7 @@ input[type=checkbox]{width:26px;height:26px;accent-color:#b3203f}
  <div id="text" class="w"></div></main>
 <div id="row" hidden><span></span><button id="cut"></button><button id="copy">복사</button><button id="rowX">닫기</button></div>
 <div id="msg" role="status" hidden></div>
-<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><label class="f" id="splitF"><b>화 나누는 기준</b><select id="split"><option value="auto">자동</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><small>읽다가 대사를 누르면 그 줄에서 직접 나눌 수도 있다.</small></label><div id="tocL"></div></dialog>
+<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><label class="f" id="splitF"><b>화 나누는 기준</b><select id="split"><option value="auto">자동</option><option value="mark">대본에 적힌 화</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><small>읽다가 대사를 누르면 그 줄에서 직접 나눌 수도 있다.</small></label><div id="tocL"></div></dialog>
 <dialog id="face"><header><h2>캐릭터 얼굴</h2><button data-x>닫기</button></header>
  <p><small>여러 장을 한 번에 넣으면 파일 이름으로 맞춘다. 예: 이름.png. 표정 열이 있으면 이름_웃음.png 처럼 표정별로도 넣는다.</small></p>
  <p style="margin:12px 0"><button class="main" id="bulk">이미지 여러 장 넣기</button></p><div id="faceL"></div></dialog>
@@ -122,7 +122,7 @@ const guess=(R,h)=>{const H=R[h]||[],m={},used=new Set,body=R.slice(h+1,h+300),w
   if(k==='text'&&b<0){let L=0;for(let i=0;i<w;i++){const l=body.reduce((s,r)=>s+(/[가-힣]/.test(r[i]||'')?r[i].length:0),0);if(l>L){L=l;b=i}}}
   m[k]=b;if(b>=0)used.add(b)}return m};
 // ---- 행 -> 읽기 항목
-const clean=s=>String(s??'').replace(/\\n|<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^<>]*>/gi,'').trim();
+const clean=s=>String(s??'').replace(/\\n|<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^<>]*>/gi,'').replace(/\{([가-힣 ]+)\}/g,'$1').trim();
 const NAR=/^(나레이션|내레이션|해설|지문|narration|narrator|system|시스템|-)$/i;
 const build=(R,c)=>{const out=[];let sc='';for(let i=c.head+1;i<R.length;i++){const g=k=>c.map[k]>=0?clean(R[i][c.map[k]]):'';const t=g('text'),d=g('dir'),s=g('scene');let n=g('name').replace(/\s+/g,' ');const ns=s&&s!==sc?s:'';if(!t&&!d&&!ns)continue;if(ns)sc=s;if(NAR.test(n))n='';out.push({row:i+1,t,d,n,e:g('expr'),s:ns})}return out};
 // ---- 예시
@@ -157,16 +157,27 @@ $('go').onclick=()=>{if(cf.map.text<0)return say('대사 열은 꼭 골라야 �
 // ---- 읽기 화면
 const url=k=>{const b=mem.faces.get(k);if(!b)return'';if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));return urls.get(k)};
 const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt())%360,7);
-const av=(n,e)=>{const u=(e&&url(n+'_'+e))||url(n);return`<button class="av" data-f="${esc(n)}" aria-label="${esc(n)} 얼굴 바꾸기" style="background:hsl(${hue(n)} 38% 40%)">${u?`<img src="${u}" alt="">`:esc([...n][0])}</button>`};
+const fk=n=>n.replace(/[{}]/g,'').replace(/^[(（]\s*(.+?)\s*[)）]$/,'$1');
+const av=(n,e)=>{n=fk(n);const u=(e&&url(n+'_'+e))||url(n);return`<button class="av" data-f="${esc(n)}" aria-label="${esc(n)} 얼굴 바꾸기" style="background:hsl(${hue(n)} 38% 40%)">${u?`<img src="${u}" alt="">`:esc([...n][0])}</button>`};
 // 화 나누기: 결과는 eps=[{s,e,t}] (items 인덱스, e 는 포함하지 않음)
 let eps=[],ce=0;
-const split=()=>{const sc=items.filter(x=>x.s).length,cuts=bk.cuts||{};let m=bk.split||'auto';if(m==='col'&&!sc)m='auto';if(m==='auto')m=sc>1&&items.length/sc>=15?'col':'120';
- const n=+m,st=[0];let last=0;for(let i=1;i<items.length;i++){const x=items[i],c=cuts[x.row],len=i-last;let y=m==='col'?!!x.s:len>=n*1.5||len>=n*.75&&(!!x.s||!x.n&&!!x.t&&!!items[i-1].n);if(c===0&&y){last=i;y=false}if(c===1)y=true;if(y){st.push(i);last=i}}
- eps=items.length?st.map((s,k)=>{const e=st[k+1]??items.length,x=items[s],f=items.slice(s,e).find(y=>y.t&&!y.n)||items.slice(s,e).find(y=>y.t);return{s,e,h:x.s,t:(x.s||f?.t||x.d||'').split('\n')[0].slice(0,40)}}):[]};
+// 대본에 적힌 화 표시: '6화', '제6화', '[6화] 제목', '6화. 제목'
+const mark=x=>{const m=(x.s||(x.n?'':x.t)).match(/^[\[<(【\s]*(?:제\s*)?(\d+)\s*화[\]>)】]?(?:$|[\s.:\-–~]+([^\n]{1,40})$)/);return m&&{l:+m[1]+'화',t:(m[2]||'').trim()}};
+const bare=x=>x&&!x.n&&x.t&&!x.d&&!x.s&&x.t.length<=30&&!x.t.includes('\n');
+const lab=k=>eps[k]?.l||'';
+const split=()=>{const sc=items.filter(x=>x.s).length,cuts=bk.cuts||{};const mk=items.filter(mark).length;let m=bk.split||'auto';if(m==='col'&&!sc||m==='mark'&&!mk)m='auto';if(m==='auto')m=mk?'mark':sc>1&&items.length/sc>=15?'col':'120';
+ const n=+m,st=[0];let last=0;for(let i=1;i<items.length;i++){const x=items[i],c=cuts[x.row],len=i-last;let y=m==='mark'?!!mark(x):m==='col'?!!x.s:len>=n*1.5||len>=n*.75&&(!!x.s||!x.n&&!!x.t&&!!items[i-1].n);if(c===0&&y){last=i;y=false}if(c===1)y=true;if(y){st.push(i);last=i}}
+ let base='',sub=1;items.forEach(x=>x.hide=false);
+ eps=items.length?st.map((s,k)=>{const e=st[k+1]??items.length,x=items[s],M=m==='mark'||m==='col'?mark(x):null;let l,h='';
+  if(M){l=base=M.l;sub=1;h=M.t;if(!x.s&&!x.d)x.hide=true;
+   // 화 표시 바로 다음의 짧은 한 줄을 제목으로 본다. 그다음 줄도 화자 없는 줄일 때만(장소 줄과 구분)
+   if(!h&&s+2<e&&bare(items[s+1])&&!items[s+2].n&&items[s+2].t){h=items[s+1].t;items[s+1].hide=true}}
+  else{l=m==='mark'?(base?`${base}-${++sub}`:k?`시작 부분-${k+1}`:'시작 부분'):`${k+1}화`;h=x.s}
+  const A=items.slice(s,e).filter(y=>!y.hide),f=A.find(y=>y.t&&!y.n)||A.find(y=>y.t);return{s,e,l,h,t:(h||f?.t||x.d||'').split('\n')[0].slice(0,40)}}):[]};
 const epOf=i=>Math.max(0,eps.findIndex(x=>i<x.e));
-const html=(x,i)=>{const p=i>eps[ce].s?items[i-1]:null,q=i+1<eps[ce].e?items[i+1]:null,dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=x.s&&i>eps[ce].s?`<div class="sc">${esc(x.s)}</div>`:'';
+const html=(x,i)=>{if(x.hide)return`<div class="r" data-i="${i}"></div>`;const p=i>eps[ce].s?items[i-1]:null,q=i+1<eps[ce].e?items[i+1]:null,dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=x.s&&i>eps[ce].s?`<div class="sc">${esc(x.s)}</div>`:'';
  if(x.t&&x.n){const sm=(a,b)=>a&&b&&a.n===b.n&&a.t&&b.t&&!b.s&&a.e===b.e,same=sm(p,x);h+=`<div class="t${sm(x,q)?' more':''}">${same?'<span></span>':av(x.n,x.e)}<div>${same?'':`<div class="nm">${esc(x.n)}</div>`}${dir}<div>${esc(x.t)}</div></div></div>`}else h+=dir+(x.t?`<p class="n">${esc(x.t)}</p>`:'');return`<div class="r" data-i="${i}">${h}</div>`};
-const draw=()=>{const E=eps[ce];$('text').innerHTML=E?`<div class="ep"><span>${ce+1}화</span>${E.h?`<b>${esc(E.h)}</b>`:''}</div>`+items.slice(E.s,E.e).map((x,j)=>html(x,E.s+j)).join('')+`<div class="nav" id="nav">${ce?'<button data-e="-1">이전 화</button>':''}${ce<eps.length-1?`<button class="main" data-e="1">다음 화</button>`:'<button data-e="0">목차 보기</button>'}</div>`:'<p>읽을 내용이 없다. 설정에서 열 선택을 바꿔 본다.</p>';$('ttl').textContent=`${eps.length>1?ce+1+'화 · ':''}${bk.name}`};
+const draw=()=>{const E=eps[ce];$('text').innerHTML=E?`<div class="ep"><span>${esc(E.l)}</span>${E.h?`<b>${esc(E.h)}</b>`:''}</div>`+items.slice(E.s,E.e).map((x,j)=>html(x,E.s+j)).join('')+`<div class="nav" id="nav">${ce?'<button data-e="-1">이전 화</button>':''}${ce<eps.length-1?`<button class="main" data-e="1">다음 화</button>`:'<button data-e="0">목차 보기</button>'}</div>`:'<p>읽을 내용이 없다. 설정에서 열 선택을 바꿔 본다.</p>';$('ttl').textContent=`${eps.length>1?lab(ce)+' · ':''}${bk.name}`};
 const jump=i=>{const k=epOf(i);$('row').hidden=true;if(k!==ce||!$('nav')){ce=k;draw()}bk.pos=i;if(!eps[k]||i===eps[k].s)scrollTo(0,0);else $('text').querySelector(`[data-i="${i}"]`)?.scrollIntoView();prog();clearTimeout(sv);sv=setTimeout(save,600)};
 const markDone=()=>{const r=items[eps[ce].s].row;bk.done||=[];if(!bk.done.includes(r))bk.done.push(r)};
 const resplit=()=>{split();ce=epOf(bk.pos||0);draw();jump(bk.pos||0);save()};
@@ -177,17 +188,17 @@ document.addEventListener('visibilitychange',()=>document.hidden&&save());
 $('back').onclick=async()=>{clearTimeout(sv);save();home()};
 const unsel=()=>{$('text').querySelector('.on')?.classList.remove('on');$('row').hidden=true};
 $('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();return d?jump(eps[ce+d].s):$('bToc').click()}const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;const was=r.classList.contains('on');unsel();if(was)return;sel=+r.dataset.i;r.classList.add('on');$('row').firstElementChild.textContent=`엑셀 ${items[sel].row}행`;const at=eps[ce].s===sel;$('cut').hidden=!sel;$('cut').textContent=at?'앞 화와 합치기':'여기서 새 화';$('row').hidden=false};
-$('cut').onclick=()=>{const r=items[sel].row,at=eps[ce].s===sel;bk.cuts={...bk.cuts,[r]:at?0:1};bk.pos=sel;resplit();say(at?'앞 화와 합쳤다.':`여기부터 ${ce+1}화로 나눴다.`)};
+$('cut').onclick=()=>{const r=items[sel].row,at=eps[ce].s===sel;bk.cuts={...bk.cuts,[r]:at?0:1};bk.pos=sel;resplit();say(at?'앞 화와 합쳤다.':`여기부터 ${lab(ce)}로 나눴다.`)};
 $('rowX').onclick=unsel;$('copy').onclick=async()=>{const x=items[sel];try{await navigator.clipboard.writeText(`[${x.row}행] ${x.n?x.n+': ':''}${x.t||x.d||x.s}`);say('복사했다.')}catch{say('이 브라우저에서는 복사할 수 없다.')}unsel()};
 // ---- 목차와 검색
 const toc=()=>{const q=$('q').value.trim().toLowerCase();$('splitF').hidden=!!q;
- if(!q){$('tocL').innerHTML=eps.map((E,k)=>{const ok=bk.done?.includes(items[E.s].row);return`<button class="li${k===ce?' cur':ok?' ok':''}" data-j="${E.s}"><b>${k+1}화${E.t?'. '+esc(E.t):''}</b><small>${E.e-E.s}줄${k===ce?' · 읽는 중':ok?' · 읽음':''}</small></button>`}).join('');return}
+ if(!q){$('tocL').innerHTML=eps.map((E,k)=>{const ok=bk.done?.includes(items[E.s].row);return`<button class="li${k===ce?' cur':ok?' ok':''}" data-j="${E.s}"><b>${esc(E.l)}${E.t?'. '+esc(E.t):''}</b><small>${E.e-E.s}줄${k===ce?' · 읽는 중':ok?' · 읽음':''}</small></button>`}).join('');return}
  const L=items.map((x,i)=>[x,i]).filter(([x])=>(x.n+' '+x.t+' '+x.d+' '+x.s).toLowerCase().includes(q));
- $('tocL').innerHTML=L.slice(0,200).map(([x,i])=>`<button class="li" data-j="${i}"><small>${epOf(i)+1}화 · ${x.row}행 ${esc(x.n)}</small><br>${esc((x.t||x.d||x.s).slice(0,80))}</button>`).join('')+(L.length>200?`<p><small>${L.length}개 중 200개만 보인다.</small></p>`:'')||'<p style="padding:20px 0">찾은 대사가 없다.</p>'};
+ $('tocL').innerHTML=L.slice(0,200).map(([x,i])=>`<button class="li" data-j="${i}"><small>${esc(lab(epOf(i)))} · ${x.row}행 ${esc(x.n)}</small><br>${esc((x.t||x.d||x.s).slice(0,80))}</button>`).join('')+(L.length>200?`<p><small>${L.length}개 중 200개만 보인다.</small></p>`:'')||'<p style="padding:20px 0">찾은 대사가 없다.</p>'};
 $('split').onchange=e=>{bk.split=e.target.value;resplit();toc()};
-$('bToc').onclick=()=>{$('q').value='';$('split').value=bk.split||'auto';$('split').options[1].disabled=!items.some(x=>x.s);toc();$('toc').showModal();$('tocL').querySelector('.cur')?.scrollIntoView({block:'center'})};$('q').oninput=toc;$('tocL').onclick=e=>{const b=e.target.closest('[data-j]');if(b){$('toc').close();jump(+b.dataset.j)}};
+$('bToc').onclick=()=>{$('q').value='';$('split').value=bk.split||'auto';$('split').options[1].disabled=!items.some(mark);$('split').options[2].disabled=!items.some(x=>x.s);toc();$('toc').showModal();$('tocL').querySelector('.cur')?.scrollIntoView({block:'center'})};$('q').oninput=toc;$('tocL').onclick=e=>{const b=e.target.closest('[data-j]');if(b){$('toc').close();jump(+b.dataset.j)}};
 // ---- 얼굴
-const faceList=()=>{const c={};items.forEach(x=>{if(x.n&&x.t)c[x.n]=(c[x.n]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
+const faceList=()=>{const c={};items.forEach(x=>{if(x.n&&x.t){const k=fk(x.n);c[k]=(c[k]||0)+1}});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
 const drawFaces=()=>$('faceL').innerHTML=faceList().map(([n,c])=>`<div class="pp">${av(n)}<span>${esc(n)}<br><small>대사 ${c}개</small></span>${mem.faces.has(n)?`<button data-r="${esc(n)}">빼기</button>`:''}<button data-f="${esc(n)}">${mem.faces.has(n)?'바꾸기':'사진 넣기'}</button></div>`).join('')||'<p>화자가 없다.</p>';
 const faces=n=>{drawFaces();$('face').showModal();if(n)[...$('faceL').querySelectorAll('[data-f]')].find(b=>b.dataset.f===n)?.parentNode.scrollIntoView({block:'center'})};
 $('bFace').onclick=()=>faces();
@@ -205,5 +216,5 @@ $('fsm').onclick=()=>ch('fs',Math.max(14,opt.fs-1));$('fsp').onclick=()=>ch('fs'
 $('goth').onchange=e=>ch('goth',e.target.checked);$('showF').onchange=e=>ch('face',e.target.checked);$('showD').onchange=e=>ch('dir',e.target.checked);
 $('bSet').onclick=()=>$('set').showModal();$('remap').onclick=()=>{$('set').close();setup()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d&&e.clientY<d.getBoundingClientRect().top||e.target.closest('[data-x]'))d.close()});
-apply();home();Promise.all([load('books'),load('faces')]).then(()=>{if(!bk)home()});
+apply();home();Promise.all([load('books'),load('faces')]).then(()=>{for(const[k,v]of[...mem.faces])if(fk(k)!==k){if(!mem.faces.has(fk(k)))put('faces',fk(k),v);rm('faces',k)}if(!bk)home()});
 }</script></body></html>
