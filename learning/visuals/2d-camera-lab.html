@@ -27,6 +27,8 @@ h1{font-size:19px;margin:16px 0 2px}
 .layer{position:absolute;will-change:transform}
 .layer>svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .slot svg{display:block}
+.lbl{position:absolute;display:none;white-space:nowrap;background:rgba(0,0,0,.65);color:#fff;border-radius:5px;padding:0 6px;font-size:11px;transform:scale(1)}
+.showlbl .lbl{display:block}
 .slot{position:absolute;bottom:-14%;width:30%;height:88%;transition:none}
 .slot svg{width:100%;height:100%}
 .ui{position:absolute;left:3%;right:3%;bottom:3%;height:24%;background:rgba(255,255,255,.88);
@@ -113,6 +115,7 @@ th{color:var(--muted);font-weight:600}
     <div class="row"><label for="sD">길이(초)</label><input id="sD" type="range" min="0.2" max="2" step="0.1" value="0.6"><output id="oD"></output></div>
     <div class="row"><label for="sE">이징</label><select id="sE"><option value="inOut">ease in-out</option><option value="out">ease out</option><option value="in">ease in</option><option value="lin">linear</option></select><span></span></div>
     <div class="row"><label for="sV">시차 강도</label><input id="sV" type="range" min="0" max="100" step="5" value="0"><output id="oV"></output></div>
+    <div class="seg" style="margin-top:8px"><button id="bLbl" aria-pressed="false">층 이름 표시</button></div>
     <p class="hint">시차 강도를 올리면 먼 층은 덜, 가까운 층은 더 움직인다. 0이면 모든 층이 같은 값으로 움직인다. 올린 뒤 팬과 줌을 다시 눌러 보자.</p>
   </section>
 
@@ -188,40 +191,73 @@ function person(hair,cloth,skin){
    '<path d="M45 70 Q50 73 55 70" stroke="#a45" stroke-width="1.6" fill="none"/></svg>';
 }
 
+function svgv(inner,w){return '<svg viewBox="0 0 '+w+' 100" preserveAspectRatio="none" aria-hidden="true">'+inner+'</svg>';}
+function cloud(x,y,k){k=k||1;return '<g fill="#fff" opacity=".96"><ellipse cx="'+x+'" cy="'+y+'" rx="'+11*k+'" ry="'+4*k+'"/><ellipse cx="'+(x-7*k)+'" cy="'+(y+1.5*k)+'" rx="'+7*k+'" ry="'+3.2*k+'"/><ellipse cx="'+(x+8*k)+'" cy="'+(y+1.5*k)+'" rx="'+8*k+'" ry="'+3.2*k+'"/><ellipse cx="'+(x+1*k)+'" cy="'+(y-3*k)+'" rx="'+6*k+'" ry="'+3.6*k+'"/></g>';}
+function tree(x,y,k,c){return '<rect x="'+(x-0.9*k)+'" y="'+y+'" width="'+1.8*k+'" height="'+7*k+'" fill="#6b4423"/><circle cx="'+x+'" cy="'+(y-1*k)+'" r="'+5*k+'" fill="'+c+'"/>';}
+function house(x,y){return '<rect x="'+x+'" y="'+y+'" width="14" height="9" fill="#f3ead4"/><path d="M'+(x-2)+' '+y+' L'+(x+7)+' '+(y-7)+' L'+(x+16)+' '+y+'Z" fill="#c8483d"/><rect x="'+(x+5.5)+'" y="'+(y+3.5)+'" width="3" height="5.5" fill="#7a4a2b"/>';}
+function post(x,h0,h1){return '<rect x="'+x+'" y="'+h0+'" width="3.2" height="'+(h1-h0)+'" fill="#5a3a1e"/><rect x="'+(x-0.4)+'" y="'+(h0-1.2)+'" width="4" height="2" fill="#7a5130"/>';}
+function buildings(){
+  var o='', xs=[4,20,34,50,64,82,98,114,130,148,166,184,200,218,232], i,j,h,w,x;
+  var hs=[30,44,26,52,36,58,30,46,34,60,28,48,38,54,32];
+  for(i=0;i<xs.length;i++){ x=xs[i]; w=12+(i%3)*3; h=hs[i]; var y=78-h;
+    o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+(h+30)+'" fill="#2a2244"/>';
+    for(j=0;j<Math.floor(h/7);j++){ if((i+j)%3!==0) o+='<rect x="'+(x+2)+'" y="'+(y+3+j*7)+'" width="2.4" height="3" fill="#ffd56b"/><rect x="'+(x+w-5)+'" y="'+(y+3+j*7)+'" width="2.4" height="3" fill="#ffd56b"/>'; }
+  }
+  return o;
+}
+function reeds(){
+  var o='', i; for(i=0;i<26;i++){ var x=i*9.4+2, h=14+((i*7)%5)*4; o+='<path d="M'+x+' 100 L'+(x+1.2)+' '+(86-h)+' L'+(x+2.4)+' 100Z" fill="#0f0a1c"/>'; }
+  return o;
+}
+
 function build(){
   world.innerHTML=""; layers=[]; slots=[];
   var box = mode==="dlg"?BOX_DLG:BOX_ILL;
-  function add(html,depth,group,b,extra){
+  function add(html,depth,group,name,ly,b){
     var d=document.createElement("div"); d.className="layer";
     var bb=b||box;
     d.style.left=bb.l+"%"; d.style.width=bb.w+"%"; d.style.top=bb.t+"%"; d.style.height=bb.h+"%";
-    d.innerHTML=html; world.appendChild(d);
+    d.innerHTML=html;
+    var lb=document.createElement("span"); lb.className="lbl";
+    lb.textContent=name+" (깊이 "+depth+")";
+    var ix=layers.length, lx=4+(ix%3)*31, lyy=14+ix*12;
+    lb.style.left=((lx-bb.l)/bb.w*100)+"%"; lb.style.top=((lyy-bb.t)/bb.h*100)+"%";
+    d.appendChild(lb);
+    world.appendChild(d);
     layers.push({el:d,depth:depth,group:group,box:bb}); return d;
   }
   if(mode==="dlg"){
-    add('<div style="width:100%;height:100%;background:linear-gradient(#8fb8e6 0%,#cfe0e8 30%,#f6e2b0 52%,#f0c777 100%)"></div>',0.2,"bg");
-    add(svg('<path d="M0 55 Q12 48 25 55 T50 54 T75 52 T100 55 L100 100 L0 100Z" fill="#e6bd72"/>'),0.45,"bg");
-    add(svg('<path d="M0 62 Q14 55 30 62 T62 60 T100 58 L100 100 L0 100Z" fill="#d49c4c"/>'),0.7,"bg");
-    var chd=add('',1,"ch",{l:0,w:100,t:0,h:100});
+    add('<div style="position:absolute;inset:0;background:linear-gradient(#3f95e0 0%,#8ccbf0 38%,#d6f0fb 58%)"></div>'+
+        svgv('<circle cx="140" cy="36" r="8" fill="#ffe27a"/>'+cloud(62,30,1.1)+cloud(104,22,0.9)+cloud(165,28,1.2)+cloud(88,42,0.7),213),
+        0.2,"bg","하늘",22);
+    add(svgv('<path d="M0 64 L24 40 L44 56 L70 30 L94 58 L120 42 L148 60 L180 34 L213 62 L213 100 L0 100Z" fill="#7f8fc8"/>'+
+             '<path d="M70 30 L63.5 37 L68 36 L71 38 L74 36 L77 37Z M180 34 L174 41 L178 40 L181 42 L185 40 L187 41Z M24 40 L19 46 L23 45 L26 47 L29 45Z" fill="#fff"/>',213),
+        0.45,"bg","먼 산",36);
+    add(svgv('<path d="M0 70 Q40 60 80 68 T160 66 T213 68 L213 100 L0 100Z" fill="#54a455"/>'+
+             tree(52,58,1.1,'#2f7a3a')+tree(68,60,0.9,'#3b8f45')+house(88,58)+tree(118,59,1.2,'#2f7a3a')+tree(136,61,0.9,'#3b8f45')+tree(158,58,1.1,'#2f7a3a'),213),
+        0.7,"bg","중간",50);
+    var chd=add('',1,"ch","인물",8,{l:0,w:100,t:0,h:100});
     var cols=[["#2b2438","#4aa59a","#f6d8c4",20],["#5a4bb0","#e9e6f2","#f8dccb",50],["#ecd27a","#f4f0e6","#f9dfcf",80]];
     cols.forEach(function(c,i){
       var s=document.createElement("div"); s.className="slot";
-      s.style.left=(c[3]-15)+"%"; s.innerHTML=person(c[0],c[1],c[2]); chd.appendChild(s); slots.push(s);
+      s.style.left=(c[3]-15)+"%"; s.innerHTML=person(c[0],c[1],c[2]); chd.insertBefore(s,chd.firstChild); slots.push(s);
     });
-    add(svg('<path d="M0 88 Q10 70 22 84 Q30 92 40 86 L40 100 L0 100Z" fill="#a8702f"/><path d="M70 90 Q82 72 94 86 L100 88 L100 100 L70 100Z" fill="#a8702f"/>'),1.5,"bg");
-    $("#tag").textContent="대화 씬"; $("#btnCh").disabled=false; $("#cardSpk").style.display="";
-    $("#ui").style.display="";
+    var fg=''; for(var k=0;k<16;k++){ fg+=post(38+k*8.6,64,96); }
+    add(svgv('<path d="M0 86 L213 86 L213 100 L0 100Z" fill="#2d6a33"/><rect x="38" y="70" width="130" height="1.6" fill="#7a5130"/><rect x="38" y="77" width="130" height="1.6" fill="#7a5130"/>'+fg,213),
+        1.5,"bg","앞",64);
+    $("#tag").textContent="대화 씬"; $("#cardSpk").style.display=""; $("#ui").style.display="";
   }else{
-    add('<div style="width:100%;height:100%;background:linear-gradient(#2a2250 0%,#7a4a7a 45%,#f0a36a 70%,#f7d08a 100%)"></div>'+
-        svg('<circle cx="50" cy="52" r="9" fill="#ffe9b0" opacity=".9"/><path d="M0 62 L12 48 L22 58 L34 42 L48 60 L60 46 L74 60 L88 44 L100 58 L100 100 L0 100Z" fill="#4a3566"/>'),0.25,"bg");
-    add(svg('<path d="M0 70 L8 62 L8 70 L16 70 L16 58 L24 58 L24 68 L34 68 L34 60 L42 60 L42 72 L60 72 L60 64 L70 64 L70 74 L80 66 L90 66 L90 72 L100 72 L100 100 L0 100Z" fill="#2c2142"/>'),0.6,"bg");
-    var fig=add('<div style="position:absolute;left:49%;top:54%;width:3.2%;height:9%">'+person("#221a2e","#3a3a66","#f6d8c4")+'</div>'+
-                '<div style="position:absolute;left:53%;top:55%;width:3%;height:8%">'+person("#e8cf74","#f0ece0","#f9dfcf")+'</div>'+
-                svg('<path d="M30 78 Q50 70 70 76 L70 100 L30 100Z" fill="#1d1630"/>'),1,"ch");
-    add(svg('<path d="M0 100 L0 72 Q10 66 18 78 L24 100Z" fill="#150f22"/><path d="M100 100 L100 66 Q88 62 80 76 L74 100Z" fill="#150f22"/>'),1.6,"bg");
-    $("#tag").textContent="일러스트 컷신"; $("#cardSpk").style.display="none";
-    $("#ui").style.display="none";
-    $("#btnCh").disabled=false;
+    add('<div style="position:absolute;inset:0;background:linear-gradient(#1c1840 0%,#5b3a7a 42%,#f0a36a 68%,#f7d08a 100%)"></div>'+
+        svgv('<circle cx="122" cy="42" r="12" fill="#fff1c4"/><circle cx="118" cy="39" r="12" fill="#1c1840" opacity=".0"/>'+
+             '<path d="M0 62 L22 42 L40 58 L64 34 L88 60 L112 44 L140 60 L170 38 L200 58 L244 46 L244 100 L0 100Z" fill="#5d4a8c"/>',244),
+        0.25,"bg","하늘·산",30);
+    add(svgv(buildings(),244),0.6,"bg","도시",44);
+    add('<div style="position:absolute;left:49%;top:50%;width:3.4%;height:11%">'+person("#221a2e","#3a3a66","#f6d8c4")+'</div>'+
+        '<div style="position:absolute;left:53%;top:51%;width:3.2%;height:10%">'+person("#e8cf74","#f0ece0","#f9dfcf")+'</div>'+
+        svgv('<path d="M90 76 Q122 66 156 74 L156 100 L90 100Z" fill="#1d1630"/>',244),
+        1,"ch","인물",72);
+    add(svgv(reeds()+'<circle cx="60" cy="74" r="2.2" fill="#ffd56b"/><circle cx="176" cy="72" r="2.2" fill="#ffd56b"/>',244),1.6,"bg","앞",64);
+    $("#tag").textContent="일러스트 컷신"; $("#cardSpk").style.display="none"; $("#ui").style.display="none";
   }
   render();
 }
@@ -342,6 +378,7 @@ document.querySelectorAll("#outs button").forEach(function(b){
 });
 $("#sV").addEventListener("input",function(){S.par=+this.value/100; render();});
 window.addEventListener("resize",render);
+$("#bLbl").onclick=function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on?"true":"false");stage.classList.toggle("showlbl",on);};
 
 function setMode(m){
   mode=m; tw=[]; stopDemo(); var par=S.par; fresh(); S.par=par;
