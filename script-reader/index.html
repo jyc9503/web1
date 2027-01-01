@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>대본 리더</title>
-<meta name="claude:search" content="엑셀 게임 대본을 웹소설처럼 읽는 폰용 리더 앱. 엑셀 파일을 열고 화자, 대사, 지문 열을 고르면 대사와 지문이 이어지는 글로 보인다. 캐릭터 얼굴 이미지를 붙이고, 장면 목차와 검색, 글자 크기, 이어 읽기를 쓸 수 있다. 흰 바탕에 진홍색. Excel script reader, visual novel script viewer.">
+<meta name="claude:search" content="엑셀 게임 대본을 웹소설처럼 읽는 폰용 리더 앱. 엑셀 파일을 열고 화자, 대사, 지문 열을 고르면 대사와 지문이 이어지는 글로 보인다. 캐릭터 얼굴 이미지를 붙이고, 웹소설처럼 화를 나눠 이전 화와 다음 화로 넘기며, 목차와 검색, 글자 크기, 이어 읽기를 쓸 수 있다. 흰 바탕에 진홍색. Excel script reader, visual novel script viewer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151216);--ink:light-dark(#1c171b,#e9e2e6);--dim:light-dark(#6d636a,#a3979e);--line:light-dark(#e6dfe3,#342d33);--soft:light-dark(#f6f1f3,#211c21);--red:light-dark(#b3203f,#8f1b34);--link:light-dark(#b3203f,#ff8ba2);--fs:18px;--lh:1.85;--read:"Nanum Myeongjo","AppleMyungjo",Batang,serif;--ui:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -32,20 +32,22 @@ h1,h2,p{margin:0}small{font-size:13px;color:var(--dim)}
 #ttl{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;color:var(--dim)}
 #prog{height:3px;background:var(--red);width:0;margin-bottom:-1px}
 #text{padding-block:28px 50vh;font:400 var(--fs)/var(--lh) var(--read)}
-.ch{content-visibility:auto;contain-intrinsic-size:auto 3000px}
+#text{padding-bottom:48px}
+.ep{padding:.6em 0 1em;border-bottom:1px solid var(--line);margin-bottom:1.6em}.ep b{display:block;font:700 1.5em/1.35 var(--read)}.ep span{font:500 15px/1.5 var(--ui);color:var(--link)}
+.nav{display:flex;gap:8px;margin-top:3em;font:16px/1.5 var(--ui)}.nav .main{flex:1}
+.li.cur b{color:var(--link)}.li b{display:block;font-weight:500}.li.ok b{color:var(--dim)}
 .r{scroll-margin-top:72px;white-space:pre-wrap}
 .sc{font:700 1.3em/1.4 var(--read);padding:2.4em 0 1em;border-bottom:1px solid var(--line);margin-bottom:1.4em}
-.ch:first-child .r:first-child .sc{padding-top:.2em}
 .n{margin:0 0 1.3em}.d{font:.78em/1.6 var(--ui);color:var(--dim);margin:0 0 1.2em}
 .t{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;margin:0 0 1.2em}
-.t.same{margin-top:-.7em}.t .d{margin:0 0 .2em}
+.t.more{margin-bottom:.45em}.t .d{margin:0 0 .2em}
 .av{width:48px;height:48px;border-radius:50%;padding:0;min-height:0;overflow:hidden;display:grid;place-items:center;font:700 18px/1 var(--ui);color:#fff;margin-top:3px;flex:none}
 .av img{width:100%;height:100%;object-fit:cover;object-position:top}
 .nm{font:700 .78em/1.5 var(--ui);color:var(--dim)}
 .noface .t{display:block}.noface .t .av{display:none}.nodir .d{display:none}
 .on{background:var(--soft);box-shadow:0 0 0 8px var(--soft);border-radius:2px}
 #row{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;z-index:3}
-#row span{flex:1}#row button{background:none}
+#row span{flex:1;font-size:14px}#row button{background:none;padding-inline:9px;font-size:14px;white-space:nowrap}
 dialog{width:min(560px,100%);max-width:100%;max-height:82dvh;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;background:var(--bg);color:var(--ink);padding:20px;overscroll-behavior:contain}
 dialog::backdrop{background:#0008}dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}dialog h2{font-size:20px}
 .li{display:block;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
@@ -68,9 +70,9 @@ input[type=checkbox]{width:26px;height:26px;accent-color:#b3203f}
 <main id="read" hidden>
  <div id="bar"><div class="w"><button class="bare" id="back">목록</button><span id="ttl"></span><button class="bare" id="bToc">목차</button><button class="bare" id="bFace">얼굴</button><button class="bare" id="bSet">설정</button></div><div id="prog"></div></div>
  <div id="text" class="w"></div></main>
-<div id="row" hidden><span></span><button id="copy">복사</button><button id="rowX">닫기</button></div>
+<div id="row" hidden><span></span><button id="cut"></button><button id="copy">복사</button><button id="rowX">닫기</button></div>
 <div id="msg" role="status" hidden></div>
-<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><div id="tocL"></div></dialog>
+<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><label class="f" id="splitF"><b>화 나누는 기준</b><select id="split"><option value="auto">자동</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><small>읽다가 대사를 누르면 그 줄에서 직접 나눌 수도 있다.</small></label><div id="tocL"></div></dialog>
 <dialog id="face"><header><h2>캐릭터 얼굴</h2><button data-x>닫기</button></header>
  <p><small>여러 장을 한 번에 넣으면 파일 이름으로 맞춘다. 예: 이름.png. 표정 열이 있으면 이름_웃음.png 처럼 표정별로도 넣는다.</small></p>
  <p style="margin:12px 0"><button class="main" id="bulk">이미지 여러 장 넣기</button></p><div id="faceL"></div></dialog>
@@ -151,27 +153,39 @@ const setup=async()=>{$('sheet').innerHTML=src.names.map((n,i)=>`<option value="
 $('sheet').onchange=e=>pickSheet(+e.target.value).catch(()=>say('이 시트를 읽지 못했다.'));$('head').onchange=e=>{cf.head=+e.target.value;cf.map=guess(R0,cf.head);drawMaps()};
 $('maps').onchange=e=>{cf.map[e.target.dataset.k]=+e.target.value;const id=e.target.id;drawMaps();$(id).focus()};
 $('cancel').onclick=()=>bk.cfg?start():home();
-$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열은 꼭 골라야 한다.');if(bk.cfg&&bk.cfg.sheet!==cf.sheet)bk.pos=0;bk.cfg=cf;start()};
+$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열은 꼭 골라야 한다.');if(bk.cfg&&bk.cfg.sheet!==cf.sheet){bk.pos=0;bk.cuts={};bk.done=[]}bk.cfg=cf;start()};
 // ---- 읽기 화면
 const url=k=>{const b=mem.faces.get(k);if(!b)return'';if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));return urls.get(k)};
 const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt())%360,7);
 const av=(n,e)=>{const u=(e&&url(n+'_'+e))||url(n);return`<button class="av" data-f="${esc(n)}" aria-label="${esc(n)} 얼굴 바꾸기" style="background:hsl(${hue(n)} 38% 40%)">${u?`<img src="${u}" alt="">`:esc([...n][0])}</button>`};
-const html=(x,i)=>{const p=items[i-1],dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=x.s?`<div class="sc">${esc(x.s)}</div>`:'';
- if(x.t&&x.n){const same=p&&p.n===x.n&&p.t&&!x.s&&p.e===x.e;h+=`<div class="t${same?' same':''}">${same?'<span></span>':av(x.n,x.e)}<div>${same?'':`<div class="nm">${esc(x.n)}</div>`}${dir}<div>${esc(x.t)}</div></div></div>`}else h+=dir+(x.t?`<p class="n">${esc(x.t)}</p>`:'');return`<div class="r" data-i="${i}">${h}</div>`};
-const draw=()=>{let h='';for(let i=0;i<items.length;i+=50)h+=`<div class="ch">${items.slice(i,i+50).map((x,j)=>html(x,i+j)).join('')}</div>`;$('text').innerHTML=h||'<p>읽을 내용이 없다. 설정에서 열 선택을 바꿔 본다.</p>'};
-const jump=i=>{const g=()=>$('text').querySelector(`[data-i="${i}"]`)?.scrollIntoView();g();requestAnimationFrame(()=>{g();requestAnimationFrame(g)})};
-const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('이 시트를 읽지 못했다.');return home()}bk.total=items.length;bk.sheetName=src.names[bk.cfg.sheet];bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));draw();$('ttl').textContent=bk.name;show('read');if(pos)jump(pos);prog(pos);save()};
-const prog=i=>$('prog').style.width=(items.length>1?i/(items.length-1)*100:0)+'%';
-let st;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk)return;const end=innerHeight+scrollY>=document.documentElement.scrollHeight-4,r=document.elementsFromPoint(innerWidth/2,90).map(e=>e.closest('.r')).find(Boolean);const i=end?items.length-1:r?+r.dataset.i:-1;if(i>=0&&i!==bk.pos){bk.pos=i;prog(i);clearTimeout(sv);sv=setTimeout(save,600)}},150)},{passive:true});let sv;
+// 화 나누기: 결과는 eps=[{s,e,t}] (items 인덱스, e 는 포함하지 않음)
+let eps=[],ce=0;
+const split=()=>{const sc=items.filter(x=>x.s).length,cuts=bk.cuts||{};let m=bk.split||'auto';if(m==='col'&&!sc)m='auto';if(m==='auto')m=sc>1&&items.length/sc>=15?'col':'120';
+ const n=+m,st=[0];let last=0;for(let i=1;i<items.length;i++){const x=items[i],c=cuts[x.row],len=i-last;let y=m==='col'?!!x.s:len>=n*1.5||len>=n*.75&&(!!x.s||!x.n&&!!x.t&&!!items[i-1].n);if(c===0&&y){last=i;y=false}if(c===1)y=true;if(y){st.push(i);last=i}}
+ eps=items.length?st.map((s,k)=>{const e=st[k+1]??items.length,x=items[s],f=items.slice(s,e).find(y=>y.t&&!y.n)||items.slice(s,e).find(y=>y.t);return{s,e,h:x.s,t:(x.s||f?.t||x.d||'').split('\n')[0].slice(0,40)}}):[]};
+const epOf=i=>Math.max(0,eps.findIndex(x=>i<x.e));
+const html=(x,i)=>{const p=i>eps[ce].s?items[i-1]:null,q=i+1<eps[ce].e?items[i+1]:null,dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=x.s&&i>eps[ce].s?`<div class="sc">${esc(x.s)}</div>`:'';
+ if(x.t&&x.n){const sm=(a,b)=>a&&b&&a.n===b.n&&a.t&&b.t&&!b.s&&a.e===b.e,same=sm(p,x);h+=`<div class="t${sm(x,q)?' more':''}">${same?'<span></span>':av(x.n,x.e)}<div>${same?'':`<div class="nm">${esc(x.n)}</div>`}${dir}<div>${esc(x.t)}</div></div></div>`}else h+=dir+(x.t?`<p class="n">${esc(x.t)}</p>`:'');return`<div class="r" data-i="${i}">${h}</div>`};
+const draw=()=>{const E=eps[ce];$('text').innerHTML=E?`<div class="ep"><span>${ce+1}화</span>${E.h?`<b>${esc(E.h)}</b>`:''}</div>`+items.slice(E.s,E.e).map((x,j)=>html(x,E.s+j)).join('')+`<div class="nav" id="nav">${ce?'<button data-e="-1">이전 화</button>':''}${ce<eps.length-1?`<button class="main" data-e="1">다음 화</button>`:'<button data-e="0">목차 보기</button>'}</div>`:'<p>읽을 내용이 없다. 설정에서 열 선택을 바꿔 본다.</p>';$('ttl').textContent=`${eps.length>1?ce+1+'화 · ':''}${bk.name}`};
+const jump=i=>{const k=epOf(i);$('row').hidden=true;if(k!==ce||!$('nav')){ce=k;draw()}bk.pos=i;if(!eps[k]||i===eps[k].s)scrollTo(0,0);else $('text').querySelector(`[data-i="${i}"]`)?.scrollIntoView();prog();clearTimeout(sv);sv=setTimeout(save,600)};
+const markDone=()=>{const r=items[eps[ce].s].row;bk.done||=[];if(!bk.done.includes(r))bk.done.push(r)};
+const resplit=()=>{split();ce=epOf(bk.pos||0);draw();jump(bk.pos||0);save()};
+const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('이 시트를 읽지 못했다.');return home()}bk.total=items.length;bk.sheetName=src.names[bk.cfg.sheet];bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));split();ce=epOf(pos);draw();show('read');jump(pos);save()};
+const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;$('prog').style.width=(m>0?Math.min(1,scrollY/m)*100:100)+'%'};
+let st,sv;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk||!$('nav'))return;prog();const r=[...$('text').querySelectorAll('.r')].findLast(e=>e.getBoundingClientRect().top<=90);let i=r?+r.dataset.i:eps[ce].s;if($('nav').getBoundingClientRect().top<innerHeight){markDone();if(ce===eps.length-1)i=items.length-1}bk.pos=i;clearTimeout(sv);sv=setTimeout(save,600)},150)},{passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden&&save());
 $('back').onclick=async()=>{clearTimeout(sv);save();home()};
 const unsel=()=>{$('text').querySelector('.on')?.classList.remove('on');$('row').hidden=true};
-$('text').onclick=e=>{const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;const was=r.classList.contains('on');unsel();if(was)return;sel=+r.dataset.i;r.classList.add('on');$('row').firstElementChild.textContent=`엑셀 ${items[sel].row}행`;$('row').hidden=false};
+$('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();return d?jump(eps[ce+d].s):$('bToc').click()}const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;const was=r.classList.contains('on');unsel();if(was)return;sel=+r.dataset.i;r.classList.add('on');$('row').firstElementChild.textContent=`엑셀 ${items[sel].row}행`;const at=eps[ce].s===sel;$('cut').hidden=!sel;$('cut').textContent=at?'앞 화와 합치기':'여기서 새 화';$('row').hidden=false};
+$('cut').onclick=()=>{const r=items[sel].row,at=eps[ce].s===sel;bk.cuts={...bk.cuts,[r]:at?0:1};bk.pos=sel;resplit();say(at?'앞 화와 합쳤다.':`여기부터 ${ce+1}화로 나눴다.`)};
 $('rowX').onclick=unsel;$('copy').onclick=async()=>{const x=items[sel];try{await navigator.clipboard.writeText(`[${x.row}행] ${x.n?x.n+': ':''}${x.t||x.d||x.s}`);say('복사했다.')}catch{say('이 브라우저에서는 복사할 수 없다.')}unsel()};
 // ---- 목차와 검색
-const toc=()=>{const q=$('q').value.trim().toLowerCase(),L=items.map((x,i)=>[x,i]).filter(([x])=>q?(x.n+' '+x.t+' '+x.d+' '+x.s).toLowerCase().includes(q):x.s);
- $('tocL').innerHTML=(q?L.slice(0,200):L).map(([x,i])=>`<button class="li" data-j="${i}">${q?`<small>${x.row}행 ${esc(x.n)}</small><br>${esc((x.t||x.d||x.s).slice(0,80))}`:esc(x.s)}</button>`).join('')+(q&&L.length>200?`<p><small>${L.length}개 중 200개만 보인다.</small></p>`:'')||`<p style="padding:20px 0">${q?'찾은 대사가 없다.':'장면 구분 열이 없어 목차가 없다. 검색은 쓸 수 있다.'}</p>`};
-$('bToc').onclick=()=>{$('q').value='';toc();$('toc').showModal()};$('q').oninput=toc;$('tocL').onclick=e=>{const b=e.target.closest('[data-j]');if(b){$('toc').close();jump(+b.dataset.j)}};
+const toc=()=>{const q=$('q').value.trim().toLowerCase();$('splitF').hidden=!!q;
+ if(!q){$('tocL').innerHTML=eps.map((E,k)=>{const ok=bk.done?.includes(items[E.s].row);return`<button class="li${k===ce?' cur':ok?' ok':''}" data-j="${E.s}"><b>${k+1}화${E.t?'. '+esc(E.t):''}</b><small>${E.e-E.s}줄${k===ce?' · 읽는 중':ok?' · 읽음':''}</small></button>`}).join('');return}
+ const L=items.map((x,i)=>[x,i]).filter(([x])=>(x.n+' '+x.t+' '+x.d+' '+x.s).toLowerCase().includes(q));
+ $('tocL').innerHTML=L.slice(0,200).map(([x,i])=>`<button class="li" data-j="${i}"><small>${epOf(i)+1}화 · ${x.row}행 ${esc(x.n)}</small><br>${esc((x.t||x.d||x.s).slice(0,80))}</button>`).join('')+(L.length>200?`<p><small>${L.length}개 중 200개만 보인다.</small></p>`:'')||'<p style="padding:20px 0">찾은 대사가 없다.</p>'};
+$('split').onchange=e=>{bk.split=e.target.value;resplit();toc()};
+$('bToc').onclick=()=>{$('q').value='';$('split').value=bk.split||'auto';$('split').options[1].disabled=!items.some(x=>x.s);toc();$('toc').showModal();$('tocL').querySelector('.cur')?.scrollIntoView({block:'center'})};$('q').oninput=toc;$('tocL').onclick=e=>{const b=e.target.closest('[data-j]');if(b){$('toc').close();jump(+b.dataset.j)}};
 // ---- 얼굴
 const faceList=()=>{const c={};items.forEach(x=>{if(x.n&&x.t)c[x.n]=(c[x.n]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1])};
 const drawFaces=()=>$('faceL').innerHTML=faceList().map(([n,c])=>`<div class="pp">${av(n)}<span>${esc(n)}<br><small>대사 ${c}개</small></span>${mem.faces.has(n)?`<button data-r="${esc(n)}">빼기</button>`:''}<button data-f="${esc(n)}">${mem.faces.has(n)?'바꾸기':'사진 넣기'}</button></div>`).join('')||'<p>화자가 없다.</p>';
