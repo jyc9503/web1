@@ -88,6 +88,7 @@
 - 2026-12-23 [화면에 물방울이 튄 것 같은 비 효과: 이름과 만드는 방식](industry/2026-12-23-lens-rain-effect.md)
 
 ### 툴·데이터 구조 (`tools-data/`)
+- 2027-01-01 [2D 스탠딩 대화 장면에서 관찰한 카메라와 연출 기능](tools-data/2027-01-01-2d-dialogue-camera-observed.md)
 - 2026-12-31 [스피드 라인: 하나하나 만드나, 값으로 만드나](tools-data/2026-12-31-speed-lines.md)
 - 2026-12-23 [전투 중 연출 데이터: 어디에 붙이고 어떤 테이블로 나누나](tools-data/2026-12-23-battle-direction-data-tables.md)
 - 2026-12-22 [전투에서 연출로 넘기고 돌아오는 구조](tools-data/2026-12-22-battle-to-cutscene-handoff.md)
