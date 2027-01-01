@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>대본 리더</title>
-<meta name="claude:search" content="엑셀 게임 대본을 웹소설처럼 읽는 폰용 리더 앱. 엑셀 파일을 열고 화자, 대사, 지문 열을 고르면 대사와 지문이 이어지는 글로 보인다. 캐릭터 얼굴 이미지를 붙이고, 웹소설처럼 화를 나눠 이전 화와 다음 화로 넘기며, 목차와 검색, 글자 크기, 이어 읽기를 쓸 수 있다. 흰 바탕에 진홍색. Excel script reader, visual novel script viewer.">
+<meta name="claude:search" content="엑셀 게임 대본을 웹소설처럼 읽는 폰용 리더 앱. 엑셀 파일을 열고 화자, 대사, 지문 열을 고르면 대사와 지문이 이어지는 글로 보인다. 캐릭터 얼굴 이미지를 붙이고, 웹소설처럼 화를 나눠 이전 화와 다음 화로 넘기며, 대사마다 분류를 탭해 검토 의견을 남기고 모아서 복사하며, 수정된 엑셀을 이전 버전과 비교하고, 목차와 검색, 글자 크기, 이어 읽기를 쓸 수 있다. 흰 바탕에 진홍색. Excel script reader, visual novel script viewer.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#151216);--ink:light-dark(#1c171b,#e9e2e6);--dim:light-dark(#6d636a,#a3979e);--line:light-dark(#e6dfe3,#342d33);--soft:light-dark(#f6f1f3,#211c21);--red:light-dark(#b3203f,#8f1b34);--link:light-dark(#b3203f,#ff8ba2);--fs:18px;--lh:1.85;--read:"Nanum Myeongjo","AppleMyungjo",Batang,serif;--ui:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
@@ -47,8 +47,17 @@ h1,h2,p{margin:0}small{font-size:13px;color:var(--dim)}
 .nm{font:700 .78em/1.5 var(--ui);color:var(--dim)}
 .noface .t{display:block}.noface .t .av{display:none}.nodir .d{display:none}
 .on{background:var(--soft);box-shadow:0 0 0 8px var(--soft);border-radius:2px}
-#row{position:fixed;inset:auto 12px max(12px,env(safe-area-inset-bottom)) 12px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:8px;z-index:3}
-#row span{flex:1;font-size:14px}#row button{background:none;padding-inline:9px;font-size:14px;white-space:nowrap}
+#row{position:fixed;inset:auto 0 0;max-width:680px;margin:auto;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -6px 24px #0003;padding:8px 16px max(12px,env(safe-area-inset-bottom));z-index:3}
+#row header{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--dim)}#row header span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#row footer{display:flex;gap:8px;margin-top:8px}#row footer button{flex:1;font-size:14px;padding-inline:6px}
+#memo{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 12px;margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:40px;padding:6px 13px;border-radius:20px;font-size:14px}.chips [aria-pressed=true]{background:var(--red);color:#fff}
+.mk{font:13px/1.6 var(--ui);margin-top:4px}.mk b{display:inline-block;background:var(--red);color:#fff;border-radius:10px;padding:0 8px;margin-right:4px;font-weight:500}.mk.ok{opacity:.55}
+.n+.mk{margin:-.9em 0 1.3em}
+.df{font:13px/1.6 var(--ui);color:var(--dim)}.df b{color:var(--link);font-weight:500}.df.x{margin:0 0 1.2em}
+ins{text-decoration:none;background:light-dark(#ffe0e6,#5a1f2e);border-radius:3px}del{color:var(--dim)}
+.nt{padding:12px 0;border-bottom:1px solid var(--line)}.nt .li{border:0;padding:0;min-height:0}.nt footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;font-size:14px}.nt label{display:flex;align-items:center;gap:8px;min-height:44px}
+#cpT{width:100%;height:40dvh;font:14px/1.5 var(--ui);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
 dialog{width:min(560px,100%);max-width:100%;max-height:82dvh;margin:auto auto 0;border:0;border-radius:16px 16px 0 0;background:var(--bg);color:var(--ink);padding:20px;overscroll-behavior:contain}
 dialog::backdrop{background:#0008}dialog header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}dialog h2{font-size:20px}
 .li{display:block;width:100%;text-align:left;background:none;border-bottom:1px solid var(--line);border-radius:0;padding:12px 0}
@@ -69,32 +78,46 @@ input[type=checkbox]{width:26px;height:26px;accent-color:#b3203f}
  <div id="maps"></div>
  <div class="acts"><button id="cancel">취소</button><button class="main" id="go">읽기 시작</button></div></main>
 <main id="read" hidden>
- <div id="bar"><div class="w"><button class="bare" id="back">목록</button><span id="ttl"></span><button class="bare" id="bToc">목차</button><button class="bare" id="bFace">얼굴</button><button class="bare" id="bSet">설정</button></div><div id="prog"></div></div>
+ <div id="bar"><div class="w"><button class="bare" id="back">목록</button><span id="ttl"></span><button class="bare" id="bToc">목차</button><button class="bare" id="bNote">의견</button><button class="bare" id="bSet">더보기</button></div><div id="prog"></div></div>
  <div id="text" class="w"></div></main>
-<div id="row" hidden><span></span><button id="cut"></button><button id="copy">복사</button><button id="rowX">닫기</button></div>
+<section id="row" aria-label="이 줄에 의견 남기기" hidden><header><span id="rowT"></span><button class="bare" id="rowX">닫기</button></header>
+ <div class="chips" id="tags"></div><input id="memo" autocomplete="off" placeholder="메모 (안 써도 된다)" aria-label="메모">
+ <footer><button id="cut"></button><button id="copy">대사 복사</button></footer></section>
 <div id="msg" role="status" hidden></div>
 <dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><label class="f" id="splitF"><b>화 나누는 기준</b><select id="split"><option value="auto">자동</option><option value="mark">대본에 적힌 화</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><small>읽다가 대사를 누르면 그 줄에서 직접 나눌 수도 있다.</small></label><p id="sum"></p><div id="tocL"></div></dialog>
 <dialog id="face"><header><h2>캐릭터 얼굴</h2><button data-x>닫기</button></header>
  <p><small>여러 장을 한 번에 넣으면 파일 이름으로 맞춘다. 예: 이름.png. 표정 열이 있으면 이름_웃음.png 처럼 표정별로도 넣는다.</small></p>
  <p style="margin:12px 0"><button class="main" id="bulk">이미지 여러 장 넣기</button></p><div id="faceL"></div></dialog>
-<dialog id="set"><header><h2>설정</h2><button data-x>닫기</button></header>
+<dialog id="note"><header><h2>의견 모아 보기</h2><button data-x>닫기</button></header>
+ <div class="chips" id="noteF"></div>
+ <label class="op">처리한 의견 숨기기<input type="checkbox" id="hideOk"></label>
+ <div class="f"><b>내보내기</b><select id="fmt" aria-label="내보내기 형식"><option value="tag">분류별로 묶기</option><option value="row">대본 순서대로</option><option value="tsv">엑셀에 붙여넣기용 표</option></select></div>
+ <p style="margin:8px 0 12px"><button class="main" id="expo" style="width:100%"></button></p><div id="noteL"></div>
+ <div class="f"><b>분류 편집</b><div class="chips" id="tagE"></div><div style="display:flex;gap:8px;margin-top:8px"><input type="search" id="tagN" maxlength="12" placeholder="새 분류 이름" aria-label="새 분류 이름"><button id="tagA" style="flex:none">추가</button></div><small>분류를 빼도 이미 남긴 의견에는 그대로 남는다.</small></div></dialog>
+<dialog id="chg"><header><h2>이전 버전과 비교</h2><button data-x>닫기</button></header><p><small id="chgN"></small></p>
+ <div class="chips" id="chgF" style="margin-top:10px"></div><label class="op">본문에 변경 표시<input type="checkbox" id="showC"></label><div id="chgL"></div></dialog>
+<dialog id="cp"><header><h2>직접 복사하기</h2><button data-x>닫기</button></header><p><small>자동 복사가 막혀 있다. 아래 글을 길게 눌러 전체 선택한 뒤 복사한다.</small></p><textarea id="cpT" readonly aria-label="복사할 내용"></textarea></dialog>
+<dialog id="set"><header><h2>더보기</h2><button data-x>닫기</button></header>
+ <button class="li" id="bFace">캐릭터 얼굴</button><button class="li" id="bChg">이전 버전과 비교</button><button class="li" id="bUp">새 버전 엑셀 열기</button>
  <div class="op"><span>글자 크기</span><div><button id="fsm" aria-label="글자 작게">작게</button><button id="fsp" aria-label="글자 크게">크게</button></div></div>
  <div class="op"><span>줄 간격</span><div><button id="lhm">좁게</button><button id="lhp">넓게</button></div></div>
  <label class="op">고딕체로 보기<input type="checkbox" id="goth"></label>
  <label class="op">얼굴 보이기<input type="checkbox" id="showF"></label>
  <label class="op">지문·연출 보이기<input type="checkbox" id="showD"></label>
  <div class="op"><span>열 선택 바꾸기</span><button id="remap">변경</button></div></dialog>
-<dialog id="del"><header><h2>이 대본을 목록에서 지울까?</h2></header><p id="delN"></p><div class="acts"><button data-x>취소</button><button class="main" id="delY">지우기</button></div></dialog>
+<dialog id="del"><header><h2>이 대본과 남긴 의견을 지울까?</h2></header><p id="delN"></p><div class="acts"><button data-x>취소</button><button class="main" id="delY">지우기</button></div></dialog>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 let mt;const say=s=>{$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
 // ---- 저장소: IndexedDB, 막혀 있으면 메모리
-const mem={books:new Map,faces:new Map};
-const dbp=new Promise(r=>{try{const q=indexedDB.open('script-reader',1);q.onupgradeneeded=()=>{q.result.createObjectStore('books');q.result.createObjectStore('faces')};q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
-const put=async(s,k,v)=>{mem[s].set(k,v);const d=await dbp;if(!d)return false;return new Promise(r=>{try{const t=d.transaction(s,'readwrite');t.objectStore(s).put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch{r(false)}})};
-const rm=async(s,k)=>{mem[s].delete(k);const d=await dbp;if(d)try{d.transaction(s,'readwrite').objectStore(s).delete(k)}catch{}};
-const load=async s=>{const d=await dbp;if(d)await new Promise(r=>{try{const q=d.transaction(s).objectStore(s).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();mem[s].set(c.key,c.value);c.continue()};q.onerror=()=>r()}catch{r()}})};
-let opt={fs:18,lh:1.85,goth:false,face:true,dir:true};try{Object.assign(opt,JSON.parse(localStorage.getItem('sr-opt')||'{}'))}catch{}
+const mem={books:new Map,faces:new Map,files:new Map};
+const odb=(n,S)=>new Promise(r=>{try{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>S.forEach(s=>q.result.createObjectStore(s));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});
+const dbA=odb('script-reader',['books','faces']),dbB=odb('script-reader-files',['files']),dbOf=s=>s==='files'?dbB:dbA;
+const put=async(s,k,v)=>{mem[s].set(k,v);const d=await dbOf(s);if(!d)return false;return new Promise(r=>{try{const t=d.transaction(s,'readwrite');t.objectStore(s).put(v,k);t.oncomplete=()=>r(true);t.onerror=t.onabort=()=>r(false)}catch{r(false)}})};
+const rm=async(s,k)=>{mem[s].delete(k);const d=await dbOf(s);if(d)try{d.transaction(s,'readwrite').objectStore(s).delete(k)}catch{}};
+const load=async s=>{const d=await dbOf(s);if(d)await new Promise(r=>{try{const q=d.transaction(s).objectStore(s).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();mem[s].set(c.key,c.value);c.continue()};q.onerror=()=>r()}catch{r()}})};
+const TAGS=['체크','좋음','말투','어색함','오탈자','길다','설정 확인','연출','질문'];
+let opt={fs:18,lh:1.85,goth:false,face:true,dir:true,chg:true,hideOk:false,fmt:'tag',tags:TAGS};try{Object.assign(opt,JSON.parse(localStorage.getItem('sr-opt')||'{}'))}catch{}
 // ---- xlsx 읽기 (라이브러리 없이 zip + xml)
 const unzip=async buf=>{const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder;let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('엑셀 파일 형식이 아니다.');
  let p=v.getUint32(e+16,true),n=v.getUint16(e+10,true);const m={};
@@ -126,21 +149,56 @@ const guess=(R,h)=>{const H=R[h]||[],m={},used=new Set,body=R.slice(h+1,h+300),w
 const clean=s=>String(s??'').replace(/\\n|<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^<>]*>/gi,'').replace(/\{([가-힣 ]+)\}/g,'$1').trim();
 const NAR=/^(나레이션|내레이션|해설|지문|narration|narrator|system|시스템|-)$/i;
 const build=(R,c)=>{const out=[];let sc='';for(let i=c.head+1;i<R.length;i++){const g=k=>c.map[k]>=0?clean(R[i][c.map[k]]):'';const t=g('text'),d=g('dir'),s=g('scene');let n=g('name').replace(/\s+/g,' ');const ns=s&&s!==sc?s:'';if(!t&&!d&&!ns)continue;if(ns)sc=s;if(NAR.test(n))n='';out.push({row:i+1,t,d,n,e:g('expr'),s:ns})}return out};
+// ---- 버전 비교
+const sig=x=>[x.n,x.t,x.d,x.s].join('\u0001');
+const grams=s=>{const m=new Map,t=s.replace(/\s/g,'');for(let i=0;i<Math.max(1,t.length-1);i++){const g=t.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}return m};
+const alike=(a,b)=>{let c=0,t=0;for(const[g,n]of a){t+=n;c+=Math.min(n,b.get(g)||0)}for(const n of b.values())t+=n;return t?2*c/t:0};
+// 표 DP 로 점수가 가장 큰 순서 유지 짝짓기
+const align=(n,m,sc)=>{const W=m+1,D=new Float32Array((n+1)*W);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--){const s=sc(i,j);D[i*W+j]=Math.max(D[(i+1)*W+j],D[i*W+j+1],s?s+D[(i+1)*W+j+1]:0)}const P=[];let i=0,j=0;while(i<n&&j<m){const v=D[i*W+j],s=sc(i,j);if(s&&Math.abs(v-s-D[(i+1)*W+j+1])<1e-3){P.push([i++,j++])}else if(v===D[(i+1)*W+j])i++;else j++}return P};
+const compare=(A,B)=>{const a=A.map(sig),b=B.map(sig),pair=new Map,mod=[];
+ const walk=(i,ie,j,je)=>{while(i<ie&&j<je&&a[i]===b[j])pair.set(i++,j++);while(i<ie&&j<je&&a[ie-1]===b[je-1])pair.set(--ie,--je);if(i===ie||j===je)return;
+  const c=new Map;for(let k=i;k<ie;k++){const o=c.get(a[k])||[0,0,0,0];o[0]++;o[2]=k;c.set(a[k],o)}for(let k=j;k<je;k++){const o=c.get(b[k]);if(o){o[1]++;o[3]=k}}
+  const U=[...c.values()].filter(o=>o[0]===1&&o[1]===1),T=[],pv=new Map;for(const o of U){let l=0,h=T.length;while(l<h){const m=l+h>>1;T[m][3]<o[3]?l=m+1:h=m}pv.set(o,T[l-1]);T[l]=o}
+  if(T.length){const L=[];for(let o=T[T.length-1];o;o=pv.get(o))L.unshift(o);for(const o of L){walk(i,o[2],j,o[3]);pair.set(o[2],o[3]);i=o[2]+1;j=o[3]+1}return walk(i,ie,j,je)}
+  const n=ie-i,m=je-j;if(n*m>1e6)return;const eq=align(n,m,(x,y)=>a[i+x]===b[j+y]?1:0);
+  if(eq.length){let pi=i,pj=j;for(const[x,y]of[...eq,[n,m]]){fuzzy(pi,i+x,pj,j+y);if(x<n)pair.set(i+x,j+y);pi=i+x+1;pj=j+y+1}}else fuzzy(i,ie,j,je)};
+ const fuzzy=(i,ie,j,je)=>{const n=ie-i,m=je-j;if(n<=0||m<=0||n*m>2e5)return;const tx=x=>x.t||x.d||x.s,ga=A.slice(i,ie).map(x=>grams(tx(x))),gb=B.slice(j,je).map(x=>grams(tx(x))),S=new Float32Array(n*m);
+  for(let x=0;x<n;x++)for(let y=0;y<m;y++){const s=alike(ga[x],gb[y]),q=A[i+x].n===B[j+y].n;S[x*m+y]=s>=.35?s+(q?.1:0):n===m&&x===y&&q&&A[i+x].n?.15:0}
+  for(const[x,y]of align(n,m,(x,y)=>S[x*m+y])){pair.set(i+x,j+y);mod.push([i+x,j+y])}};
+ walk(0,a.length,0,b.length);const chg=new Map,del=new Map,rows=new Map,got=new Set(pair.values());for(const[x,y]of pair)rows.set(A[x].row,B[y].row);for(const[x,y]of mod)chg.set(y,A[x]);B.forEach((_,y)=>{if(!got.has(y))chg.set(y,null)});
+ let at=0,nd=0;A.forEach((x,i)=>{if(pair.has(i))at=pair.get(i)+1;else{nd++;del.has(at)?del.get(at).push(x):del.set(at,[x])}});
+ return{A,pair,rows,chg,del,nm:mod.length,na:chg.size-mod.length,nd}};
+// 새 버전에서 밀린 행에 맞춰 의견, 위치, 나눈 화를 옮긴다
+const migrate=(D,from,to)=>{const o=(bk.notes||{})[from]||{},n={};for(const k in o){const v=o[k];if(v.gone||!D.rows.has(+k))n[v.gone?k:`x${k}-${Date.now()}`]={...v,gone:true,row:v.row??+k};else n[D.rows.get(+k)]=v}bk.notes={...bk.notes};delete bk.notes[from];bk.notes[to]=n;
+ const c={};for(const k in bk.cuts||{})if(D.rows.has(+k))c[D.rows.get(+k)]=bk.cuts[k];bk.cuts=c;bk.done=(bk.done||[]).map(k=>D.rows.get(k)).filter(Boolean);let p=Math.min(bk.pos||0,D.A.length-1);while(p>0&&!D.pair.has(p))p--;bk.pos=D.pair.get(p)??0};
+const mid=(a,b)=>{const x=[...a],y=[...b];let i=0,j=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;while(j<x.length-i&&j<y.length-i&&x[x.length-1-j]===y[y.length-1-j])j++;const f=(z,t)=>{const m=z.slice(i,z.length-j).join('');return esc(z.slice(0,i).join(''))+(m?`<${t}>${esc(m)}</${t}>`:'')+esc(z.slice(z.length-j).join(''))};return[f(x,'del'),f(y,'ins')]};
+const was=(o,x)=>[o.n!==x.n?`이전 화자: ${esc(o.n||'없음')}`:'',o.t!==x.t?`이전: ${mid(o.t,x.t)[0]||'(없음)'}`:'',o.d!==x.d?`이전 지문: ${mid(o.d,x.d)[0]||'(없음)'}`:'',o.s!==x.s?`이전 장면: ${esc(o.s||'없음')}`:''].filter(Boolean).join('<br>');
 // ---- 예시
 const S=[['장면','화자','표정','대사','지문'],['1장. 막차','','','비가 그친 승강장에는 아무도 없었다. 전광판만 혼자 깜빡였다.',''],['','서윤','','…막차, 간 거 아니지?','우산을 털며 계단을 내려온다'],['','도하','','안 갔어. 아직은.',''],['','서윤','놀람','깜짝이야! 언제부터 거기 있었어?',''],['','도하','','네가 전광판한테 말 걸 때부터.',''],['','','','멀리서 선로가 낮게 울리기 시작했다.',''],['','서윤','','저거, 우리가 탈 열차 맞아?',''],['','도하','','글쎄. 시간표에는 없는 열차인데.','전광판의 글자가 하나씩 꺼진다'],['2장. 빈 객차','','','문이 열렸다. 안쪽은 이상할 만큼 따뜻했다.',''],['','역무원','','표는 내릴 때 받겠습니다.','모자를 깊이 눌러쓴 채'],['','서윤','','어디서 내리는데요?',''],['','역무원','','그건 손님이 정하시는 거지요.','']];
 const sample={id:'sample',name:'예시 대본',sample:true};
 // ---- 상태
 let bk=null,src=null,items=[],sel=-1,faceKey='',delId='',urls=new Map;
 const show=v=>{for(const i of['home','setup','read'])$(i).hidden=i!==v;$('row').hidden=true;scrollTo(0,0)};
+const cnt=b=>Object.values(b.notes||{}).reduce((s,o)=>s+Object.keys(o).length,0);
 const home=()=>{bk=null;const L=[...mem.books.values()].sort((a,b)=>b.at-a.at);
- $('books').innerHTML=[...L,sample].map(b=>`<div class="bk"><button data-o="${esc(b.id)}"><b>${esc(b.name)}</b><small>${b.sample?'지어낸 짧은 대본으로 먼저 살펴보기':b.total?`${Math.round((b.pos||0)/b.total*100)}% 읽음 · ${b.chars?num(b.chars)+' · ':''}${esc(b.sheetName||'')}`:'열 선택 전'}</small></button>${b.sample?'':`<button class="bare" data-d="${esc(b.id)}">삭제</button>`}</div>`).join('');show('home')};
-const openBook=async b=>{try{bk=b;src=b.sample?{names:['예시'],rows:async()=>S}:await parse(b.buf);if(b.sample&&!b.cfg)b.cfg={sheet:0,head:0,map:guess(S,0)};if(b.cfg&&b.cfg.sheet<src.names.length)await start();else await setup()}catch(e){say(e.message||'파일을 열지 못했다.');home()}};
+ $('books').innerHTML=[...L,sample].map(b=>`<div class="bk"><button data-o="${esc(b.id)}"><b>${esc(b.name)}</b><small>${b.sample?'지어낸 짧은 대본으로 먼저 살펴보기':b.total?`${Math.round((b.pos||0)/b.total*100)}% 읽음 · ${b.chars?num(b.chars)+' · ':''}${cnt(b)?`의견 ${cnt(b)}개 · `:''}${esc(b.sheetName||'')}`:'열 선택 전'}</small></button>${b.sample?'':`<button class="bare" data-u="${esc(b.id)}">새 버전</button><button class="bare" data-d="${esc(b.id)}">삭제</button>`}</div>`).join('');show('home')};
+const openBook=async b=>{try{bk=b;src=b.sample?{names:['예시'],rows:async()=>S}:await parse(mem.files.get(b.id)||b.buf);if(b.sample&&!b.cfg)b.cfg={sheet:0,head:0,map:guess(S,0)};if(b.cfg&&b.cfg.sheet<src.names.length)await start();else await setup()}catch(e){say(e.message||'파일을 열지 못했다.');home()}};
 const save=()=>bk&&!bk.sample?put('books',bk.id,bk):Promise.resolve(true);
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let buf;try{buf=await f.arrayBuffer();await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했다.')}
- const id=f.name.normalize('NFC'),o=mem.books.get(id);const b={...(o||{}),id,name:id.replace(/\.\w+$/,''),buf,at:Date.now()};if(!await put('books',id,b))say('이 브라우저에 저장하지 못했다. 지금은 읽을 수 있지만 닫으면 사라진다.');try{navigator.storage?.persist?.()}catch{}openBook(b)};
-$('open').onclick=()=>$('file').click();
-$('books').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');if(o)openBook(o.dataset.o==='sample'?sample:mem.books.get(o.dataset.o));if(d){delId=d.dataset.d;$('delN').textContent=mem.books.get(delId).name+' (원본 엑셀 파일은 그대로 남는다)';$('del').showModal()}};
-$('delY').onclick=async()=>{await rm('books',delId);$('del').close();home()};
+const same=(a,b)=>{if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);return x.every((v,i)=>v===y[i])};
+// 열 설정을 다른 버전의 파일에 옮긴다. 제목 줄의 이름으로 열을 찾고, 못 찾으면 null
+const adapt=async(c,from,to)=>{const H=(await from.rows(c.sheet))[c.head]||[];let i=to.names.indexOf(from.names[c.sheet]);if(i<0&&to.names.length===from.names.length)i=c.sheet;if(i<0)return null;
+ const Q=await to.rows(i);if(!clean(H[c.map.text]))return{...structuredClone(c),sheet:i};let best=null,bs=0;
+ for(const h of[...new Set([c.head,...Array(30).keys()])]){const r=(Q[h]||[]).map(clean),m={};let s=0;for(const k in c.map){const o=c.map[k],l=o<0?'':clean(H[o]);m[k]=!l?-1:r[o]===l?o:r.indexOf(l);if(m[k]>=0)s++}if(m.text>=0&&(c.map.name<0||m.name>=0)&&s>bs){bs=s;best={sheet:i,head:h,map:m}}}return best};
+let upId=null;
+const pickFile=id=>{upId=id;$('file').click()};
+$('file').onchange=async e=>{const f=e.target.files[0],up=upId;e.target.value='';upId=null;if(!f)return;let buf,ns;try{buf=await f.arrayBuffer();ns=await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했다.')}
+ const fn=f.name.normalize('NFC'),id=up||fn,o=mem.books.get(id),ob=o&&(mem.files.get(id)||o.buf);let b={...(o||{}),id,name:fn.replace(/\.\w+$/,''),at:Date.now()},ok=true;
+ if(ob&&same(ob,buf))say('내용이 같은 파일이다. 바뀐 것이 없다.');
+ else{if(ob&&o.cfg){let c=null;try{c=await adapt(o.cfg,await parse(ob),ns)}catch{}b.prev={cfg:o.cfg,name:o.name,at:Date.now()};b.pend=true;if(c)b.cfg=c;else delete b.cfg;ok=await put('files',id+'|prev',ob)}ok=await put('files',id,buf)&&ok}
+ if(mem.files.has(id))delete b.buf;if(!await put('books',id,b)||!ok)say('이 브라우저에 저장하지 못했다. 지금은 읽을 수 있지만 닫으면 사라진다.');try{navigator.storage?.persist?.()}catch{}openBook(b)};
+$('open').onclick=()=>pickFile(null);
+$('books').onclick=e=>{const o=e.target.closest('[data-o]'),d=e.target.closest('[data-d]');if(o)openBook(o.dataset.o==='sample'?sample:mem.books.get(o.dataset.o));const u=e.target.closest('[data-u]');if(u)pickFile(u.dataset.u);if(d){delId=d.dataset.d;$('delN').textContent=mem.books.get(delId).name+' (원본 엑셀 파일은 그대로 남는다)';$('del').showModal()}};
+$('delY').onclick=async()=>{await rm('books',delId);await rm('files',delId);await rm('files',delId+'|prev');$('del').close();home()};
 // ---- 열 선택 화면
 let cf,R0;
 const col=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
@@ -178,24 +236,69 @@ const split=()=>{const sc=items.filter(x=>x.s).length,cuts=bk.cuts||{};const mk=
 // 글자 수: 대사 열 본문만(이름, 지문·연출 열 제외). 줄바꿈은 세지 않는다
 const len=(L,sp)=>L.reduce((s,x)=>s+[...x.t.replace(sp?/\s/g:/[\r\n]/g,'')].length,0),num=n=>n.toLocaleString('ko-KR')+'자';
 const epOf=i=>Math.max(0,eps.findIndex(x=>i<x.e));
-const html=(x,i)=>{if(x.hide)return`<div class="r" data-i="${i}"></div>`;const p=i>eps[ce].s?items[i-1]:null,q=i+1<eps[ce].e?items[i+1]:null,dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=x.s&&i>eps[ce].s?`<div class="sc">${esc(x.s)}</div>`:'';
- if(x.t&&x.n){const sm=(a,b)=>a&&b&&a.n===b.n&&a.t&&b.t&&!b.s&&a.e===b.e,same=sm(p,x);h+=`<div class="t${sm(x,q)?' more':''}">${same?'<span></span>':av(x.n,x.e)}<div>${same?'':`<div class="nm">${esc(x.n)}</div>`}${dir}<div>${esc(x.t)}</div></div></div>`}else h+=dir+(x.t?`<p class="n">${esc(x.t)}</p>`:'');return`<div class="r" data-i="${i}">${h}</div>`};
+let dif=null;
+const notes=()=>{const s=src.names[bk.cfg.sheet];bk.notes||={};return bk.notes[s]||={}};
+const mkd=(o)=>o?`<div class="mk${o.done?' ok':''}">${o.tags.map(t=>`<b>${esc(t)}</b>`).join('')}${esc(o.memo)}${o.done?' (처리함)':''}</div>`:'';
+const html=(x,i)=>{const V=opt.chg&&dif,dl=k=>V&&dif.del.has(k)?dif.del.get(k).map(o=>`<div class="df x"><b>삭제</b> <del>${esc((o.n?o.n+': ':'')+(o.t||o.d||o.s))}</del></div>`).join(''):'';
+ const D0=dl(i),D1=i===items.length-1?dl(items.length):'',ch=V&&dif.chg.has(i),od=ch?dif.chg.get(i):null,tx=od&&od.t!==x.t?mid(od.t,x.t)[1]:esc(x.t),ex=(ch?`<div class="df"><b>${od?'바뀜':'추가'}</b>${od?' '+was(od,x):''}</div>`:'')+mkd(notes()[x.row]);
+ if(x.hide)return`<div class="r" data-i="${i}">${D0}${ex?ex+'<br>':''}${D1}</div>`;const p=i>eps[ce].s?items[i-1]:null,q=i+1<eps[ce].e?items[i+1]:null,dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=D0+(x.s&&i>eps[ce].s?`<div class="sc">${esc(x.s)}</div>`:'');
+ if(x.t&&x.n){const sm=(a,b)=>a&&b&&a.n===b.n&&a.t&&b.t&&!b.s&&a.e===b.e,same=sm(p,x);h+=`<div class="t${sm(x,q)?' more':''}">${same?'<span></span>':av(x.n,x.e)}<div>${same?'':`<div class="nm">${esc(x.n)}</div>`}${dir}<div>${tx}</div>${ex}</div></div>`}else h+=dir+(x.t?`<p class="n">${tx}</p>`:'')+(ex?`<div class="mk">${ex}</div>`:'');return`<div class="r" data-i="${i}">${h}${D1}</div>`};
 const draw=()=>{const E=eps[ce];$('text').innerHTML=E?`<div class="ep"><span>${esc(E.l)}</span>${E.h?`<b>${esc(E.h)}</b>`:''}</div>`+items.slice(E.s,E.e).map((x,j)=>html(x,E.s+j)).join('')+`<div class="nav" id="nav">${ce?'<button data-e="-1">이전 화</button>':''}${ce<eps.length-1?`<button class="main" data-e="1">다음 화</button>`:'<button data-e="0">목차 보기</button>'}</div>`:'<p>읽을 내용이 없다. 설정에서 열 선택을 바꿔 본다.</p>';$('ttl').textContent=`${eps.length>1?lab(ce)+' · ':''}${bk.name}`};
 const jump=i=>{const k=epOf(i);$('row').hidden=true;if(k!==ce||!$('nav')){ce=k;draw()}bk.pos=i;if(!eps[k]||i===eps[k].s)scrollTo(0,0);else $('text').querySelector(`[data-i="${i}"]`)?.scrollIntoView();prog();clearTimeout(sv);sv=setTimeout(save,600)};
 const markDone=()=>{const r=items[eps[ce].s].row;bk.done||=[];if(!bk.done.includes(r))bk.done.push(r)};
 const resplit=()=>{split();ce=epOf(bk.pos||0);draw();jump(bk.pos||0);save()};
-const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('이 시트를 읽지 못했다.');return home()}bk.total=items.length;bk.chars=len(items);bk.sheetName=src.names[bk.cfg.sheet];bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));split();ce=epOf(pos);draw();show('read');jump(pos);save()};
+const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('이 시트를 읽지 못했다.');return home()}let fresh=false;dif=null;const pb=bk.prev&&mem.files.get(bk.id+'|prev');if(pb)try{const ps=await parse(pb),pc=await adapt(bk.cfg,src,ps)||bk.prev.cfg;dif=compare(build(await ps.rows(pc.sheet),pc),items);if(bk.pend){migrate(dif,ps.names[bk.prev.cfg.sheet],src.names[bk.cfg.sheet]);bk.pend=false;fresh=true}}catch(e){dif=null;say('이전 버전과 비교하지 못했다.')}bk.total=items.length;bk.chars=len(items);bk.sheetName=src.names[bk.cfg.sheet];bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));split();ce=epOf(pos);draw();show('read');jump(pos);save();if(fresh)changes()};
 const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;$('prog').style.width=(m>0?Math.min(1,scrollY/m)*100:100)+'%'};
 let st,sv;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk||!$('nav'))return;prog();const r=[...$('text').querySelectorAll('.r')].findLast(e=>e.getBoundingClientRect().top<=90);let i=r?+r.dataset.i:eps[ce].s;if($('nav').getBoundingClientRect().top<innerHeight){markDone();if(ce===eps.length-1)i=items.length-1}bk.pos=i;clearTimeout(sv);sv=setTimeout(save,600)},150)},{passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden&&save());
 $('back').onclick=async()=>{clearTimeout(sv);save();home()};
 const unsel=()=>{$('text').querySelector('.on')?.classList.remove('on');$('row').hidden=true};
-$('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();return d?jump(eps[ce+d].s):$('bToc').click()}const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;const was=r.classList.contains('on');unsel();if(was)return;sel=+r.dataset.i;r.classList.add('on');$('row').firstElementChild.textContent=`엑셀 ${items[sel].row}행`;const at=eps[ce].s===sel;$('cut').hidden=!sel;$('cut').textContent=at?'앞 화와 합치기':'여기서 새 화';$('row').hidden=false};
+const paintTags=()=>{const o=notes()[items[sel].row];$('tags').innerHTML=[...new Set([...opt.tags,...(o?.tags||[])])].map(t=>`<button data-t="${esc(t)}" aria-pressed="${!!o?.tags.includes(t)}">${esc(t)}</button>`).join('')};
+const pick=(el)=>{unsel();sel=+el.dataset.i;el.classList.add('on');const x=items[sel],at=eps[ce].s===sel;$('rowT').textContent=`엑셀 ${x.row}행${x.n?' · '+x.n:''}`;paintTags();$('memo').value=notes()[x.row]?.memo||'';$('cut').hidden=!sel;$('cut').textContent=at?'앞 화와 합치기':'여기서 새 화';$('row').hidden=false;const over=el.getBoundingClientRect().bottom+16-$('row').getBoundingClientRect().top;if(over>0)scrollBy(0,over)};
+$('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();return d?jump(eps[ce+d].s):$('bToc').click()}const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;r.classList.contains('on')?unsel():pick(r)};
+// 의견은 누르는 즉시 저장한다. 분류도 메모도 없으면 지운다
+const edit=fn=>{const x=items[sel],N=notes(),o=N[x.row]||{tags:[],memo:'',at:Date.now()};fn(o);Object.assign(o,{n:x.n,t:x.t||x.d||x.s,done:false});if(o.tags.length||o.memo.trim())N[x.row]=o;else delete N[x.row];const el=$('text').querySelector(`[data-i="${sel}"]`);el.outerHTML=html(x,sel);$('text').querySelector(`[data-i="${sel}"]`).classList.add('on');clearTimeout(sv);sv=setTimeout(save,300)};
+$('tags').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;edit(o=>o.tags=o.tags.includes(t)?o.tags.filter(y=>y!==t):[...o.tags,t]);paintTags()};
+$('memo').oninput=e=>edit(o=>o.memo=e.target.value);$('memo').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)unsel()};
 $('cut').onclick=()=>{const r=items[sel].row,at=eps[ce].s===sel;bk.cuts={...bk.cuts,[r]:at?0:1};bk.pos=sel;resplit();say(at?'앞 화와 합쳤다.':`여기부터 ${lab(ce)}로 나눴다.`)};
-$('rowX').onclick=unsel;$('copy').onclick=async()=>{const x=items[sel];try{await navigator.clipboard.writeText(`[${x.row}행] ${x.n?x.n+': ':''}${x.t||x.d||x.s}`);say('복사했다.')}catch{say('이 브라우저에서는 복사할 수 없다.')}unsel()};
+const copyText=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{$('cpT').value=t;$('cp').showModal();$('cpT').select()}};
+$('rowX').onclick=unsel;$('copy').onclick=()=>{const x=items[sel];copyText(`[${x.row}행] ${x.n?x.n+': ':''}${x.t||x.d||x.s}`,'복사했다.');unsel()};
+// ---- 의견 모아 보기와 내보내기
+let nf='';
+const allNotes=()=>{const ix=new Map(items.map((x,i)=>[x.row,i]));return Object.entries(notes()).map(([k,o])=>{const i=o.gone?undefined:ix.get(+k);return{k,o,i,row:o.row??+k,x:i===undefined?{n:o.n,t:o.t}:{n:items[i].n,t:items[i].t||items[i].d||items[i].s},ep:i===undefined?'':lab(epOf(i))}}).sort((a,b)=>(a.i??1e9)-(b.i??1e9)||a.row-b.row)};
+const shown=()=>allNotes().filter(a=>(!opt.hideOk||!a.o.done)&&(!nf||(nf==='\0'?a.o.memo.trim():a.o.tags.includes(nf))));
+const where=a=>a.i===undefined?`삭제된 줄 (이전 ${a.row}행)`:`${a.ep} ${a.row}행`;
+const drawNotes=()=>{const A=allNotes().filter(a=>!opt.hideOk||!a.o.done),c=new Map;A.forEach(a=>a.o.tags.forEach(t=>c.set(t,(c.get(t)||0)+1)));const m=A.filter(a=>a.o.memo.trim()).length;if(nf&&nf!=='\0'&&!c.has(nf)||nf==='\0'&&!m)nf='';
+ $('noteF').innerHTML=[['','전체',A.length],...[...c].map(([t,n])=>[t,t,n]),...(m?[['\0','메모 있음',m]]:[])].map(([v,l,n])=>`<button data-v="${v==='\0'?'memo':'t'+esc(v)}" aria-pressed="${nf===v}">${esc(l)} ${n}</button>`).join('');
+ const L=shown();$('expo').textContent=`의견 ${L.length}개 복사하기`;$('expo').disabled=!L.length;$('hideOk').checked=opt.hideOk;$('fmt').value=opt.fmt;
+ $('noteL').innerHTML=L.map(a=>`<div class="nt"><button class="li" ${a.i===undefined?'disabled':`data-j="${a.i}"`}><small>${esc(where(a))}${a.x.n?' · '+esc(a.x.n):''}</small><br>${esc(a.x.t.slice(0,90))}</button>${mkd(a.o)}<footer><label><input type="checkbox" data-ok="${esc(a.k)}"${a.o.done?' checked':''}>처리함</label>${a.i===undefined?`<button data-del="${esc(a.k)}">지우기</button>`:''}</footer></div>`).join('')||'<p style="padding:20px 0">아직 의견이 없다. 읽다가 대사를 누르고 분류를 고르면 여기에 모인다.</p>';
+ $('tagE').innerHTML=opt.tags.map(t=>`<button data-rm="${esc(t)}" aria-label="${esc(t)} 분류 빼기">${esc(t)} ×</button>`).join('')};
+$('bNote').onclick=()=>{unsel();drawNotes();$('note').showModal();$('note').scrollTop=0};
+$('noteF').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v===undefined)return;nf=v==='memo'?'\0':v.slice(1);drawNotes()};
+$('noteL').onclick=e=>{const j=e.target.closest('[data-j]'),d=e.target.closest('[data-del]');if(j){$('note').close();jump(+j.dataset.j)}if(d){delete notes()[d.dataset.del];save();drawNotes()}};
+$('noteL').onchange=e=>{const k=e.target.dataset.ok;if(!k)return;notes()[k].done=e.target.checked;save();drawNotes();const p=bk.pos;draw();jump(p)};
+$('hideOk').onchange=e=>{opt.hideOk=e.target.checked;apply();drawNotes()};$('fmt').onchange=e=>{opt.fmt=e.target.value;apply()};
+$('tagE').onclick=e=>{const t=e.target.closest('[data-rm]')?.dataset.rm;if(t){opt.tags=opt.tags.filter(x=>x!==t);apply();drawNotes()}};
+$('tagA').onclick=()=>{const t=$('tagN').value.trim();if(t&&!opt.tags.includes(t)){opt.tags=[...opt.tags,t];apply()}$('tagN').value='';drawNotes()};
+const one=s=>String(s).replace(/\s*\n\s*/g,' ').trim();
+const report=()=>{const L=shown(),d=new Date,day=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+ if(opt.fmt==='tsv'){const q=s=>{s=one(s).replace(/\t/g,' ');return/^[=+\-@]/.test(s)?"'"+s:s};return[['화','행','화자','대사','분류','메모','처리'],...L.map(a=>[a.ep||'삭제된 줄',a.row,a.x.n,a.x.t,a.o.tags.join(', '),a.o.memo,a.o.done?'처리함':''])].map(r=>r.map(q).join('\t')).join('\n')}
+ const ln=(a,g)=>{const t=a.o.tags.filter(x=>x!==g);return`- ${where(a)}${a.x.n?' '+a.x.n:''}: "${one(a.x.t)}"${t.length?` [${t.join(', ')}]`:''}${a.o.memo.trim()?' → '+one(a.o.memo):''}${a.o.done?' (처리함)':''}`};let s=`${bk.name} 검토 의견 ${L.length}건 (${day})\n`;
+ if(opt.fmt==='row')return s+'\n'+L.map(a=>ln(a)).join('\n');const G=new Map;L.forEach(a=>{const g=nf&&nf!=='\0'?nf:a.o.tags[0]||'메모';G.has(g)?G.get(g).push(a):G.set(g,[a])});for(const[g,A]of G)s+=`\n■ ${g} (${A.length})\n${A.map(a=>ln(a,g)).join('\n')}\n`;return s.trimEnd()};
+$('expo').onclick=()=>copyText(report(),`의견 ${shown().length}개를 복사했다.`);
+// ---- 변경 목록
+let cfl='';
+const changes=()=>{$('showC').checked=opt.chg;$('chgF').hidden=$('showC').parentNode.hidden=!dif;if(!dif){$('chgN').textContent='아직 비교할 이전 버전이 없다. 더보기의 "새 버전 엑셀 열기"로 수정된 파일을 열면 지금 버전과 비교한다.';$('chgL').innerHTML=''}else{
+ $('chgN').textContent=`${bk.prev.name} → ${bk.name}. 순서만 옮긴 대사는 삭제와 추가로 나온다.`;const E=[];dif.chg.forEach((o,i)=>E.push([i,o?'mod':'add',o]));dif.del.forEach((L,i)=>L.forEach(o=>E.push([i-.5,'del',o])));E.sort((a,b)=>a[0]-b[0]);
+ $('chgF').innerHTML=[['','전체',E.length],['mod','바뀜',dif.nm],['add','추가',dif.na],['del','삭제',dif.nd]].map(([v,l,n])=>`<button data-v="${v}" aria-pressed="${cfl===v}">${l} ${n}</button>`).join('');const F=E.filter(x=>!cfl||x[1]===cfl);
+ $('chgL').innerHTML=F.slice(0,300).map(([i,k,o])=>{const j=Math.min(items.length-1,Math.ceil(i)),x=k==='del'?o:items[j];return`<button class="li" data-j="${j}"><small>${esc(lab(epOf(j)))} · ${k==='del'?'이전 ':''}${x.row}행 ${esc(x.n)}</small><br>${k==='del'?`<del>${esc(x.t||x.d||x.s)}</del>`:k==='mod'&&o.t!==x.t?mid(o.t,x.t)[1]:esc(x.t||x.d||x.s)}<div class="df"><b>${{mod:'바뀜',add:'추가',del:'삭제'}[k]}</b> ${k==='mod'?was(o,x):''}</div></button>`}).join('')+(F.length>300?`<p><small>${F.length}개 중 300개만 보인다.</small></p>`:'')||'<p style="padding:20px 0">바뀐 내용이 없다.</p>'}
+ if(!$('chg').open){$('chg').showModal();$('chg').scrollTop=0}};
+$('bChg').onclick=()=>{$('set').close();changes()};$('bUp').onclick=()=>{$('set').close();if(bk.sample)return say('예시 대본에는 쓸 수 없다.');save();pickFile(bk.id)};
+$('chgF').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(v!==undefined){cfl=v;changes()}};$('chgL').onclick=e=>{const b=e.target.closest('[data-j]');if(b){$('chg').close();jump(+b.dataset.j)}};
+$('showC').onchange=e=>{const p=bk.pos;opt.chg=e.target.checked;apply();draw();jump(p)};
 // ---- 목차와 검색
 const toc=()=>{const q=$('q').value.trim().toLowerCase();$('splitF').hidden=$('sum').hidden=!!q;
- if(!q){$('sum').innerHTML=`<b>전체 ${num(len(items))}</b><small>공백 제외 ${num(len(items,true))} · ${items.length.toLocaleString('ko-KR')}줄</small>`;$('tocL').innerHTML=eps.map((E,k)=>{const ok=bk.done?.includes(items[E.s].row);return`<button class="li${k===ce?' cur':ok?' ok':''}" data-j="${E.s}"><b>${esc(E.l)}${E.t?'. '+esc(E.t):''}</b><small>${num(len(items.slice(E.s,E.e)))} · ${E.e-E.s}줄${k===ce?' · 읽는 중':ok?' · 읽음':''}</small></button>`}).join('');return}
+ if(!q){$('sum').innerHTML=`<b>전체 ${num(len(items))}</b><small>공백 제외 ${num(len(items,true))} · ${items.length.toLocaleString('ko-KR')}줄</small>`;const N=notes();$('tocL').innerHTML=eps.map((E,k)=>{let nn=0,nc=0;for(let i=E.s;i<E.e;i++){if(N[items[i].row])nn++;if(dif?.chg.has(i))nc++;nc+=dif?.del.get(i)?.length||0}const ok=bk.done?.includes(items[E.s].row);return`<button class="li${k===ce?' cur':ok?' ok':''}" data-j="${E.s}"><b>${esc(E.l)}${E.t?'. '+esc(E.t):''}</b><small>${num(len(items.slice(E.s,E.e)))} · ${E.e-E.s}줄${nn?` · 의견 ${nn}`:''}${nc?` · 변경 ${nc}`:''}${k===ce?' · 읽는 중':ok?' · 읽음':''}</small></button>`}).join('');return}
  const L=items.map((x,i)=>[x,i]).filter(([x])=>(x.n+' '+x.t+' '+x.d+' '+x.s).toLowerCase().includes(q));
  $('tocL').innerHTML=L.slice(0,200).map(([x,i])=>`<button class="li" data-j="${i}"><small>${esc(lab(epOf(i)))} · ${x.row}행 ${esc(x.n)}</small><br>${esc((x.t||x.d||x.s).slice(0,80))}</button>`).join('')+(L.length>200?`<p><small>${L.length}개 중 200개만 보인다.</small></p>`:'')||'<p style="padding:20px 0">찾은 대사가 없다.</p>'};
 $('split').onchange=e=>{bk.split=e.target.value;resplit();toc()};
@@ -204,7 +307,7 @@ $('bToc').onclick=()=>{$('q').value='';$('split').value=bk.split||'auto';$('spli
 const faceList=()=>{const c={};items.forEach(x=>{if(x.n&&x.t){const k=fk(x.n);const o=c[k]||=[0,0];o[0]++;o[1]+=len([x])}});return Object.entries(c).sort((a,b)=>b[1][0]-a[1][0])};
 const drawFaces=()=>$('faceL').innerHTML=faceList().map(([n,c])=>`<div class="pp">${av(n)}<span>${esc(n)}<br><small>대사 ${c[0].toLocaleString('ko-KR')}개 · ${num(c[1])}</small></span>${mem.faces.has(n)?`<button data-r="${esc(n)}">빼기</button>`:''}<button data-f="${esc(n)}">${mem.faces.has(n)?'바꾸기':'사진 넣기'}</button></div>`).join('')||'<p>화자가 없다.</p>';
 const faces=n=>{drawFaces();$('face').showModal();if(n)[...$('faceL').querySelectorAll('[data-f]')].find(b=>b.dataset.f===n)?.parentNode.scrollIntoView({block:'center'})};
-$('bFace').onclick=()=>faces();
+$('bFace').onclick=()=>{$('set').close();faces()};
 const shrink=async f=>{const u=URL.createObjectURL(f),im=new Image;try{im.src=u;await im.decode();const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#777';g.fillRect(0,0,256,256);g.drawImage(im,(im.width-s)/2,0,s,s,0,0,256,256);return await(await new Promise(r=>c.toBlob(r,'image/jpeg',.88))).arrayBuffer()}finally{URL.revokeObjectURL(u)}};
 const setFace=async(k,f)=>{const b=await shrink(f);if(urls.has(k)){URL.revokeObjectURL(urls.get(k));urls.delete(k)}if(!await put('faces',k,b))say('저장하지 못했다. 닫으면 사라진다.')};
 const redraw=()=>{const p=bk.pos||0;draw();drawFaces();jump(p)};
@@ -217,7 +320,7 @@ const apply=()=>{const s=document.documentElement.style;s.setProperty('--fs',opt
 const ch=(k,v)=>{const p=bk?.pos||0;opt[k]=v;apply();if(bk)jump(p)};
 $('fsm').onclick=()=>ch('fs',Math.max(14,opt.fs-1));$('fsp').onclick=()=>ch('fs',Math.min(30,opt.fs+1));$('lhm').onclick=()=>ch('lh',Math.max(1.4,+(opt.lh-.15).toFixed(2)));$('lhp').onclick=()=>ch('lh',Math.min(2.6,+(opt.lh+.15).toFixed(2)));
 $('goth').onchange=e=>ch('goth',e.target.checked);$('showF').onchange=e=>ch('face',e.target.checked);$('showD').onchange=e=>ch('dir',e.target.checked);
-$('bSet').onclick=()=>$('set').showModal();$('remap').onclick=()=>{$('set').close();setup()};
+$('bSet').onclick=()=>{unsel();$('set').showModal();$('set').scrollTop=0};$('remap').onclick=()=>{$('set').close();setup()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d&&e.clientY<d.getBoundingClientRect().top||e.target.closest('[data-x]'))d.close()});
-apply();home();Promise.all([load('books'),load('faces')]).then(()=>{for(const[k,v]of[...mem.faces])if(fk(k)!==k){if(!mem.faces.has(fk(k)))put('faces',fk(k),v);rm('faces',k)}if(!bk)home()});
+apply();home();Promise.all([load('books'),load('faces'),load('files')]).then(async()=>{for(const b of mem.books.values())if(b.buf&&await put('files',b.id,b.buf)){delete b.buf;put('books',b.id,b)}for(const[k,v]of[...mem.faces])if(fk(k)!==k){if(!mem.faces.has(fk(k)))put('faces',fk(k),v);rm('faces',k)}if(!bk)home()});
 }</script></body></html>
