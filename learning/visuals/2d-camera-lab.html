@@ -115,7 +115,9 @@ th{color:var(--muted);font-weight:600}
     <div class="row"><label for="sD">길이(초)</label><input id="sD" type="range" min="0.2" max="2" step="0.1" value="0.6"><output id="oD"></output></div>
     <div class="row"><label for="sE">이징</label><select id="sE"><option value="inOut">ease in-out</option><option value="out">ease out</option><option value="in">ease in</option><option value="lin">linear</option></select><span></span></div>
     <div class="row"><label for="sV">시차 강도</label><input id="sV" type="range" min="0" max="100" step="5" value="0"><output id="oV"></output></div>
-    <div class="seg" style="margin-top:8px"><button id="bLbl" aria-pressed="false">층 이름 표시</button></div>
+    <div class="seg" style="margin-top:8px"><button id="bLbl" aria-pressed="false">층 이름 표시</button><button id="bEx" aria-pressed="false">배경을 화면 크기로</button></div>
+    <p class="hint" id="exInfo">배경을 화면 크기로: 배경 그림에 여백이 없을 때를 흉내 낸다. 줌아웃이나 큰 팬에서 빈 곳이 드러난다.</p>
+    <p class="hint" id="need"></p>
     <p class="hint">시차 강도를 올리면 먼 층은 덜, 가까운 층은 더 움직인다. 0이면 모든 층이 같은 값으로 움직인다. 올린 뒤 팬과 줌을 다시 눌러 보자.</p>
   </section>
 
@@ -167,7 +169,7 @@ var $=function(s){return document.querySelector(s)};
 var stage=$("#stage"), world=$("#world");
 
 /* ---------- 상태 ---------- */
-var S, layers=[], slots=[], mode="dlg", target="cam";
+var S, layers=[], slots=[], mode="dlg", target="cam", exact=false;
 function fresh(){
   S={cam:{z:1,x:0,y:0,fx:50,fy:55}, bg:{z:1,x:0,y:0}, ch:{z:1,x:0,y:0},
      dim:[1,1,1], sy:[0,0,0], sa:[1,1,1], par:S?S.par:0};
@@ -218,6 +220,9 @@ function build(){
     var bb=b||box;
     d.style.left=bb.l+"%"; d.style.width=bb.w+"%"; d.style.top=bb.t+"%"; d.style.height=bb.h+"%";
     d.innerHTML=html;
+    if(exact && group==="bg"){
+      d.style.clipPath="inset("+((0-bb.t)/bb.h*100)+"% "+(((bb.l+bb.w)-100)/bb.w*100)+"% "+(((bb.t+bb.h)-100)/bb.h*100)+"% "+((0-bb.l)/bb.w*100)+"%)";
+    }
     var lb=document.createElement("span"); lb.className="lbl";
     lb.textContent=name+" (깊이 "+depth+")";
     var ix=layers.length, lx=4+(ix%3)*31, lyy=14+ix*12;
@@ -280,6 +285,8 @@ function render(){
     s.style.filter=S.dim[i]<1?"brightness("+(0.35+0.65*S.dim[i])+") saturate("+(0.4+0.6*S.dim[i])+")":"none";
     s.style.transform="translateY("+S.sy[i]*60+"%)";
   });
+  var z=S.cam.z, ax=Math.abs(S.cam.x), need=z>=1?Math.max(0,ax-(z-1)*50):(1-z)*50+ax;
+  $("#need").textContent="지금 카메라(줌 "+z.toFixed(2)+"×, 이동 "+S.cam.x.toFixed(0)+"%)에 필요한 한쪽 가로 여백: 화면 너비의 약 "+need.toFixed(0)+"% (가운데 기준 근사)";
   $("#badge").textContent="줌 "+S.cam.z.toFixed(2)+"× · 이동 "+(S.cam.x>0?"+":"")+S.cam.x.toFixed(0)+"%";
 }
 
@@ -378,6 +385,7 @@ document.querySelectorAll("#outs button").forEach(function(b){
 });
 $("#sV").addEventListener("input",function(){S.par=+this.value/100; render();});
 window.addEventListener("resize",render);
+$("#bEx").onclick=function(){exact=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",exact?"true":"false");build();};
 $("#bLbl").onclick=function(){var on=this.getAttribute("aria-pressed")!=="true";this.setAttribute("aria-pressed",on?"true":"false");stage.classList.toggle("showlbl",on);};
 
 function setMode(m){

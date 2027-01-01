@@ -89,6 +89,7 @@
 - 2026-12-23 [화면에 물방울이 튄 것 같은 비 효과: 이름과 만드는 방식](industry/2026-12-23-lens-rain-effect.md)
 
 ### 툴·데이터 구조 (`tools-data/`)
+- 2027-01-01 [2D 카메라 연출을 위한 배경·일러스트 리소스 조건](tools-data/2027-01-01-2d-camera-resource-conditions.md)
 - 2027-01-01 [2D 대화 연출에서 인물·배경·카메라 움직임의 구성](tools-data/2027-01-01-2d-layer-vs-camera-motion.md)
 - 2027-01-01 [2D 연출 장면에서 관찰한 카메라 동작 종류](tools-data/2027-01-01-2d-camera-types-observed.md)
 - 2027-01-01 [2D 스탠딩 대화 장면에서 관찰한 카메라와 연출 기능](tools-data/2027-01-01-2d-dialogue-camera-observed.md)
