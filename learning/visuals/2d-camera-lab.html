@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2D 카메라 공간감 실험실</title>
+<style>
+:root{
+  --bg:#f6f5f2; --card:#fff; --text:#1c1b19; --muted:#6b6a66; --line:#e2e0da;
+  --accent:#5b4bd6; --accent-2:#eeeafc; --accent-text:#fff; --warn:#b4540a;
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#14141a; --card:#1e1e27; --text:#ecebf3; --muted:#a3a2b0; --line:#34343f;
+    --accent:#9a8cff; --accent-2:#2a2742; --accent-text:#14141a; --warn:#f0a35e; }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+  line-height:1.55;font-size:15px}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 48px}
+h1{font-size:19px;margin:16px 0 2px}
+.sub{color:var(--muted);font-size:13px;margin:0 0 10px}
+.sticky{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 8px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;
+  border:1px solid var(--line);background:#222;touch-action:manipulation}
+.layer{position:absolute;will-change:transform}
+.layer>svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.slot svg{display:block}
+.slot{position:absolute;bottom:-14%;width:30%;height:88%;transition:none}
+.slot svg{width:100%;height:100%}
+.ui{position:absolute;left:3%;right:3%;bottom:3%;height:24%;background:rgba(255,255,255,.88);
+  border:1px solid rgba(0,0,0,.12);border-radius:8px;padding:5px 9px;color:#222;font-size:clamp(10px,2.9vw,14px)}
+.ui .nm{display:inline-block;background:#5b4bd6;color:#fff;border-radius:4px;padding:0 7px;font-size:.85em;margin-bottom:2px}
+.ui .ln{display:block}
+.badge{position:absolute;right:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;
+  padding:1px 7px;font-size:11px;font-variant-numeric:tabular-nums}
+.tag{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:1px 7px;font-size:11px}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.tabs{display:flex;gap:6px;margin:6px 0 0}
+.tabs button{flex:1}
+button,select{font:inherit;color:var(--text)}
+button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;
+  padding:6px 10px;cursor:pointer}
+button[aria-pressed="true"],button.on{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card h2{font-size:15px;margin:0 0 6px}
+.hint{color:var(--muted);font-size:12.5px;margin:4px 0 0}
+.seg{display:flex;gap:6px}
+.seg button{flex:1}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.row{display:grid;grid-template-columns:78px 1fr 52px;gap:8px;align-items:center;margin:8px 0}
+.row label{font-size:13px}
+.row output{font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;min-height:32px;accent-color:var(--accent)}
+select{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 8px;width:100%}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12.5px;min-width:340px}
+th,td{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left;white-space:nowrap}
+th{color:var(--muted);font-weight:600}
+.cues{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px}
+.cues li{padding:4px 8px;border-radius:6px;border:1px solid transparent}
+.cues li.now{background:var(--accent-2);border-color:var(--accent)}
+.note{font-size:13px}
+.note li{margin:3px 0}
+.warn{color:var(--warn)}
+@media (prefers-reduced-motion:reduce){ .flash{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>2D 카메라 공간감 실험실</h1>
+  <p class="sub">전제: 2D 연출. 모든 숫자는 예시이고, 그림은 임시 도형이다.</p>
+
+  <div class="sticky">
+    <div class="stage" id="stage" role="img" aria-label="카메라 실험 무대">
+      <div id="world"></div>
+      <div class="ui" id="ui"><span class="nm" id="uiName">B</span><span class="ln" id="uiLine">(예시 대사) 대사창은 카메라를 따라가지 않는다.</span></div>
+      <div class="flash" id="flash"></div>
+      <div class="tag" id="tag">대화 씬</div>
+      <div class="badge" id="badge">줌 1.00× · 이동 0%</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button id="tabDlg" aria-pressed="true">스탠딩 대화</button>
+      <button id="tabIll" aria-pressed="false">일러스트 컷신</button>
+    </div>
+  </div>
+
+  <section class="card">
+    <h2>1. 무엇을 움직일까 (대상)</h2>
+    <div class="seg" id="target">
+      <button data-t="cam" aria-pressed="true">카메라(전체)</button>
+      <button data-t="bg" aria-pressed="false">배경만</button>
+      <button data-t="ch" aria-pressed="false" id="btnCh">인물만</button>
+    </div>
+    <p class="hint" id="targetHint">카메라: 인물과 배경이 같이 커지고 움직인다.</p>
+    <div class="grid">
+      <button id="bIn">줌인</button>
+      <button id="bOut">줌아웃</button>
+      <button id="bL">← 팬</button>
+      <button id="bR">팬 →</button>
+    </div>
+    <div class="grid"><button id="bReset" style="grid-column:1/3">원위치</button></div>
+  </section>
+
+  <section class="card">
+    <h2>2. 값 (기획서에 적는 항목)</h2>
+    <div class="row"><label for="sZ">줌 배율</label><input id="sZ" type="range" min="1.05" max="1.6" step="0.05" value="1.25"><output id="oZ"></output></div>
+    <div class="row"><label for="sP">이동량</label><input id="sP" type="range" min="5" max="35" step="1" value="15"><output id="oP"></output></div>
+    <div class="row"><label for="sD">길이(초)</label><input id="sD" type="range" min="0.2" max="2" step="0.1" value="0.6"><output id="oD"></output></div>
+    <div class="row"><label for="sE">이징</label><select id="sE"><option value="inOut">ease in-out</option><option value="out">ease out</option><option value="in">ease in</option><option value="lin">linear</option></select><span></span></div>
+    <div class="row"><label for="sV">시차 강도</label><input id="sV" type="range" min="0" max="100" step="5" value="0"><output id="oV"></output></div>
+    <p class="hint">시차 강도를 올리면 먼 층은 덜, 가까운 층은 더 움직인다. 0이면 모든 층이 같은 값으로 움직인다. 올린 뒤 팬과 줌을 다시 눌러 보자.</p>
+  </section>
+
+  <section class="card" id="cardSpk">
+    <h2>3. 화자 집중과 인물 입·퇴장</h2>
+    <div class="grid3" id="spk">
+      <button data-i="0">왼쪽 화자</button>
+      <button data-i="1">가운데 화자</button>
+      <button data-i="2">오른쪽 화자</button>
+    </div>
+    <div class="grid3" id="outs">
+      <button data-i="0" aria-pressed="false">왼쪽 퇴장</button>
+      <button data-i="1" aria-pressed="false">가운데 퇴장</button>
+      <button data-i="2" aria-pressed="false">오른쪽 퇴장</button>
+    </div>
+    <p class="hint">화자 집중 = 카메라 줌인 + 화자를 가운데로 이동 + 나머지 어둡게. 대사 비트에 붙이는 묶음 명령으로 볼 수 있다. 퇴장은 인물만 내려가며 사라진다.</p>
+  </section>
+
+  <section class="card">
+    <h2>4. 관찰한 패턴 재생 (예시 값)</h2>
+    <button id="bDemo" style="width:100%">재생</button>
+    <ol class="cues" id="cues"></ol>
+  </section>
+
+  <section class="card">
+    <h2>5. 명령 기록 (기획서 표의 한 행)</h2>
+    <div class="tblwrap"><table>
+      <thead><tr><th>대상</th><th>동작</th><th>값</th><th>길이</th><th>이징</th></tr></thead>
+      <tbody id="log"></tbody>
+    </table></div>
+    <p class="hint">기획서에는 "무엇을(대상), 어떻게(동작), 얼마나(값), 얼마 동안(길이), 어떤 곡선(이징)"을 한 행으로 적는다.</p>
+  </section>
+
+  <section class="card note">
+    <h2>확인할 것</h2>
+    <ul>
+      <li><b>카메라</b>를 고르면 인물과 배경이 같이 움직인다. <b>배경만</b>이나 <b>인물만</b>은 한쪽만 움직인다. 같은 "줌"이라도 대상에 따라 다른 연출이다.</li>
+      <li>시차 강도를 올리면 같은 카메라 이동이 깊이감으로 보인다. 단, 배경이 한 장으로 합쳐진 그림이면 층이 없어 시차를 줄 수 없다. 층 분리 여부는 아트에 요청해야 하는 사항이다.</li>
+      <li>대사창(UI)은 카메라에 영향받지 않는다. 카메라는 무대 층에만 걸린다.</li>
+    </ul>
+    <p class="hint warn">한계: 이것은 원리를 만져 보는 임시 도형 시안이다. 실제 게임의 구현 방식이나 수치가 아니다. 모든 값은 예시다.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var stage=$("#stage"), world=$("#world");
+
+/* ---------- 상태 ---------- */
+var S, layers=[], slots=[], mode="dlg", target="cam";
+function fresh(){
+  S={cam:{z:1,x:0,y:0,fx:50,fy:55}, bg:{z:1,x:0,y:0}, ch:{z:1,x:0,y:0},
+     dim:[1,1,1], sy:[0,0,0], sa:[1,1,1], par:S?S.par:0};
+}
+S=null; fresh();
+
+/* ---------- 층 정의 ---------- */
+var BOX_DLG={l:-40,w:180,t:-25,h:150};
+var BOX_ILL={l:-60,w:220,t:-30,h:160};
+
+function svg(inner,vb){return '<svg viewBox="'+(vb||"0 0 100 100")+'" preserveAspectRatio="none" aria-hidden="true">'+inner+'</svg>';}
+
+function person(hair,cloth,skin){
+  return '<svg viewBox="0 0 100 200" aria-hidden="true">'+
+   '<path d="M22 70 Q20 20 50 18 Q80 20 78 70 L84 120 L16 120Z" fill="'+hair+'"/>'+
+   '<path d="M14 200 L20 110 Q50 92 80 110 L86 200Z" fill="'+cloth+'"/>'+
+   '<rect x="43" y="82" width="14" height="16" fill="'+skin+'"/>'+
+   '<ellipse cx="50" cy="56" rx="23" ry="27" fill="'+skin+'"/>'+
+   '<path d="M27 50 Q50 24 73 50 Q60 40 50 44 Q40 40 27 50Z" fill="'+hair+'"/>'+
+   '<circle cx="41" cy="58" r="3" fill="#3a2a3a"/><circle cx="59" cy="58" r="3" fill="#3a2a3a"/>'+
+   '<path d="M45 70 Q50 73 55 70" stroke="#a45" stroke-width="1.6" fill="none"/></svg>';
+}
+
+function build(){
+  world.innerHTML=""; layers=[]; slots=[];
+  var box = mode==="dlg"?BOX_DLG:BOX_ILL;
+  function add(html,depth,group,b,extra){
+    var d=document.createElement("div"); d.className="layer";
+    var bb=b||box;
+    d.style.left=bb.l+"%"; d.style.width=bb.w+"%"; d.style.top=bb.t+"%"; d.style.height=bb.h+"%";
+    d.innerHTML=html; world.appendChild(d);
+    layers.push({el:d,depth:depth,group:group,box:bb}); return d;
+  }
+  if(mode==="dlg"){
+    add('<div style="width:100%;height:100%;background:linear-gradient(#8fb8e6 0%,#cfe0e8 30%,#f6e2b0 52%,#f0c777 100%)"></div>',0.2,"bg");
+    add(svg('<path d="M0 55 Q12 48 25 55 T50 54 T75 52 T100 55 L100 100 L0 100Z" fill="#e6bd72"/>'),0.45,"bg");
+    add(svg('<path d="M0 62 Q14 55 30 62 T62 60 T100 58 L100 100 L0 100Z" fill="#d49c4c"/>'),0.7,"bg");
+    var chd=add('',1,"ch",{l:0,w:100,t:0,h:100});
+    var cols=[["#2b2438","#4aa59a","#f6d8c4",20],["#5a4bb0","#e9e6f2","#f8dccb",50],["#ecd27a","#f4f0e6","#f9dfcf",80]];
+    cols.forEach(function(c,i){
+      var s=document.createElement("div"); s.className="slot";
+      s.style.left=(c[3]-15)+"%"; s.innerHTML=person(c[0],c[1],c[2]); chd.appendChild(s); slots.push(s);
+    });
+    add(svg('<path d="M0 88 Q10 70 22 84 Q30 92 40 86 L40 100 L0 100Z" fill="#a8702f"/><path d="M70 90 Q82 72 94 86 L100 88 L100 100 L70 100Z" fill="#a8702f"/>'),1.5,"bg");
+    $("#tag").textContent="대화 씬"; $("#btnCh").disabled=false; $("#cardSpk").style.display="";
+    $("#ui").style.display="";
+  }else{
+    add('<div style="width:100%;height:100%;background:linear-gradient(#2a2250 0%,#7a4a7a 45%,#f0a36a 70%,#f7d08a 100%)"></div>'+
+        svg('<circle cx="50" cy="52" r="9" fill="#ffe9b0" opacity=".9"/><path d="M0 62 L12 48 L22 58 L34 42 L48 60 L60 46 L74 60 L88 44 L100 58 L100 100 L0 100Z" fill="#4a3566"/>'),0.25,"bg");
+    add(svg('<path d="M0 70 L8 62 L8 70 L16 70 L16 58 L24 58 L24 68 L34 68 L34 60 L42 60 L42 72 L60 72 L60 64 L70 64 L70 74 L80 66 L90 66 L90 72 L100 72 L100 100 L0 100Z" fill="#2c2142"/>'),0.6,"bg");
+    var fig=add('<div style="position:absolute;left:49%;top:54%;width:3.2%;height:9%">'+person("#221a2e","#3a3a66","#f6d8c4")+'</div>'+
+                '<div style="position:absolute;left:53%;top:55%;width:3%;height:8%">'+person("#e8cf74","#f0ece0","#f9dfcf")+'</div>'+
+                svg('<path d="M30 78 Q50 70 70 76 L70 100 L30 100Z" fill="#1d1630"/>'),1,"ch");
+    add(svg('<path d="M0 100 L0 72 Q10 66 18 78 L24 100Z" fill="#150f22"/><path d="M100 100 L100 66 Q88 62 80 76 L74 100Z" fill="#150f22"/>'),1.6,"bg");
+    $("#tag").textContent="일러스트 컷신"; $("#cardSpk").style.display="none";
+    $("#ui").style.display="none";
+    $("#btnCh").disabled=false;
+  }
+  render();
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+  var W=stage.clientWidth, H=stage.clientHeight;
+  layers.forEach(function(L){
+    var f=1+(L.depth-1)*S.par;
+    var g=L.group==="ch"?S.ch:S.bg;
+    var z=(1+(S.cam.z-1)*f)*g.z;
+    var tx=(S.cam.x*f+g.x)/100*W, ty=(S.cam.y*f+g.y)/100*H;
+    var b=L.box;
+    var ox=((S.cam.fx-b.l)/b.w*100), oy=((S.cam.fy-b.t)/b.h*100);
+    L.el.style.transformOrigin=ox+"% "+oy+"%";
+    L.el.style.transform="translate("+tx+"px,"+ty+"px) scale("+z+")";
+  });
+  slots.forEach(function(s,i){
+    s.style.opacity=S.sa[i];
+    s.style.filter=S.dim[i]<1?"brightness("+(0.35+0.65*S.dim[i])+") saturate("+(0.4+0.6*S.dim[i])+")":"none";
+    s.style.transform="translateY("+S.sy[i]*60+"%)";
+  });
+  $("#badge").textContent="줌 "+S.cam.z.toFixed(2)+"× · 이동 "+(S.cam.x>0?"+":"")+S.cam.x.toFixed(0)+"%";
+}
+
+/* ---------- 트윈 ---------- */
+var E={lin:function(t){return t},in:function(t){return t*t*t},out:function(t){return 1-Math.pow(1-t,3)},
+       inOut:function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}};
+var tw=[], raf=0;
+function go(obj,key,to,dur,ease,idx){
+  tw=tw.filter(function(t){return !(t.obj===obj&&t.key===key&&t.idx===idx)});
+  var from=idx==null?obj[key]:obj[key][idx];
+  if(dur<=0){ if(idx==null)obj[key]=to; else obj[key][idx]=to; render(); return; }
+  tw.push({obj:obj,key:key,idx:idx,from:from,to:to,t0:performance.now(),dur:dur*1000,ease:E[ease]||E.inOut});
+  if(!raf) raf=requestAnimationFrame(tick);
+}
+function tick(now){
+  tw=tw.filter(function(t){
+    var p=Math.min(1,(now-t.t0)/t.dur), v=t.from+(t.to-t.from)*t.ease(p);
+    if(t.idx==null)t.obj[t.key]=v; else t.obj[t.key][t.idx]=v;
+    return p<1;
+  });
+  render();
+  raf=tw.length?requestAnimationFrame(tick):0;
+}
+
+/* ---------- 명령 기록 ---------- */
+var NAME={cam:"카메라",bg:"배경",ch:"인물"};
+var ENAME={inOut:"ease in-out",out:"ease out",in:"ease in",lin:"linear"};
+function logRow(t,act,val,dur,ease){
+  var tr=document.createElement("tr");
+  tr.innerHTML="<td>"+t+"</td><td>"+act+"</td><td>"+val+"</td><td>"+dur.toFixed(1)+"s</td><td>"+(ENAME[ease]||ease)+"</td>";
+  var lg=$("#log"); lg.insertBefore(tr,lg.firstChild);
+  while(lg.children.length>8) lg.removeChild(lg.lastChild);
+}
+function vals(){return {z:+$("#sZ").value,p:+$("#sP").value,d:+$("#sD").value,e:$("#sE").value};}
+
+/* ---------- 명령 ---------- */
+function zoomCmd(t,dir,v){
+  v=v||vals(); var o=S[t], from=o.z;
+  var to=dir>0?from*v.z:from/v.z; to=Math.max(0.75,Math.min(2.2,to));
+  go(o,"z",to,v.d,v.e);
+  logRow(NAME[t],dir>0?"줌인":"줌아웃",from.toFixed(2)+"→"+to.toFixed(2),v.d,v.e);
+}
+function panCmd(t,dir,v){
+  v=v||vals(); var o=S[t], from=o.x, to=Math.max(-40,Math.min(40,from+dir*v.p));
+  go(o,"x",to,v.d,v.e);
+  logRow(NAME[t],dir<0?"팬 ←":"팬 →",(from>=0?"+":"")+from.toFixed(0)+"→"+(to>=0?"+":"")+to.toFixed(0)+"%",v.d,v.e);
+}
+function resetCmd(dur){
+  dur=dur==null?vals().d:dur; var e=vals().e;
+  [["cam","z",1],["cam","x",0],["cam","y",0],["cam","fx",50],["cam","fy",55],["bg","z",1],["bg","x",0],["ch","z",1],["ch","x",0]]
+   .forEach(function(a){go(S[a[0]],a[1],a[2],dur,e)});
+  for(var i=0;i<3;i++){go(S,"dim",1,dur,e,i);go(S,"sy",0,dur,e,i);go(S,"sa",1,dur,e,i);}
+  $$outs(false);
+  logRow("전체","원위치","—",dur,e);
+}
+var SLOTX=[20,50,80], NAMES=["A","B","C"];
+function speakCmd(i,dur,ease){
+  var v=vals(); dur=dur==null?v.d:dur; ease=ease||v.e;
+  var z=Math.max(1.05,v.z);
+  go(S.cam,"fx",SLOTX[i],dur,ease); go(S.cam,"z",z,dur,ease); go(S.cam,"x",50-SLOTX[i],dur,ease);
+  for(var j=0;j<3;j++) go(S,"dim",j===i?1:0,dur,ease,j);
+  $("#uiName").textContent=NAMES[i];
+  $("#uiLine").textContent="(예시 대사) "+NAMES[i]+"가 말하는 중. 대사창은 고정이다.";
+  logRow("카메라","화자 집중","인물 "+NAMES[i]+" 줌 "+z.toFixed(2)+"× + 가운데로",dur,ease);
+}
+function outCmd(i,on,dur,ease){
+  var v=vals(); dur=dur==null?v.d:dur; ease=ease||v.e;
+  go(S,"sy",on?1:0,dur,ease,i); go(S,"sa",on?0:1,dur,ease,i);
+  logRow("인물 "+NAMES[i],on?"퇴장":"입장","아래로 + 페이드",dur,ease);
+}
+function $$outs(pressed){ document.querySelectorAll("#outs button").forEach(function(b){b.setAttribute("aria-pressed",pressed?"true":"false");}); }
+
+/* ---------- 이벤트 ---------- */
+var hints={cam:"카메라: 인물과 배경이 같이 커지고 움직인다.",
+           bg:"배경만: 인물은 그대로, 배경이 다가오거나 멀어지고 옆으로 움직인다.",
+           ch:"인물만: 배경은 그대로, 인물이 다가오거나 멀어지고 옆으로 움직인다."};
+document.querySelectorAll("#target button").forEach(function(b){
+  b.addEventListener("click",function(){
+    target=b.dataset.t;
+    document.querySelectorAll("#target button").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false");});
+    $("#targetHint").textContent=hints[target];
+  });
+});
+$("#bIn").onclick=function(){zoomCmd(target,1)};
+$("#bOut").onclick=function(){zoomCmd(target,-1)};
+$("#bL").onclick=function(){panCmd(target,-1)};
+$("#bR").onclick=function(){panCmd(target,1)};
+$("#bReset").onclick=function(){resetCmd()};
+document.querySelectorAll("#spk button").forEach(function(b){b.onclick=function(){speakCmd(+b.dataset.i)};});
+document.querySelectorAll("#outs button").forEach(function(b){
+  b.onclick=function(){var on=b.getAttribute("aria-pressed")!=="true"; b.setAttribute("aria-pressed",on?"true":"false"); outCmd(+b.dataset.i,on);};
+});
+[["sZ","oZ",function(v){return (+v).toFixed(2)+"×"}],["sP","oP",function(v){return v+"%"}],
+ ["sD","oD",function(v){return (+v).toFixed(1)+"s"}],["sV","oV",function(v){return v+"%"}]].forEach(function(a){
+  var s=$("#"+a[0]), o=$("#"+a[1]); function u(){o.textContent=a[2](s.value);} s.addEventListener("input",u); u();
+});
+$("#sV").addEventListener("input",function(){S.par=+this.value/100; render();});
+window.addEventListener("resize",render);
+
+function setMode(m){
+  mode=m; tw=[]; stopDemo(); var par=S.par; fresh(); S.par=par;
+  $("#tabDlg").setAttribute("aria-pressed",m==="dlg"?"true":"false");
+  $("#tabIll").setAttribute("aria-pressed",m==="ill"?"true":"false");
+  $$outs(false); build(); cueList();
+}
+$("#tabDlg").onclick=function(){setMode("dlg")};
+$("#tabIll").onclick=function(){setMode("ill")};
+
+/* ---------- 관찰 패턴 재생 ---------- */
+var DEMO={
+ dlg:[
+  [0,"3인이 서 있다 (카메라 1.0×)",function(){resetCmd(0)}],
+  [600,"화자 B 집중: 줌인 + 가운데로 + 나머지 어둡게",function(){speakCmd(1,0.6,"out")}],
+  [2400,"화자 C로 교체: 카메라 팬",function(){speakCmd(2,0.7,"inOut")}],
+  [4200,"인물만: A 퇴장 (아래로 + 페이드)",function(){outCmd(0,true,0.5,"in");$$outs(false);document.querySelector('#outs [data-i="0"]').setAttribute("aria-pressed","true")}],
+  [5400,"카메라 줌아웃 + 어둡게 해제",function(){
+     for(var j=0;j<3;j++)go(S,"dim",1,0.6,"inOut",j);
+     go(S.cam,"z",1,0.7,"inOut");go(S.cam,"x",0,0.7,"inOut");go(S.cam,"fx",50,0.7,"inOut");
+     logRow("카메라","줌아웃","→1.00",0.7,"inOut");}],
+  [7000,"배경만 줌인 (인물은 그대로)",function(){go(S.bg,"z",1.18,0.8,"inOut");logRow("배경","줌인","1.00→1.18",0.8,"inOut");}],
+  [8800,"원위치",function(){resetCmd(0.6)}]
+ ],
+ ill:[
+  [0,"일러스트 전체가 보인다",function(){resetCmd(0)}],
+  [500,"카메라 천천히 줌인 (인물 쪽)",function(){
+     go(S.cam,"fx",52,2.0,"inOut");go(S.cam,"fy",60,2.0,"inOut");go(S.cam,"z",1.6,2.0,"inOut");
+     logRow("카메라","줌인","1.00→1.60",2.0,"inOut");}],
+  [3000,"카메라 팬 → (시차 강도에 따라 깊이감)",function(){go(S.cam,"x",-22,2.0,"inOut");logRow("카메라","팬 →","0→-22%",2.0,"inOut");}],
+  [5500,"인물만 다가옴 (배경은 그대로)",function(){go(S.ch,"z",1.4,1.2,"out");logRow("인물","줌인","1.00→1.40",1.2,"out");}],
+  [7200,"원위치",function(){resetCmd(0.8)}]
+ ]
+};
+var demoT=[];
+function cueList(){
+  var ol=$("#cues"); ol.innerHTML="";
+  DEMO[mode].forEach(function(c,i){
+    var li=document.createElement("li"); li.id="cue"+i;
+    li.textContent=(c[0]/1000).toFixed(1)+"s  "+c[1]; ol.appendChild(li);
+  });
+}
+function stopDemo(){demoT.forEach(clearTimeout);demoT=[];$("#bDemo").textContent="재생";$("#bDemo").classList.remove("on");
+  document.querySelectorAll(".cues li").forEach(function(l){l.classList.remove("now")});}
+$("#bDemo").onclick=function(){
+  if(demoT.length){stopDemo();return;}
+  $("#bDemo").textContent="정지";$("#bDemo").classList.add("on");
+  var list=DEMO[mode];
+  list.forEach(function(c,i){
+    demoT.push(setTimeout(function(){
+      document.querySelectorAll(".cues li").forEach(function(l){l.classList.remove("now")});
+      var li=$("#cue"+i); if(li)li.classList.add("now"); c[2]();
+      if(i===list.length-1) demoT.push(setTimeout(stopDemo,1500));
+    },c[0]));
+  });
+};
+
+build(); cueList();
+})();
+</script>
+</body>
+</html>

@@ -76,6 +76,7 @@
 그림으로 정리한 페이지. 원본 HTML은 `visuals/`에 두고 Artifact로 게시해 폰에서 본다.
 
 - [대화 연출 데이터 지도](https://claude.ai/artifact/YbT9p6jNTk3pfuCmvyqi7E): 노드·큐·타임라인의 구조와 관계 (`visuals/story-data-map.html`)
+- [2D 카메라 공간감 실험실](https://claude.ai/artifact/QhszxF35g2cjKWbR4SHXzE): 카메라·배경·인물 움직임과 시차를 눌러 보는 시안 (`visuals/2d-camera-lab.html`)
 
 ## 목차
 
