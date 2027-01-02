@@ -989,7 +989,11 @@ $('whoY').onclick=()=>{const n=whoV();if(!n)return $('whoN').focus();if(n!==me()
 const framed=(()=>{try{return window.top!==window.self}catch{return true}})();
 const stamp=()=>{const d=new Date;return`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`};
 // 공유 창이 되면 그것으로, 안 되면 내려받기. 안드로이드 크롬은 .json 공유를 막아 .txt 로도 시도한다
+const dls=window.claude?.use?window.claude.use('downloads').catch(()=>null):null;
 const deliver=async(name,body,text)=>{const mob=matchMedia('(pointer:coarse)').matches;if(mob&&navigator.canShare)for(const f of[new File([body],name,{type:body.type||'application/json'}),...(text?[new File([text],name.replace(/\.\w+$/,'.txt'),{type:'text/plain'})]:[])]){let ok=false;try{ok=navigator.canShare({files:[f]})}catch{}if(ok)try{await navigator.share({files:[f],title:name});return say('보냈습니다')}catch(x){if(x.name==='AbortError')return;break}}
+ // claude.ai 링크 안에서는 일반 내려받기가 막혀 있어 전용 저장 기능을 쓴다
+ // 정해진 확장자만 받으므로 백업은 .txt 로 저장한다(복원은 내용으로 판단한다)
+ const dl=await Promise.race([dls,new Promise(r=>setTimeout(r,1500))]);if(dl){const n=/\.(json|txt|zip)$/.test(name)?name:name.replace(/\.\w+$/,'.txt');try{await dl.save({filename:n,data:body});return say(`${n} 파일을 저장했습니다`)}catch(x){if(x?.code==='declined')return say('저장하지 않았습니다');const m='여기서는 파일을 저장할 수 없습니다';return text?act(m,'내용 복사',()=>copyText(text,'복사했습니다. 받는 쪽에서 붙여 넣으세요')):say(m+'. 브라우저에서 열어 다시 시도하세요')}}
  const u=URL.createObjectURL(body),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);
  const m=framed?'파일이 저장되지 않으면 내용을 복사해 보내세요':`${name} 파일을 저장했습니다`;text?act(m,'내용 복사',()=>copyText(text,'복사했습니다. 받는 쪽에서 붙여 넣으세요')):say(m)};
 const tally=t=>{let j={};try{j=JSON.parse(t)}catch{}const n=k=>(j[k]||[]).length;return{n:n('opinions')+n('replies')+n('states')+n('gone'),s:[['opinions','의견'],['replies','답글'],['states','처리']].filter(([k])=>n(k)).map(([k,l])=>`${l} ${n(k)}개`).join(' · ')}};
