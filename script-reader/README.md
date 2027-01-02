@@ -61,7 +61,8 @@
 
 ## 이어서 작업할 때
 
-- `index.html` 한 파일이 앱 전부다. 외부 라이브러리는 없고 엑셀도 직접 읽는다.
+- 원본은 `src/`다. 고친 뒤 `python3 script-reader/build.py`로 `index.html`을 만든다. `index.html`은 직접 고치지 않는다. 외부 라이브러리는 없고 엑셀도 직접 읽는다.
+- v1 목표와 파일별 역할은 `spec.md`에 있다.
 - 저장 위치: IndexedDB `script-reader`(books, faces)와 `script-reader-files`(files), 설정은 localStorage `sr-opt`. 사용자가 이미 쓰고 있으므로 **이름과 구조를 바꾸면 기존 데이터를 옮기는 코드가 필요하다.**
 - 앱 갱신: claude-artifacts 도구의 `publish_files`로 위 주소에 올린다. 이미지가 바뀌었으면 `img/`의 해당 파일도 같이 올린다.
 - 실제 대본 내용은 저장소, 테스트, 앱 어디에도 넣지 않는다. 테스트에는 지어낸 대본만 쓴다.

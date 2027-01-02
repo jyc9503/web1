@@ -1,0 +1,60 @@
+// ---- 읽기 화면
+// 공식 팬 키트 캐릭터 -> img/face, cover, eye 의 파일 번호 (build_fankit.py 가 만든다)
+const KIT={"에테아":386,"하루":201,"휴고":200,"트리사":199,"칼리페":198,"카일론":197,"카시우스":196,"오웬":195,"오를레아":194,"아미르":193,"셀레나":192,"베릴":191,"베로니카":190,"미카":189,"메이린":188,"마리벨":187,"마그나":186,"린":185,"루크":184,"루카스":183,"레이":182,"레노아":181,"니아":180,"달리아":344,"블레이즈벨":336,"로스바이세":218,"아니카":217,"올가":216,"아라벨라":215,"힐데":214,"페이":213,"테네브리아":212,"아델하이트":211,"하이데마리":210,"디아나":209,"리타":208,"티페라":207,"나인":206,"나르쟈":205,"세레니엘":204,"치즈루":203,"유키":202};
+const kit=n=>Object.hasOwn(KIT,n)?KIT[n]:Object.hasOwn(KIT,n.split(/[\s(（]/)[0])?KIT[n.split(/[\s(（]/)[0]]:0;
+// 배경이 있는 공식 일러스트가 있는 캐릭터: 얼굴의 가로 위치(%)
+const ART={"181":40,"182":33,"183":40,"184":34,"185":69,"186":44,"188":58,"189":48,"190":25,"191":72,"193":8,"194":25,"195":39,"196":69,"197":52,"198":16,"199":59,"200":63,"201":91,"202":36,"205":36,"207":87,"209":77,"211":42,"213":44,"336":42,"344":33,"386":22};
+const lead=b=>b.sample?344:(b.cast||[]).map(kit).find(Boolean),key=b=>[...b.name.replace(/[\d._\s-]/g,'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%3,nice=n=>n.replace(/_/g,' ');
+const cover=b=>{const k=lead(b),p=pct(b);return`<span class="cv${[...b.name].length<5?' sh':''}"><img src="${k?`img/cover/${k}.webp`:`img/key/${key(b)}.webp`}" alt="" loading="lazy"><span aria-hidden="true">${esc(nice(b.name))}</span>${p?`<i style="width:${p}%"></i>`:''}</span>`.replace('<span class="cv','<div class="cv').replace(/<\/span>$/,'</div>')};
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
+const url=k=>{const b=mem.faces.get(k);if(!b)return'';if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));return urls.get(k)};
+const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt())%360,7);
+const fk=n=>n.replace(/[{}]/g,'').replace(/^[(（]\s*(.+?)\s*[)）]$/,'$1');
+// 괄호 이름은 그 인물의 속마음이나 서술. 얼굴 없이 글로 보여 준다
+const inner=n=>/^[(（].+[)）]$/.test(n),place=x=>!x.n&&x.t.length<=30&&!/[.?!…~"”’」』)\n]/.test(x.t);
+const av=(n,e,tag='button')=>{n=fk(n);const k=kit(n),u=(e&&url(n+'_'+e))||url(n)||(k?`img/face/${k}.webp`:'');return`<${tag} class="av" ${tag==='button'?`data-f="${esc(n)}" aria-label="${esc(n)} 얼굴 바꾸기"`:'aria-hidden="true"'} style="background:hsl(${hue(n)} 40% 31%)">${esc([...n][0])}${u?`<img src="${u}" alt="" loading="lazy">`:''}</${tag}>`};
+// 화 나누기: 결과는 eps=[{s,e,t}] (items 인덱스, e 는 포함하지 않음)
+let eps=[],ce=0;
+// 대본에 적힌 화 표시: '6화', '제6화', '[6화] 제목', '6화. 제목'
+const mark=x=>{const m=(x.s||(x.n?'':x.t)).match(/^[\[<(【\s]*(?:제\s*)?(\d+)\s*화[\]>)】]?(?:$|[\s.:\-–~]+([^\n]{1,40})$)/);return m&&{l:+m[1]+'화',t:(m[2]||'').trim()}};
+const bare=x=>x&&!x.n&&x.t&&!x.d&&!x.s&&x.t.length<=30&&!x.t.includes('\n');
+const lab=k=>eps[k]?.l||'';
+const split=()=>{const sc=items.filter(x=>x.s).length,cuts=bk.cuts||{};const mk=items.filter(mark).length;let m=bk.split||'auto';if(m==='col'&&!sc||m==='mark'&&!mk)m='auto';if(m==='auto')m=mk?'mark':sc>1&&items.length/sc>=15?'col':'120';
+ const n=+m,st=[0];let last=0;for(let i=1;i<items.length;i++){const x=items[i],c=cuts[x.row],len=i-last;let y=m==='mark'?!!mark(x):m==='col'?!!x.s:len>=n*1.5||len>=n*.75&&(!!x.s||!x.n&&!!x.t&&!!items[i-1].n);if(c===0&&y){last=i;y=false}if(c===1)y=true;if(y){st.push(i);last=i}}
+ let base='',sub=1;items.forEach(x=>x.hide=false);
+ eps=items.length?st.map((s,k)=>{const e=st[k+1]??items.length,x=items[s],M=m==='mark'||m==='col'?mark(x):null;let l,h='';
+  if(M){l=base=M.l;sub=1;h=M.t;if(!x.s&&!x.d)x.hide=true;
+   // 화 표시 바로 다음의 짧은 한 줄을 제목으로 본다. 그다음 줄도 화자 없는 줄일 때만(장소 줄과 구분)
+   if(!h&&s+2<e&&bare(items[s+1])&&!items[s+2].n&&items[s+2].t){h=items[s+1].t;items[s+1].hide=true}}
+  else{l=m==='mark'?(base?`${base}-${++sub}`:k?`시작 부분-${k+1}`:'시작 부분'):`${k+1}화`;h=x.s}
+  const A=items.slice(s,e).filter(y=>!y.hide),f=A.find(y=>y.t&&!y.n)||A.find(y=>y.t);return{s,e,l,h,t:(h||f?.t||x.d||'').split('\n')[0].slice(0,40)}}):[]};
+// 글자 수: 대사 열 본문만(이름, 지문·연출 열 제외). 줄바꿈은 세지 않는다
+const len=(L,sp)=>L.reduce((s,x)=>s+[...x.t.replace(sp?/\s/g:/[\r\n]/g,'')].length,0),num=n=>n.toLocaleString('ko-KR')+'자';
+const epOf=i=>Math.max(0,eps.findIndex(x=>i<x.e));
+let dif=null;
+const sm=(a,b)=>a&&b&&a.n===b.n&&a.t&&b.t&&!b.s&&a.e===b.e;
+const notes=()=>{const s=src.names[bk.cfg.sheet];bk.notes||={};return bk.notes[s]||={}};
+const mkd=(o)=>o?`<div class="mk${o.done?' ok':''}">${o.tags.map(t=>`<b>${esc(t)}</b>`).join('')}${esc(o.memo)}${o.done?' (처리함)':''}</div>`:'';
+const html=(x,i)=>{const V=opt.chg&&dif,o=notes()[x.row],pen=t=>o?`<span class="pen${o.done?' ok':''}">${t}</span>`:t,dl=k=>V&&dif.del.has(k)?dif.del.get(k).map(o=>`<div class="df x"><b>삭제</b> <del>${esc((o.n?o.n+': ':'')+(o.t||o.d||o.s))}</del></div>`).join(''):'';
+ const D0=dl(i),D1=i===items.length-1?dl(items.length):'',ch=V&&dif.chg.has(i),od=ch?dif.chg.get(i):null,tx=od&&od.t!==x.t?mid(od.t,x.t)[1]:esc(x.t),ex=(ch?`<div class="df"><b>${od?'바뀜':'추가'}</b>${od?' '+was(od,x):''}</div>`:'')+mkd(notes()[x.row]);
+ if(x.hide)return`<div class="r" data-i="${i}">${D0}${ex?ex+'<br>':''}${D1}</div>`;const p=i>eps[ce].s?items[i-1]:null,q=i+1<eps[ce].e?items[i+1]:null,dir=x.d?`<div class="d">${esc(x.d)}</div>`:'';let h=D0+(x.s&&i>eps[ce].s?`<div class="sc">${esc(x.s)}</div>`:'');
+ if(x.t&&inner(x.n)){const same=sm(p,x);h+=(!same&&fk(x.n)!=='주인공'?`<div class="nm">${esc(x.n)}</div>`:'')+dir+`<p class="n in${sm(x,q)?' more':''}">${pen(tx)}</p>`+(ex?`<div class="mk">${ex}</div>`:'')}
+ else if(x.t&&x.n){const same=sm(p,x);h+=`<div class="t${sm(x,q)?' more':''}">${same?'<span></span>':av(x.n,x.e)}<div>${same?'':`<div class="nm">${esc(x.n)}</div>`}${dir}<div>${pen(tx)}</div>${ex}</div></div>`}else h+=dir+(x.t?`<p class="n${place(x)?' pl':''}">${pen(tx)}</p>`:'')+(ex?`<div class="mk">${ex}</div>`:'');return`<div class="r" tabindex="0" data-i="${i}">${h}${D1}</div>`};
+const draw=()=>{const E=eps[ce];$('text').innerHTML=E?`<div class="ep"><span>${esc(E.l)}</span>${E.h?`<b>${esc(E.h)}</b>`:''}</div>`+items.slice(E.s,E.e).map((x,j)=>html(x,E.s+j)).join('')+`<div class="nav" id="nav">${ce?'<button data-e="-1">이전 화</button>':''}${ce<eps.length-1?`<button class="main" data-e="1">다음 화</button>`:'<button data-e="0">화 목록으로</button>'}</div>`:'<p>표시할 대사가 없습니다. 더보기에서 읽을 열을 바꿔 보세요.</p>';$('ttl').textContent=`${eps.length>1?lab(ce)+' · ':''}${bk.name}`};
+const jump=i=>{if($('read').hidden)show('read');const k=epOf(i);$('row').hidden=true;if(k!==ce||!$('nav')){ce=k;draw()}bk.pos=i;if(!eps[k]||i===eps[k].s)scrollTo(0,0);else $('text').querySelector(`[data-i="${i}"]`)?.scrollIntoView();prog();clearTimeout(sv);sv=setTimeout(save,600)};
+// 잠깐 보러 갈 때: 읽던 곳(back)을 기억한다. keep 이면 앱을 닫았다 열어도 읽던 곳에서 시작한다
+let back=null,walk=null,hopAt=0;
+const paintWalk=()=>{const on=back!==null||walk;$('walk').hidden=!on;document.body.classList.toggle('walking',!!on);$('text').querySelector('.at')?.classList.remove('at');if(!on)return;
+ $('wS').hidden=$('wL').hidden=!walk;$('wB').hidden=back===null;if(!walk){$('wT').textContent=`${lab(epOf(hopAt))} 보는 중`;return}
+ const a=walk.L[walk.k],o=walk.t==='note'&&notes()[a.k];$('wT').textContent=`${walk.t==='note'?'의견':'변경'} ${walk.k+1}/${walk.L.length}`;$('wP').disabled=!walk.k;$('wN').disabled=walk.k===walk.L.length-1;$('wOk').hidden=!o;$('wOk').setAttribute('aria-pressed',!!o?.done);$('text').querySelector(`[data-i="${a.i}"]`)?.classList.add('at')};
+const hop=(i,keep)=>{if(!$('read').hidden&&back===null){back=bk.pos||0;if(keep)bk.home=back}hopAt=i;jump(i);paintWalk()};
+const settle=()=>{back=walk=null;delete bk.home;paintWalk();save()};
+const startWalk=(t,L,k)=>{walk={t,L,k};hop(L[k].i,true)};
+const step=d=>{walk.k+=d;hop(walk.L[walk.k].i,true)};
+const setDone=(k,v)=>{const N=notes();if(!N[k])return;N[k].done=v;save();const i=items.findIndex(x=>x.row===+k),el=$('text').querySelector(`[data-i="${i}"]`);if(el){const on=el.classList.contains('on');el.outerHTML=html(items[i],i);if(on)$('text').querySelector(`[data-i="${i}"]`).classList.add('on')}paintWalk()};
+$('wP').onclick=()=>step(-1);$('wN').onclick=()=>step(1);$('wX').onclick=settle;$('wB').onclick=()=>{const i=back;settle();jump(i)};
+$('wOk').onclick=()=>{const k=walk.L[walk.k].k;setDone(k,!notes()[k].done)};
+$('wL').onclick=()=>{const j=walk.L[walk.k].i;if(walk.t==='note'){drawNotes();$('note').showModal();$('noteL').querySelector(`[data-j="${j}"]`)?.scrollIntoView({block:'center'})}else{changes();$('chgL').querySelector(`[data-j="${j}"]`)?.scrollIntoView({block:'center'})}};
+const markDone=()=>{const r=items[eps[ce].s].row;bk.done||=[];if(!bk.done.includes(r))bk.done.push(r)};
+const resplit=()=>{split();ce=epOf(bk.pos||0);draw();jump(bk.pos||0);save()};
+const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('시트를 열지 못했습니다');return home()}if(bk.home!==undefined){bk.pos=bk.home;delete bk.home}back=walk=null;paintWalk();let fresh=false;dif=null;const pb=bk.prev&&mem.files.get(bk.id+'|prev');if(pb)try{const ps=await parse(pb),pc=await adapt(bk.cfg,src,ps)||bk.prev.cfg;dif=compare(build(await ps.rows(pc.sheet),pc),items);if(bk.pend){migrate(dif,ps.names[bk.prev.cfg.sheet],src.names[bk.cfg.sheet]);bk.pend=false;fresh=true}}catch(e){dif=null;say('이전 버전과 비교하지 못했습니다')}bk.total=items.length;bk.chars=len(items);bk.sheetName=src.names[bk.cfg.sheet];bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));split();ce=epOf(pos);bk.pos=pos;$('text').innerHTML='';const w={};items.forEach(x=>{if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1});bk.cast=Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);tab='E';book();save();if(fresh)changes()}
