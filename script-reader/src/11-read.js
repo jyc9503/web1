@@ -5,12 +5,10 @@ const KIT={"에테아":386,"하루":201,"휴고":200,"트리사":199,"칼리페"
 const base=n=>n.replace(/^(과거|어린|젊은|중간|미래|다친|또 다른|다른|가짜)(의)?\s+(?=\S)/,''),kit=n=>Object.hasOwn(KIT,n)?KIT[n]:base(n)!==n&&Object.hasOwn(KIT,base(n))?KIT[base(n)]:Object.hasOwn(KIT,n.split(/[\s(（]/)[0])?KIT[n.split(/[\s(（]/)[0]]:0;
 // 배경이 있는 공식 일러스트가 있는 캐릭터: 얼굴의 가로 위치(%)
 const ART={"181":40,"182":33,"183":40,"184":34,"185":69,"186":44,"188":58,"189":48,"190":25,"191":72,"193":8,"194":25,"195":39,"196":69,"197":52,"198":16,"199":59,"200":63,"201":91,"202":36,"205":36,"207":87,"209":77,"211":42,"213":44,"336":42,"344":33,"386":22};
-// 아직 안 읽은 대본은 등장인물을 모르므로 이름마다 다른 일러스트를 쓴다
-const anyArt=b=>{const A=Object.keys(ART);return A[[...b.name].reduce((a,c)=>a*33+c.charCodeAt(0)>>>0,5)%A.length]};
-const lead=b=>b.sample?344:b.fresh?anyArt(b):(b.cast||[]).map(kit).find(Boolean),key=b=>[...b.name.replace(/[\d._\s-]/g,'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%3,
- // '일감번호_작성자_-_제목 (1)' 에서는 제목만 보인다. 원래 이름은 더보기에 있다
- nice=n=>{const m=n.match(/^\d{3,}[_\s]+[^-]{1,40}?[_\s]+-[_\s]+(.*\S)/);return(m&&m[1].replace(/\s*\(\d+\)(?=$| \[\d+\]$)/,'').replace(/_/g,' ').trim()||n.replace(/_/g,' ')).replace(/ {2,}/g,' ')};
-const cover=b=>{const k=lead(b),p=pct(b);return`<span class="cv${[...b.name].length<5?' sh':''}"><img src="${k?`img/cover/${k}.webp`:`img/key/${key(b)}.webp`}" alt="" loading="lazy"><span aria-hidden="true">${esc(nice(b.name))}</span>${p?`<i style="width:${p}%"></i>`:''}</span>`.replace('<span class="cv','<div class="cv').replace(/<\/span>$/,'</div>')};
+const kits=b=>b.sample?[344]:[...new Set((b.cast||[]).map(kit).filter(Boolean))],lead=b=>kits(b)[0],key=b=>[...b.name.replace(/[\d._\s-]/g,'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%3;
+// '#일감번호_작성자_-_제목 (1)' 에서는 제목만 보인다. 번호와 작성자는 곁들여 작게, 원래 이름은 더보기에 있다
+const parts=n=>{const m=n.match(/^#?(\d{3,})[_\s]+(?:([^-]{1,40}?)[_\s]+)?-[_\s]+(.*\S)/),c=s=>s.replace(/_/g,' ').replace(/ {2,}/g,' ').trim(),t=m&&c(m[3].replace(/\s*\(\d+\)(?=$| \[\d+\]$)/,''));return t?{t,who:c(m[2]||''),no:'#'+m[1]}:{t:c(n),who:'',no:''}},nice=n=>parts(n).t;
+const wideArt=k=>k?ART[k]!==undefined?`img/art/${k}.webp`:`img/eye/${k}.webp`:'';
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 const url=k=>{const b=mem.faces.get(k);if(!b)return'';if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));return urls.get(k)};
 const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt())%360,7);

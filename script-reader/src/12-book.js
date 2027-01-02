@@ -2,7 +2,7 @@
 let rev=false,tab='E';
 const title=E=>E.l+(E.t?'. '+E.t:'');
 const book=()=>{const p=bk.home??bk.pos??0,c=epOf(p),nn=th().length,td=todo(),nc=dif?dif.chg.size+dif.nd:0,E=eps[c],k=lead(bk),im=$('eyeI');
- im.style.visibility='';im.src=k?ART[k]!==undefined?`img/art/${k}.webp`:`img/eye/${k}.webp`:`img/key/${key(bk)}.webp`;im.style.objectPosition=k?`${ART[k]??50}% 30%`:'50% 20%';
+ im.style.visibility='';im.src=wideArt(k)||`img/key/${key(bk)}.webp`;im.style.objectPosition=k?`${ART[k]??50}% 30%`:'50% 20%';
  paintUpd();$('bT').textContent=nice(bk.name);$('bS').textContent=`${num(len(items))}${p?` · ${pct(bk)}% 읽음`:''}`;$('bGo').hidden=!E;if(E)$('bGo').textContent=p?`${E.l} 이어보기`:'첫 화 보기';
  $('tE').setAttribute('aria-selected',tab==='E');$('tC').setAttribute('aria-selected',tab==='C');$('pE').hidden=tab!=='E';$('cast').hidden=tab!=='C';
  $('cast').innerHTML=bk.cast.map(n=>`<div>${av(n)}${esc(n)}</div>`).join('')||'<p>등장인물이 없습니다</p>';$('bN2').hidden=!nn;$('bN2').textContent=td?`처리할 의견 ${td}`:`의견 ${nn}`;$('bC2').hidden=!dif;$('bC2').textContent=`변경 ${nc}`;$('bC2').className=nn?'':'sp';

@@ -19,14 +19,8 @@ h1,h2,p{margin:0}small{font-size:13px;color:var(--dim)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:20px 16px}.top h1{font:700 28px/1.2 var(--serif)}
 .ic{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .top{min-height:44px}#open{display:flex;align-items:center;gap:4px;background:none;padding:8px 0;font-size:14px}#open .ic{width:20px;height:20px}
-.cv{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;border-radius:6px;background:#3a3238;container-type:inline-size}.cv img{width:100%;height:100%;object-fit:cover;display:block}
-.cv::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 42%,#000000b8);box-shadow:inset 0 0 0 1px #0000001a;border-radius:6px}
-.cv span{position:absolute;inset:auto 8cqw 9cqw;z-index:1;color:#fff;font:700 13.5cqw/1.25 var(--read);text-align:center;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.cv.sh span{font-size:20cqw}
-.cv i{position:absolute;inset:auto auto 0 0;height:3px;background:#e0395a;z-index:2}
-#books{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 12px}#books.few{grid-template-columns:1fr 1fr;gap:28px 16px}.few b{font-size:16px!important}#books button{padding:0;background:none;text-align:left;border-radius:6px;display:block}#books b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:8px;font-size:14px;line-height:1.4}#books small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#books .slot{display:grid;place-items:center;aspect-ratio:3/4;border-radius:6px;background:var(--soft);color:var(--dim)}
 .note{margin:40px 0 32px;color:var(--dim);font-size:13px}
-@media(min-width:720px){#home .w{max-width:800px}#books,#books.few{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:720px){#home .w{max-width:880px}}
 #eye{position:relative;height:clamp(280px,82vw,360px);background:#241f26;color:#fff;max-width:680px;margin:auto;overflow:hidden}#eye img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 #eye::after{content:'';position:absolute;inset:0;background:linear-gradient(#0006,#0000 26%,#0000 42%,#000000d1)}
 #eye button{position:absolute;z-index:1;top:8px;left:8px;width:44px;padding:0;background:none;color:#fff;display:grid;place-items:center}#eye #bMore{left:auto;right:8px}
@@ -136,7 +130,7 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
 #up dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0 0 16px}#up dt{color:var(--dim)}#up dd{margin:0}
 .top{flex-wrap:wrap}.top h1{margin-right:auto}.top [data-team]{margin-right:-12px}
 #deskE{padding:48px 0;max-width:420px}#deskE h2{font-size:20px}#deskE p{margin:8px 0 20px}
-#books{align-items:start}#deskL{margin-top:40px}#fl{margin-top:12px}#fl summary{justify-content:flex-start;gap:8px;border-bottom:1px solid var(--line)}#fl summary b{color:var(--ink);font-weight:700}#fl summary::after{margin-left:auto}
+#fl{margin-top:4px}#fl summary{justify-content:flex-start;gap:8px;border-bottom:1px solid var(--line)}#fl summary b{color:var(--ink);font-weight:700}#fl summary::after{margin-left:auto}
 .fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;padding:8px 0}.fr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{flex:none}.fr .dt{width:88px;text-align:right}
 @media(hover:hover){.fr:hover span{text-decoration:underline;text-underline-offset:4px}.fr:hover,#wC:hover{background:none!important}}
 #other{position:fixed;inset:0;z-index:20;max-width:none;background:var(--bg);overflow:auto;padding-block:24vh 48px}#other>*{display:block;width:min(360px,100%);margin-inline:auto}#other>button{width:auto;margin-left:max(0px,calc(50% - 180px))}#other h1{font:700 24px/1.4 var(--serif)}#other p{margin-block:8px 24px;color:var(--dim)}
@@ -180,14 +174,32 @@ dialog:focus,dialog:focus-visible{outline:0}#remap small{margin-left:auto;paddin
 .nh [data-team]{margin-left:auto}.ed{margin-left:auto;display:flex;flex:none}.sx+.ed{margin-left:0}.ed .bare{font-size:13px;padding:0 8px;min-height:44px;margin-block:-10px;color:var(--dim)}.ed .bare:last-child{margin-right:-8px}
 .cm i.pv{color:#fff}.cm.ok i.pv{background:var(--line);color:var(--dim)}
 #ver{margin-top:20px;display:flex;align-items:center;justify-content:space-between;min-height:44px}#verB{font-size:14px;margin-right:-8px}#newV{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-radius:12px;padding:12px 12px 12px 20px;margin-bottom:24px}#newV button{flex:none}
+/* ---- 서재 */
+#home h2{font:700 20px/1.3 var(--ui);letter-spacing:-.01em}#home h2 span{color:var(--dim);font-weight:400}
+.hero{position:relative;display:flex;align-items:flex-end;min-height:clamp(300px,84vw,380px);border-radius:16px;overflow:hidden;background:#241f26;color:#fff;isolation:isolate}.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 500ms cubic-bezier(.22,1,.36,1)}
+.hero::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0000 18%,#0d080c80 46%,#0d080cc7 72%,#0d080ceb);box-shadow:inset 0 0 0 1px #0000001a;border-radius:16px}
+.hero .all{position:absolute;inset:0;background:none!important;border-radius:16px;transform:none!important}.hero .all:focus-visible{outline-offset:-6px;outline-color:#fff}
+.hero>div{position:relative;flex:1;padding:24px 20px;pointer-events:none}.hero small{color:#ffffffd9;font-size:13px}.hero b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 clamp(24px,3.2vw,32px)/1.3 var(--serif);margin-top:4px}.hero p{font-size:14px;color:#ffffffd9;margin-top:4px;min-height:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ha{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ha button{pointer-events:auto;background:#fff!important;color:#1c171b;font-weight:700;font-size:15px;padding-inline:20px;border-radius:10px}.ha .gh{background:#ffffff2e!important;color:#fff;font-weight:500}.ha button:hover{background:#f1ebee!important}.ha .gh:hover{background:#ffffff47!important}.hero>i{position:absolute;inset:auto auto 0 0;height:4px;background:#e0395a}
+.bl{margin-top:36px}.bl h2{margin-bottom:8px}
+.bkr{display:flex;align-items:center;gap:16px;width:calc(100% + 24px);margin-inline:-12px;padding:10px 12px;background:none;border-radius:12px;text-align:left}.tn{flex:none;width:54px;aspect-ratio:3/4;border-radius:6px;overflow:hidden;background:var(--soft);box-shadow:0 1px 3px #0000002e}.tn img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;display:block}
+.bt{flex:1}.bt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:16px;line-height:1.45}.bt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}.bt em{font-style:normal;text-emphasis:none;color:var(--link)}
+.bn{flex:none;font-size:13px;font-weight:500;color:var(--link)}.bp,.bn.no{display:none}.bkr .dt{flex:none}
+.fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}.fh h2{margin-right:auto}#fqB{order:3;flex:1 0 100%}#fS{display:flex;margin-right:-8px}#fS button{background:none!important;font-size:14px;padding:8px;color:var(--dim)}#fS [aria-pressed=true]{color:var(--ink);font-weight:500}
+.ot{margin-top:16px}.ot .fr{color:var(--dim)}#fl .ot summary b{font-weight:500;color:var(--dim)}#deskL{margin-top:36px}#deskL .fr{font-size:15px}
+#todo{margin-top:36px}#todo h2{margin-bottom:4px}.td{display:flex;align-items:flex-start;gap:12px;width:calc(100% + 24px);margin-inline:-12px;padding:12px;background:none;border-radius:12px;text-align:left}.td>span{flex:1}.td .pv{margin-top:1px}.td small{display:block}.td strong{font-weight:500;color:var(--ink);font-size:14px;margin-right:8px}.tm{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;line-height:1.55;margin-top:2px}.tm b{color:var(--link);margin-right:8px}.tq{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:var(--dim);margin-top:2px}#todo [data-more]{font-size:14px;color:var(--dim);margin-left:28px}
+@media(hover:hover){.bkr:hover,.td:hover{background:var(--soft)!important}.hero:hover>img{transform:scale(1.02)}}
+@media(min-width:720px){.hero{min-height:360px}.hero>div{padding:32px}#fqB{order:0;flex:0 1 280px}.fh h2{margin-right:0}.fh #fS{margin-left:auto}.bp{display:block;flex:none;width:72px;height:3px;border-radius:2px;background:var(--line);overflow:hidden}.bp i{display:block;height:100%;background:var(--ink)}.hero::before{background:linear-gradient(90deg,#0d080cd9,#0d080c8c 38%,#0000 72%),linear-gradient(#0000 55%,#0d080c8c)}.bkr .bn.no{display:block}.bkr .dt{width:72px;text-align:right}.bkr .bn{width:56px;text-align:right}}
+@media(min-width:1100px){#home .w{max-width:1240px;padding-inline:32px}#home .top{padding-top:28px}#homeG{display:grid;grid-template-columns:minmax(0,1fr) 340px;column-gap:56px;grid-template-rows:auto 1fr}#books,#deskL{grid-column:1}#todo{grid-column:2;grid-row:1/span 2;margin-top:0;position:sticky;top:24px;align-self:start;max-height:calc(100dvh - 48px);overflow:auto;padding-inline:12px;margin-inline:-12px}#homeG.solo{display:block;max-width:920px;margin-inline:auto}#home:has(.solo) .top,#home:has(.solo) .gs,#home:has(.solo) .note,#home:has(.solo) #hLink,#home:has(.solo) #newV,#home:has(.solo) #deskE{max-width:920px;margin-inline:auto}}
 </style></head><body>
 <input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden><input type="file" id="opin" accept=".json,.txt,application/json,text/plain" multiple hidden><input type="file" id="bak" hidden>
 <main id="other" class="w" hidden><h1>다른 창에서 열려 있습니다</h1><p>여기서 사용하면 다른 창은 잠깁니다. 남긴 의견은 그대로 이어집니다.</p><button class="main" id="otherY">여기서 사용하기</button></main>
 <main id="home"><div class="w"><header class="top"><h1>내 대본</h1><span class="gb" id="deskB" hidden><button data-g="pull" hidden>새로 받기</button><button data-g="push" hidden>의견 올리기</button></span><button id="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>대본 추가</button><button class="bare" data-team aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></header><p class="gs" role="status" hidden></p>
  <div id="newV" hidden><span></span><button class="main">업데이트</button></div>
  <div id="deskE" hidden><h2>대본 폴더를 정하세요</h2><p>대본 엑셀이 들어 있는 폴더를 고르면 여기에 목록이 나옵니다.</p><button class="main" id="deskP">폴더 선택</button></div>
- <div id="books"></div><button class="bare" id="hLink" hidden></button>
- <section id="deskL" aria-label="대본 폴더" hidden><input type="search" id="fq" placeholder="파일, 폴더 이름 검색" aria-label="파일, 폴더 이름 검색"><div id="fl"></div></section><p class="note">캐릭터 이미지 © Smilegate</p></div></main>
+ <div id="homeG"><div id="books"></div><section id="todo" aria-label="처리할 의견" hidden></section>
+ <section id="deskL" aria-label="대본 목록" hidden><div class="fh"><h2>대본 <span id="fN"></span></h2><span id="fqB"><input type="search" id="fq" placeholder="제목, 담당자 검색" aria-label="제목, 담당자 검색"></span><span id="fS" role="group" aria-label="정렬"><button data-s="new">최근 수정순</button><button data-s="name">이름순</button></span></div><div id="fl"></div></section></div><button class="bare" id="hLink" hidden></button>
+ <p class="note">캐릭터 이미지 © Smilegate</p></div></main>
 <main id="book" hidden><div id="eye"><img id="eyeI" alt=""><button id="bHome" aria-label="내 대본으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="bMore" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button><div><h1 id="bT"></h1><p id="bS"></p></div></div>
  <div class="w"><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button><div class="tabs"><span role="tablist" style="display:flex"><button role="tab" id="tE" aria-controls="pE">회차</button><button role="tab" id="tC" aria-controls="cast">등장인물</button></span><button class="sp" id="bN2"></button><button id="bC2"></button></div>
  <section id="pE"><div id="shF" hidden><select id="shS" aria-label="시트"></select><small id="shN"></small></div><div class="srt"><span id="eH"></span><button id="eF">1화부터</button><button id="eO">최신 화부터</button></div><div id="eps"></div></section>
@@ -243,7 +255,7 @@ dialog:focus,dialog:focus-visible{outline:0}#remap small{margin-left:auto;paddin
  <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
  <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
  <section id="tApp"><h3>앱</h3><button class="li go" id="tView">보기 설정</button><button class="li go" id="tFace">캐릭터 얼굴</button><button class="li go" id="tDel">대본 삭제</button></section>
- <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section><div id="ver"><small>대본 리더 1.2.0</small><button class="bare" id="verB" hidden>업데이트 확인</button></div></dialog>
+ <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section><div id="ver"><small>대본 리더 1.3.0</small><button class="bare" id="verB" hidden>업데이트 확인</button></div></dialog>
 <dialog id="link"><header><h2>의견을 대본에 연결</h2><button data-x>닫기</button></header><p><small>파일 이름이 다르면 의견이 저절로 붙지 않습니다. 어느 대본의 의견인지 골라 주세요.</small></p><div id="linkL"></div></dialog>
 <dialog id="odd"><header><h2>이 대본이 맞나요?</h2></header><p id="oddN"></p><div class="acts"><button data-x>취소</button><button class="main" id="oddY">연결</button></div></dialog>
 <dialog id="ask"><header><h2>의견을 지울까요?</h2></header><p id="askN"></p><div class="acts"><button data-x>취소</button><button class="main" id="askY">지우기</button></div></dialog>
@@ -283,7 +295,7 @@ const put=async(s,k,v)=>{mem[s].set(k,v);const d=await dbOf(s);if(!d)return fals
 const rm=async(s,k)=>{mem[s].delete(k);const d=await dbOf(s);if(d)await new Promise(r=>{try{const t=d.transaction(s,'readwrite');t.objectStore(s).delete(k);t.oncomplete=t.onerror=t.onabort=r}catch{r()}})};
 const load=async s=>{const d=await dbOf(s);if(d)await new Promise(r=>{try{const q=d.transaction(s).objectStore(s).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();mem[s].set(c.key,c.value);c.continue()};q.onerror=()=>r()}catch{r()}})};
 const TAGS=['체크','좋음','말투','어색함','오탈자','길다','설정 확인','연출','질문'];
-let opt={fs:18,lh:1.85,theme:'',font:'',see:'all',face:true,dir:true,chg:true,hideOk:false,fmt:'tag',tags:TAGS};try{Object.assign(opt,JSON.parse(localStorage.getItem('sr-opt')||'{}'));if(opt.goth&&!opt.font)opt.font='g';delete opt.goth}catch{}
+let opt={fs:18,lh:1.85,theme:'',font:'',see:'all',sort:'new',face:true,dir:true,chg:true,hideOk:false,fmt:'tag',tags:TAGS};try{Object.assign(opt,JSON.parse(localStorage.getItem('sr-opt')||'{}'));if(opt.goth&&!opt.font)opt.font='g';delete opt.goth}catch{}
 // ---- xlsx 읽기 (라이브러리 없이 zip + xml)
 const unzip=async buf=>{const v=new DataView(buf),u=new Uint8Array(buf),td=new TextDecoder;let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('엑셀 파일이 아닙니다');
  let p=v.getUint32(e+16,true),n=v.getUint16(e+10,true);const m={};
@@ -659,7 +671,7 @@ const Backup=(()=>{
    if(x&&x.n===cur.byteLength&&same(new Uint8Array(await buf(x)),new Uint8Array(cur))&&(!old.cfg||b.cfg&&old.cfg.sheet===b.cfg.sheet)){if(!old.cfg&&b.cfg)old.cfg=b.cfg;old.cuts={...b.cuts,...old.cuts};old.done=[...new Set([...(old.done||[]),...b.done])];if((b.home??b.pos??0)>(old.home??old.pos??0)){old.pos=b.home??b.pos;delete old.home;if(b.at2)old.at2=b.at2;if(b.total)old.total=b.total}await save('books',b.id,old)}}
   for(const b of B.o.bin)if(b.s==='faces'&&!mem.faces.has(b.k)){await save('faces',b.k,await buf(b));r.faces++}
   const L=[...B.team];if(mineToo)await C.mergeMine(Q);else L.push(Q);await C.take(L);r.notes=Math.max(0,count()-n0);
-  const o=isO(B.o.opt)?B.o.opt:{};for(const k of['fs','lh','face','dir','chg','hideOk','fmt'])if(typeof o[k]===typeof opt[k]&&(typeof o[k]!=='number'||o[k]>=1&&o[k]<=60))opt[k]=o[k];if(o.goth===true)opt.font='g';for(const[k,V]of[['theme',['light','dark']],['font',['g','s']],['see',['mine','none']]])if(V.includes(o[k]))opt[k]=o[k];if(Array.isArray(o.tags))opt.tags=[...new Set([...opt.tags,...o.tags.filter(t=>typeof t==='string'&&t).map(t=>C.str(t,40))])].slice(0,100);
+  const o=isO(B.o.opt)?B.o.opt:{};for(const k of['fs','lh','face','dir','chg','hideOk','fmt'])if(typeof o[k]===typeof opt[k]&&(typeof o[k]!=='number'||o[k]>=1&&o[k]<=60))opt[k]=o[k];if(o.goth===true)opt.font='g';for(const[k,V]of[['theme',['light','dark']],['font',['g','s']],['see',['mine','none']],['sort',['name']]])if(V.includes(o[k]))opt[k]=o[k];if(Array.isArray(o.tags))opt.tags=[...new Set([...opt.tags,...o.tags.filter(t=>typeof t==='string'&&t).map(t=>C.str(t,40))])].slice(0,100);
   try{localStorage.setItem('sr-opt',JSON.stringify(opt))}catch{}if(!ok)throw Error('저장 공간이 부족해 일부만 저장했습니다');return r};
  return{makeBackup,restoreBackup,crc}})();
 const{makeBackup,restoreBackup}=Backup;
@@ -669,10 +681,27 @@ let bk=null,src=null,items=[],sel=-1,faceKey='',delId='',urls=new Map;
 const show=v=>{sweep();if(v!=='read')$('walk').hidden=true;for(const i of['home','setup','book','read'])$(i).hidden=i!==v;$('row').hidden=true;scrollTo(0,0)};
 const cnt=b=>Object.values(b.notes||{}).reduce((s,o)=>s+Object.keys(o).length,0);
 const pct=b=>b.total?Math.round((b.home??b.pos??0)/b.total*100):0;
-const drawHome=()=>{const all=[...mem.books.values()].sort((a,b)=>b.at-a.at),dup=b=>all.some(x=>x!==b&&x.name===b.name),D=!!window.desk,W=waiting(),L=D&&root?shelf(all,W):all,few=!D&&L.length<3;$('open').hidden=few||D&&!!root;$('books').className=few?'few':'';
- $('books').innerHTML=(L.length||D?L:[sample]).map(b=>`<button data-o="${esc(b.id)}">${cover(b)}<b>${esc(nice(b.name))}</b>${b.path&&dup(b)?`<small>${esc(dirOf(b.path)||'대본 폴더')}</small>`:''}<small>${b.sample?'예시':b.pos&&b.at2?esc(b.at2.split('. ')[0])+' 읽는 중':b.cfg?'읽기 전':'열 선택 전'}</small>${W.get(b)?`<small>처리할 의견 ${W.get(b)}</small>`:''}</button>`).join('')+(D&&root?recent(L):'')+(few?`<button data-add aria-label="대본 추가"><div class="slot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><b>대본 추가</b><small>엑셀 파일</small></button>`:'');const X=loose().reduce((s,g)=>s+g.count,0);$('hLink').hidden=!X;$('hLink').textContent=`연결되지 않은 의견 ${X}개`;drawDesk()};
+// 서재: 이어 읽을 대본 하나, 처리할 의견, 그 아래에 대본 목록. 폰은 서재에 넣은 대본, PC는 폴더의 대본
+const epl=b=>(b.at2||'').split('. ')[0],top1=all=>all.find(b=>b.cfg&&(!window.desk||!root||!b.path||fileOf(b)))||null;
+const drawTop=(b,n)=>{const k=lead(b),p=pct(b),e=epl(b),m=parts(b.name);return`<article class="hero"><img src="${wideArt(k)||`img/key/${key(b)}.webp`}" alt="" style="object-position:${k?`${ART[k]??50}% 28%`:'50% 12%'}"><button class="all" data-o="${esc(b.id)}" aria-label="${esc(m.t)}, 화 목록"></button><div><small>${b.sample?'예시 대본':b.pos?'이어 읽기':'최근에 연 대본'}</small><b>${esc(m.t)}</b><p>${[p?p+'% 읽음':'',b.pos&&b.at2?esc(b.at2):'',b.pos?'':esc(m.who)].filter(Boolean).join(' · ')}</p><span class="ha"><button data-go="${esc(b.id)}">${b.pos?(e?esc(e)+' ':'')+'이어보기':'첫 화 보기'}</button>${n?`<button class="gh" data-td="${esc(b.id)}">처리할 의견 ${n}</button>`:''}</span></div>${p?`<i style="width:${p}%"></i>`:''}</article>`};
+// 한 줄. 앞줄과 같은 그림이 이어지지 않게 다음으로 많이 나오는 인물을 쓴다
+let lastArt=0;const art=(K,n)=>{const k=K.find(x=>x!==lastArt)||K[0];lastArt=k||0;return`<span class="tn"><img src="${k?`img/cover/${k}.webp`:`img/key/${key({name:n})}.webp`}" alt="" loading="lazy"></span>`};
+const rowOf=(at,name,K,b,n,o={})=>{const m=parts(name),e=b&&epl(b),p=b?pct(b):0,sub=[o.fresh?'<em>새로 수정됨</em>':'',b?.pos?(e?esc(e)+' 읽는 중':'읽는 중'):'',esc(m.who),esc(m.no),o.dir?esc(o.dir):''].filter(Boolean).join(' · ');
+ return`<button class="bkr" ${at}>${art(K,name)}<span class="bt"><b>${esc(m.t)}</b>${sub?`<small>${sub}</small>`:''}</span>${p?`<span class="bp" role="img" aria-label="${p}% 읽음"><i style="width:${p}%"></i></span>`:''}${n?`<span class="bn">의견 ${n}</span>`:o.day?'<span class="bn no"></span>':''}${o.day?`<small class="dt">${o.day}</small>`:''}</button>`};
+// 아직 아무 대본도 열지 않은 PC: 폴더에서 가장 최근에 고친 대본
+const topFile=f=>{const k=known(f)?.k[0],m=parts(stem(f));return`<article class="hero"><img src="${wideArt(k)||`img/key/${key({name:stem(f)})}.webp`}" alt="" style="object-position:${k?`${ART[k]??50}% 28%`:'50% 12%'}"><button class="all" data-p="${esc(f.path)}" aria-label="${esc(m.t)}, 화 목록"></button><div><small>최근에 수정된 대본</small><b>${esc(m.t)}</b><p>${[esc(m.who),day(f.mtime)].filter(Boolean).join(' · ')}</p><span class="ha"><button data-p="${esc(f.path)}">화 목록 보기</button></span></div></article>`};
+let moreTd=false;
+const drawHome=()=>{const all=[...mem.books.values()].sort((a,b)=>b.at-a.at),dup=b=>all.some(x=>x!==b&&x.name===b.name),D=!!window.desk,P=pending(),W=new Map;for(const{b}of P)W.set(b,(W.get(b)||0)+1);$('open').hidden=D&&!!root;lastArt=0;
+ const h=D&&!root&&!all.length?null:top1(all)||(D?null:sample),L=(D&&root?all.filter(b=>!b.path):all).filter(b=>b!==h);const nf=D&&root&&!h?(files||[]).filter(f=>known(f)?.s).sort((a,b)=>b.mtime-a.mtime)[0]:null;$('books').innerHTML=(h?drawTop(h,W.get(h)):nf?topFile(nf):'')+(L.length?`<section class="bl"><h2>${D&&root?'따로 연 대본':'다른 대본'}</h2>${L.map(b=>rowOf(`data-o="${esc(b.id)}"`,b.name,kits(b),b,W.get(b),{dir:b.path&&dup(b)?dirOf(b.path)||'대본 폴더':''})).join('')}</section>`:'');
+ // 모든 대본의 처리할 의견. 누르면 그 대사로 바로 간다
+ const lim=wide.matches?6:3,T=moreTd?P.slice(0,100):P.slice(0,lim);$('todo').hidden=!P.length;$('homeG').classList.toggle('solo',!P.length);$('todo').innerHTML=P.length?`<h2>처리할 의견 <span>${P.length}</span></h2>${T.map(({b,o,by})=>`<button class="td" data-t="${esc(o.id)}" data-b="${esc(b.id)}">${face(by)}<span><small><strong>${esc(by||'나')}</strong>${day(o.at)}</small><span class="tm">${(o.tags||[]).map(t=>`<b>${esc(t)}</b>`).join('')}${esc(o.memo)}</span><span class="tq">${esc(nice(b.name))}${o.t?` · ${esc(o.t.replace(/\s+/g,' '))}`:''}</span></span></button>`).join('')}${P.length>T.length&&!moreTd?`<button class="bare" data-more>${P.length-T.length}개 더 보기</button>`:''}`:'';
+ const X=loose().reduce((s,g)=>s+g.count,0);$('hLink').hidden=!X;$('hLink').textContent=`연결되지 않은 의견 ${X}개`;drawDesk()};
 const home=()=>{sweep();bk=null;unjoin();TH=null;cur='';drawHome();show('home')};
-$('home').onclick=e=>{if(e.target.closest('[data-add]'))return pickFile(null);const n=e.target.closest('[data-n]');if(n)return openFile(files.find(f=>f.path===n.dataset.n));const o=e.target.closest('[data-o]');if(!o)return;if(o.dataset.o==='sample')return openBook(sample);const b=mem.books.get(o.dataset.o),f=window.desk&&fileOf(b);f?openFile(f):openBook(b)};
+const openAny=b=>{if(b===sample)return openBook(b);const f=window.desk&&fileOf(b);return f?openFile(f):openBook(b)};
+// 표지나 제목을 누르면 화 목록이 먼저 나온다. '이어보기'라고 적힌 단추만 바로 읽던 곳을 연다. 새 버전 비교 같은 창이 떠 있으면 거기서 멈춘다
+const into=async b=>{await openAny(b);return bk&&!$('book').hidden&&!document.querySelector('dialog[open]')};
+const toNote=async(b,id)=>{if(!await into(b))return;const T=byId(id);if(!T||T.i<0)return openNotes();const p=bk.home??bk.pos??0;delete bk.home;jump(p);if(wide.matches)return choose(id);const L=shown().filter(T=>T.i>=0).map(T=>({id:T.id,i:T.i}));startWalk('note',L,Math.max(0,L.findIndex(x=>x.id===id)))};
+$('home').onclick=async e=>{const g=k=>e.target.closest(`[data-${k}]`)?.dataset[k],B=id=>id==='sample'||id===sample.id?sample:mem.books.get(id);if(g('more')!==undefined){moreTd=true;return drawHome()}if(g('t'))return toNote(B(g('b')),g('t'));if(g('go')){if(await into(B(g('go'))))$('bGo').click();return}if(g('td')){if(await into(B(g('td'))))openNotes();return}if(g('p')&&e.target.closest('#books')){const f=files?.find(f=>f.path===g('p'));if(f)openFile(f);return}if(g('o'))openAny(B(g('o')))};
 // 확신이 있을 때만 열 선택을 건너뛴다
 const pickCfg=async S=>{const r=await best(S);return r?.sure?r.cfg:null};
 // 예전에 잘못 고른 설정을 바로잡는다. 같은 시트면 의견은 행을 따라가고, 찾는 단서만 새로 적는다
@@ -743,12 +772,10 @@ const KIT={"에테아":386,"하루":201,"휴고":200,"트리사":199,"칼리페"
 const base=n=>n.replace(/^(과거|어린|젊은|중간|미래|다친|또 다른|다른|가짜)(의)?\s+(?=\S)/,''),kit=n=>Object.hasOwn(KIT,n)?KIT[n]:base(n)!==n&&Object.hasOwn(KIT,base(n))?KIT[base(n)]:Object.hasOwn(KIT,n.split(/[\s(（]/)[0])?KIT[n.split(/[\s(（]/)[0]]:0;
 // 배경이 있는 공식 일러스트가 있는 캐릭터: 얼굴의 가로 위치(%)
 const ART={"181":40,"182":33,"183":40,"184":34,"185":69,"186":44,"188":58,"189":48,"190":25,"191":72,"193":8,"194":25,"195":39,"196":69,"197":52,"198":16,"199":59,"200":63,"201":91,"202":36,"205":36,"207":87,"209":77,"211":42,"213":44,"336":42,"344":33,"386":22};
-// 아직 안 읽은 대본은 등장인물을 모르므로 이름마다 다른 일러스트를 쓴다
-const anyArt=b=>{const A=Object.keys(ART);return A[[...b.name].reduce((a,c)=>a*33+c.charCodeAt(0)>>>0,5)%A.length]};
-const lead=b=>b.sample?344:b.fresh?anyArt(b):(b.cast||[]).map(kit).find(Boolean),key=b=>[...b.name.replace(/[\d._\s-]/g,'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%3,
- // '일감번호_작성자_-_제목 (1)' 에서는 제목만 보인다. 원래 이름은 더보기에 있다
- nice=n=>{const m=n.match(/^\d{3,}[_\s]+[^-]{1,40}?[_\s]+-[_\s]+(.*\S)/);return(m&&m[1].replace(/\s*\(\d+\)(?=$| \[\d+\]$)/,'').replace(/_/g,' ').trim()||n.replace(/_/g,' ')).replace(/ {2,}/g,' ')};
-const cover=b=>{const k=lead(b),p=pct(b);return`<span class="cv${[...b.name].length<5?' sh':''}"><img src="${k?`img/cover/${k}.webp`:`img/key/${key(b)}.webp`}" alt="" loading="lazy"><span aria-hidden="true">${esc(nice(b.name))}</span>${p?`<i style="width:${p}%"></i>`:''}</span>`.replace('<span class="cv','<div class="cv').replace(/<\/span>$/,'</div>')};
+const kits=b=>b.sample?[344]:[...new Set((b.cast||[]).map(kit).filter(Boolean))],lead=b=>kits(b)[0],key=b=>[...b.name.replace(/[\d._\s-]/g,'')].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%3;
+// '#일감번호_작성자_-_제목 (1)' 에서는 제목만 보인다. 번호와 작성자는 곁들여 작게, 원래 이름은 더보기에 있다
+const parts=n=>{const m=n.match(/^#?(\d{3,})[_\s]+(?:([^-]{1,40}?)[_\s]+)?-[_\s]+(.*\S)/),c=s=>s.replace(/_/g,' ').replace(/ {2,}/g,' ').trim(),t=m&&c(m[3].replace(/\s*\(\d+\)(?=$| \[\d+\]$)/,''));return t?{t,who:c(m[2]||''),no:'#'+m[1]}:{t:c(n),who:'',no:''}},nice=n=>parts(n).t;
+const wideArt=k=>k?ART[k]!==undefined?`img/art/${k}.webp`:`img/eye/${k}.webp`:'';
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 const url=k=>{const b=mem.faces.get(k);if(!b)return'';if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));return urls.get(k)};
 const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt())%360,7);
@@ -812,7 +839,7 @@ const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch
 let rev=false,tab='E';
 const title=E=>E.l+(E.t?'. '+E.t:'');
 const book=()=>{const p=bk.home??bk.pos??0,c=epOf(p),nn=th().length,td=todo(),nc=dif?dif.chg.size+dif.nd:0,E=eps[c],k=lead(bk),im=$('eyeI');
- im.style.visibility='';im.src=k?ART[k]!==undefined?`img/art/${k}.webp`:`img/eye/${k}.webp`:`img/key/${key(bk)}.webp`;im.style.objectPosition=k?`${ART[k]??50}% 30%`:'50% 20%';
+ im.style.visibility='';im.src=wideArt(k)||`img/key/${key(bk)}.webp`;im.style.objectPosition=k?`${ART[k]??50}% 30%`:'50% 20%';
  paintUpd();$('bT').textContent=nice(bk.name);$('bS').textContent=`${num(len(items))}${p?` · ${pct(bk)}% 읽음`:''}`;$('bGo').hidden=!E;if(E)$('bGo').textContent=p?`${E.l} 이어보기`:'첫 화 보기';
  $('tE').setAttribute('aria-selected',tab==='E');$('tC').setAttribute('aria-selected',tab==='C');$('pE').hidden=tab!=='E';$('cast').hidden=tab!=='C';
  $('cast').innerHTML=bk.cast.map(n=>`<div>${av(n)}${esc(n)}</div>`).join('')||'<p>등장인물이 없습니다</p>';$('bN2').hidden=!nn;$('bN2').textContent=td?`처리할 의견 ${td}`:`의견 ${nn}`;$('bC2').hidden=!dif;$('bC2').textContent=`변경 ${nc}`;$('bC2').className=nn?'':'sp';
@@ -953,9 +980,10 @@ $('bSet').onclick=()=>{$('setF').hidden=!bk||nice(bk.name)===bk.name;$('setF').t
 document.querySelectorAll('dialog').forEach(d=>{d.autofocus=true;d.tabIndex=-1});
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientY<r.top||wide.matches&&(e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))||e.target.closest('[data-x]'))d.close()});
 const depth=()=>(!$('home').hidden?0:$('read').hidden?1:2)+document.querySelectorAll('dialog[open]').length+ +!$('row').hidden;
-let hd=0,going=false,hq;try{history.scrollRestoration='manual';history.replaceState({d:0},'')}catch{}
-const sync=()=>{if(going)return;const d=depth();try{if(d<hd){going=true;const n=d-hd;hd=d;history.go(n);setTimeout(()=>{if(going){going=false;sync()}},400)}else while(hd<d){history.pushState({d:hd+1},'');hd++}}catch{hd=d;going=false}};
-addEventListener('popstate',e=>{const w=e.state?.d||0,mine=going;going=false;hd=w;if(!mine)while(depth()>w){const g=[...document.querySelectorAll('dialog[open]')].at(-1);if(g)g.close();else if(!$('row').hidden)unsel();else if(!$('read').hidden)toBook();else{save();home()}}sync()});
+// owed: 내가 부른 뒤로 가기가 아직 오지 않았다. 늦게 와도 사용자가 누른 것으로 보지 않는다
+let hd=0,going=false,owed=[],hq;try{history.scrollRestoration='manual';history.replaceState({d:0},'')}catch{}
+const sync=()=>{if(going)return;const d=depth();try{if(d<hd){going=true;const n=d-hd;hd=d;history.go(n);setTimeout(()=>{if(going){going=false;owed.push(Date.now()+3000);sync()}},400)}else while(hd<d){history.pushState({d:hd+1},'');hd++}}catch{hd=d;going=false}};
+addEventListener('popstate',e=>{const w=e.state?.d||0,mine=going||(owed=owed.filter(t=>t>Date.now())).length>0;if(owed.length)owed.shift();else going=false;hd=w;if(!mine)while(depth()>w){const g=[...document.querySelectorAll('dialog[open]')].at(-1);if(g)g.close();else if(!$('row').hidden)unsel();else if(!$('read').hidden)toBook();else{save();home()}}sync()});
 const layers=new MutationObserver(()=>{clearTimeout(hq);hq=setTimeout(sync,0)});[...document.querySelectorAll('dialog,main'),$('row')].forEach(e=>layers.observe(e,{attributes:true,attributeFilter:['open','hidden']}));
 // ---- 팀 의견: 표시, 처리, 답글
 const STN={applied:'반영함',hold:'보류',declined:'반영 안 함'},fin=T=>T.st==='applied'||T.st==='declined';
@@ -969,10 +997,11 @@ const HUE=[215,160,28,285,340,95],tone=n=>{const L=names().filter(x=>x!==me()),i
 const face=(n,c='')=>`<i class="pv${c}" style="--h:${tone(n)}" aria-hidden="true">${esc(ini(n||'나'))}</i>`;
 const day=t=>{const d=new Date(t||0),n=new Date;return t?`${n-d>15e9?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일`:''};
 // 대본마다 처리할 의견 수. 열지 않은 대본도, 다른 시트의 것도 센다
-const waiting=()=>{const C=Share.core,P=[C.mine(),...C.others().values()],S=new Map,G=new Map,W=new Map;for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
+const pending=()=>{const C=Share.core,P=[C.mine(),...C.others().values()],S=new Map,G=new Map,A=[];for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
  const goal=k=>{for(let n=0;n<50&&G.has(k);n++)k=G.get(k);return k};
  for(const p of P)for(const s of p.sts.values()){const k=goal(s.on),q=S.get(k);if(k&&(!q||s.at>q.at||s.at===q.at&&s.st>q.st))S.set(k,s)}
- for(const[b,L]of C.opsByBook())W.set(b,L.filter(o=>!S.get(o.id)?.st).length);return W};
+ const who=new Map;for(const p of P)for(const id of p.ops.keys())if(!who.has(id))who.set(id,p.by);for(const[b,L]of C.opsByBook())if(!b.sample)for(const o of L)if(!S.get(o.id)?.st)A.push({b,o,by:who.get(o.id)||me()});return A.sort((x,y)=>(y.o.at||0)-(x.o.at||0))};
+const waiting=()=>{const W=new Map;for(const{b}of pending())W.set(b,(W.get(b)||0)+1);return W};
 const far=()=>{try{return elsewhere()}catch{return{sheets:[],others:[]}}};
 const canXl=()=>!!window.desk&&!!bk?.path,memoOf=T=>`${T.tags.map(t=>`<b>${esc(t)}</b>`).join('')}${esc(T.memo)}`;
 const brief=T=>`${face(T.by)}<span>${memoOf(T)}</span>${T.replies.length?`<small>답글 ${T.replies.length}</small>`:''}`;
@@ -1091,18 +1120,26 @@ const stem=f=>f.name.normalize('NFC').replace(/\.\w+$/,''),dirOf=p=>p.includes('
 const fileBook=f=>{const B=[...mem.books.values()];return B.find(b=>b.path===f.path)||(files.filter(x=>stem(x)===stem(f)).length===1?B.find(b=>(!b.path||isLost(b))&&Share.core.bookKey(b)===stem(f)):null)||null};
 // 폴더에서 파일이 없어진 대본. 다른 폴더로 옮겼으면 fileOf 가 새 자리를 찾는다
 const isLost=b=>!!window.desk&&!!root&&!!files&&!!b.path&&!files.some(f=>f.path===b.path),fileOf=b=>b.path?files?.find(f=>f.path===b.path)||(isLost(b)?files.find(f=>fileBook(f)===b):null):null;
-const shelf=(L,W)=>L.filter(b=>(b.pos||W.get(b)||!b.path)&&(!isLost(b)||fileOf(b))).sort((a,b)=>!!W.get(b)-!!W.get(a)||b.at-a.at).slice(0,8);
-// 읽던 대본으로 한 줄이 차지 않으면 최근에 바뀐 대본의 표지로 채운다
-const recent=L=>(files||[]).filter(f=>!L.includes(fileBook(f))).sort((a,b)=>b.mtime-a.mtime||a.path.localeCompare(b.path,'ko',{numeric:true})).slice(0,Math.max(0,4-L.length)).map(f=>`<button data-n="${esc(f.path)}">${cover(fileBook(f)||{name:stem(f),fresh:true})}<b>${esc(nice(stem(f)))}</b><small>${esc(dirOf(f.path).normalize('NFC')||'대본 폴더')}</small><small>${day(f.mtime)} 수정</small></button>`).join('');
+// 폴더의 엑셀을 뒤에서 하나씩 읽어 대본인지, 누가 나오는지 알아 둔다. 바뀐 파일만 다시 읽는다
+let SC={};try{SC=JSON.parse(localStorage.getItem('sr-scan')||'{}')||{}}catch{}let scanning=false;
+const known=f=>{const c=SC[f.path];return c&&c.m===f.mtime?c:null};
+const scan=async()=>{if(scanning||!files||!Gate.mine())return;scanning=true;const r0=root;let n=0,t=0;try{for(const f of[...files].sort((a,b)=>b.mtime-a.mtime).slice(0,300)){if(root!==r0||!files)break;if(known(f))continue;let c={m:f.mtime,s:0,k:[]};
+   try{const S=await parse(await desk.read(f.path)),q=await pickCfg(S);if(q){const w={};for(const x of build(await S.rows(q.sheet),q))if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1;c.s=1;c.k=[...new Set(Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>kit(x[0])).filter(Boolean))].slice(0,4)}}catch{c.e=1}
+   SC[f.path]=c;n++;if(Date.now()-t>800&&!bk&&!$('home').hidden){t=Date.now();drawFiles()}await new Promise(r=>setTimeout(r,bk?400:30))}}finally{scanning=false}
+  if(n){const keep=new Set((files||[]).map(f=>f.path));for(const p in SC)if(!keep.has(p))delete SC[p];try{localStorage.setItem('sr-scan',JSON.stringify(SC))}catch{}if(!bk&&!$('home').hidden)drawHome()}};
 const openFile=async f=>{const b=fileBook(f);if(b&&b.path===f.path&&b.mtime===f.mtime&&mem.files.has(b.id))return openBook(b);if(bk)await save();let buf;try{buf=await desk.read(f.path)}catch(x){if(b&&mem.files.has(b.id)){await openBook(b);return say('바뀐 파일을 읽지 못해 지난번 내용을 열었습니다')}return say(x?.message||'파일을 읽지 못했습니다')}await ingest(buf,f.name.normalize('NFC'),b?.id||freeId(f.path),{path:f.path,mtime:f.mtime})};
 const drawDesk=()=>{const D=!!window.desk;$('deskB').hidden=!D||!root;$('deskE').hidden=!D||!!root;$('deskL').hidden=!D||!root;if(D&&root)drawFiles();paintGit()};
 const shut=new Map;
-const drawFiles=()=>{const W=waiting(),q=$('fq').value.trim().toLowerCase(),L=(files||[]).filter(f=>!q||f.path.normalize('NFC').toLowerCase().includes(q)),G=new Map;for(const f of L){const d=dirOf(f.path);G.has(d)?G.get(d).push(f):G.set(d,[f])}const K=[...G.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));$('fq').hidden=!files?.length;
- $('fl').innerHTML=!files?'<p class="none">폴더를 읽는 중입니다</p>':K.map(d=>`<details data-d="${esc(d)}"${q||(shut.get(d)??(K.length<4||L.length<30))?' open':''}><summary><b>${esc(d.normalize('NFC')||'대본 폴더')}</b><small>${G.get(d).length}</small></summary>${G.get(d).sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true})).map(f=>{const b=fileBook(f),s=b?[b.path===f.path&&b.mtime!==f.mtime?'수정됨':'',W.get(b)?`처리할 의견 ${W.get(b)}`:'',b.pos?pct(b)+'% 읽음':''].filter(Boolean).join(' · '):'';return`<button class="fr" data-p="${esc(f.path)}"><span>${esc(nice(stem(f)))}</span>${s?`<small>${s}</small>`:''}<small class="dt">${day(f.mtime)}</small></button>`}).join('')}</details>`).join('')||`<p class="none">${q?'검색 결과가 없습니다':'이 폴더에 엑셀 파일이 없습니다'}</p>`};
+const drawFiles=()=>{const W=waiting(),q=$('fq').value.trim().toLowerCase(),F=(files||[]).filter(f=>!q||(f.path+' '+parts(stem(f)).t).normalize('NFC').toLowerCase().includes(q)),G=new Map,other=[],N=new Map(F.map(f=>[f,nice(stem(f))])),name=(a,b)=>N.get(a).localeCompare(N.get(b),'ko',{numeric:true})||a.path.localeCompare(b.path,'ko',{numeric:true}),by=opt.sort==='name'?name:(a,b)=>b.mtime-a.mtime||name(a,b);
+ for(const f of F){const b=fileBook(f),c=known(f);if(c&&!c.s&&!b?.cfg){other.push(f);continue}const d=dirOf(f.path);G.has(d)?G.get(d).push(f):G.set(d,[f])}const K=[...G.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})),n=F.length-other.length;lastArt=0;
+ const row=f=>{const b=fileBook(f),c=known(f);return rowOf(`data-p="${esc(f.path)}"`,stem(f),b?.cast?kits(b):c?.k||[],b,W.get(b),{day:day(f.mtime),fresh:b&&b.path===f.path&&b.mtime!==f.mtime})},open=(d,y)=>q||(shut.get(d)??y)?' open':'';
+ $('fqB').hidden=!files?.length;$('fN').textContent=files?n:'';for(const b of $('fS').children)b.setAttribute('aria-pressed',b.dataset.s===(opt.sort||'new'));
+ $('fl').innerHTML=!files?'<p class="none">폴더를 읽는 중입니다</p>':(K.length===1&&!K[0]?G.get('').sort(by).map(row).join(''):K.map(d=>`<details data-d="${esc(d)}"${open(d,K.length<4||F.length<30)}><summary><b>${esc(d.normalize('NFC')||'대본 폴더')}</b><small>${G.get(d).length}</small></summary>${G.get(d).sort(by).map(row).join('')}</details>`).join(''))+(other.length?`<details class="ot" data-d="*"${open('*',false)}><summary><b>다른 엑셀</b><small>${other.length}</small></summary>${other.sort(by).map(f=>`<button class="fr" data-p="${esc(f.path)}"><span>${esc(N.get(f))}</span><small class="dt">${day(f.mtime)}</small></button>`).join('')}</details>`:'')||`<p class="none">${q?'검색 결과가 없습니다':'이 폴더에 엑셀 파일이 없습니다'}</p>`};
+$('fS').onclick=e=>{const v=e.target.closest('[data-s]')?.dataset.s;if(v){opt.sort=v;apply();drawFiles()}};
 $('fq').oninput=drawFiles;$('fl').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p,d=e.target.closest('summary')?.parentNode;if(d&&!$('fq').value.trim())shut.set(d.dataset.d,!d.open);const f=p&&files.find(f=>f.path===p);if(f)openFile(f)};
 const openXl=async row=>{let r;try{r=await desk.openRow(bk.path,bk.sheetName,row)}catch(x){r=x}if(!r?.ok)say(r?.message||'엑셀을 열지 못했습니다');else if(r.how!=='excel')say(r.message||`파일을 열었습니다. ${row}행으로 이동하세요`)};
 const paintUpd=()=>{const f=bk?.path&&files?.find(f=>f.path===bk.path);document.querySelectorAll('.upd').forEach(b=>b.hidden=!f||f.mtime===bk.mtime)};
-const listFiles=async()=>{try{files=(await desk.list()).filter(f=>!f.name.startsWith('~$'))}catch{files||=[];gmsg='대본 폴더를 읽지 못했습니다'}paintUpd();if(!bk&&!$('home').hidden)drawHome()};
+const listFiles=async()=>{try{files=(await desk.list()).filter(f=>!f.name.startsWith('~$'))}catch{files||=[];gmsg='대본 폴더를 읽지 못했습니다'}paintUpd();if(!bk&&!$('home').hidden)drawHome();scan()};
 document.querySelectorAll('.upd').forEach(b=>b.onclick=()=>{const f=files.find(f=>f.path===bk.path);if(f){unsel();openFile(f)}});
 // 폴더의 의견 파일을 먼저 합친 뒤에만 내 파일을 쓴다. 내 파일을 못 읽었으면 덮어쓰지 않는다
 const pullPeople=async()=>{let L;try{L=await desk.people()}catch(x){ready=false;return say(x?.message||'의견 폴더를 읽지 못했습니다')}const bad=[];for(const p of L)try{await importText(p.text)}catch{bad.push(p.file)}ready=!bad.some(f=>f.normalize('NFC').replace(/^.*[\\/]/,'').replace(/\.json$/i,'')===me());if(bad.length)say(`읽지 못한 의견 파일이 있습니다: ${bad.join(', ')}`);TH=null;changed()};
@@ -1136,7 +1173,7 @@ $('newV').querySelector('button').onclick=async e=>{const b=e.target;b.disabled=
 const startDesk=async()=>{if(!window.desk)return;try{const v=sessionStorage.getItem('sr-new');sessionStorage.removeItem('sr-new');if(v)say(`${v}으로 업데이트했습니다`)}catch{}nextV();try{root=await desk.root()}catch{}drawHome();if(root)await useRoot();let t;desk.onChange(()=>{clearTimeout(t);t=setTimeout(async()=>{if(!root||busy||!Gate.mine())return;await pullPeople();await listFiles();gitSoon()},300)})};
 // ---- PC 폭: 왼쪽 목차, 가운데 본문, 오른쪽 의견. 창에 있던 내용을 옆 칸으로 옮긴다
 const wide=matchMedia('(min-width:1100px)');
-const dock=()=>{const w=wide.matches;for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};
+const dock=()=>{const w=wide.matches;if(!bk&&!$('home').hidden)drawHome();for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};
 wide.onchange=dock;
 // 한글 입력 상태에서도 되도록 글자가 아니라 키 자리로 알아본다
 addEventListener('keydown',e=>{if(!wide.matches||!bk||$('read').hidden||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return;

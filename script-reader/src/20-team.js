@@ -10,10 +10,11 @@ const HUE=[215,160,28,285,340,95],tone=n=>{const L=names().filter(x=>x!==me()),i
 const face=(n,c='')=>`<i class="pv${c}" style="--h:${tone(n)}" aria-hidden="true">${esc(ini(n||'나'))}</i>`;
 const day=t=>{const d=new Date(t||0),n=new Date;return t?`${n-d>15e9?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일`:''};
 // 대본마다 처리할 의견 수. 열지 않은 대본도, 다른 시트의 것도 센다
-const waiting=()=>{const C=Share.core,P=[C.mine(),...C.others().values()],S=new Map,G=new Map,W=new Map;for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
+const pending=()=>{const C=Share.core,P=[C.mine(),...C.others().values()],S=new Map,G=new Map,A=[];for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
  const goal=k=>{for(let n=0;n<50&&G.has(k);n++)k=G.get(k);return k};
  for(const p of P)for(const s of p.sts.values()){const k=goal(s.on),q=S.get(k);if(k&&(!q||s.at>q.at||s.at===q.at&&s.st>q.st))S.set(k,s)}
- for(const[b,L]of C.opsByBook())W.set(b,L.filter(o=>!S.get(o.id)?.st).length);return W};
+ const who=new Map;for(const p of P)for(const id of p.ops.keys())if(!who.has(id))who.set(id,p.by);for(const[b,L]of C.opsByBook())if(!b.sample)for(const o of L)if(!S.get(o.id)?.st)A.push({b,o,by:who.get(o.id)||me()});return A.sort((x,y)=>(y.o.at||0)-(x.o.at||0))};
+const waiting=()=>{const W=new Map;for(const{b}of pending())W.set(b,(W.get(b)||0)+1);return W};
 const far=()=>{try{return elsewhere()}catch{return{sheets:[],others:[]}}};
 const canXl=()=>!!window.desk&&!!bk?.path,memoOf=T=>`${T.tags.map(t=>`<b>${esc(t)}</b>`).join('')}${esc(T.memo)}`;
 const brief=T=>`${face(T.by)}<span>${memoOf(T)}</span>${T.replies.length?`<small>답글 ${T.replies.length}</small>`:''}`;
@@ -132,18 +133,26 @@ const stem=f=>f.name.normalize('NFC').replace(/\.\w+$/,''),dirOf=p=>p.includes('
 const fileBook=f=>{const B=[...mem.books.values()];return B.find(b=>b.path===f.path)||(files.filter(x=>stem(x)===stem(f)).length===1?B.find(b=>(!b.path||isLost(b))&&Share.core.bookKey(b)===stem(f)):null)||null};
 // 폴더에서 파일이 없어진 대본. 다른 폴더로 옮겼으면 fileOf 가 새 자리를 찾는다
 const isLost=b=>!!window.desk&&!!root&&!!files&&!!b.path&&!files.some(f=>f.path===b.path),fileOf=b=>b.path?files?.find(f=>f.path===b.path)||(isLost(b)?files.find(f=>fileBook(f)===b):null):null;
-const shelf=(L,W)=>L.filter(b=>(b.pos||W.get(b)||!b.path)&&(!isLost(b)||fileOf(b))).sort((a,b)=>!!W.get(b)-!!W.get(a)||b.at-a.at).slice(0,8);
-// 읽던 대본으로 한 줄이 차지 않으면 최근에 바뀐 대본의 표지로 채운다
-const recent=L=>(files||[]).filter(f=>!L.includes(fileBook(f))).sort((a,b)=>b.mtime-a.mtime||a.path.localeCompare(b.path,'ko',{numeric:true})).slice(0,Math.max(0,4-L.length)).map(f=>`<button data-n="${esc(f.path)}">${cover(fileBook(f)||{name:stem(f),fresh:true})}<b>${esc(nice(stem(f)))}</b><small>${esc(dirOf(f.path).normalize('NFC')||'대본 폴더')}</small><small>${day(f.mtime)} 수정</small></button>`).join('');
+// 폴더의 엑셀을 뒤에서 하나씩 읽어 대본인지, 누가 나오는지 알아 둔다. 바뀐 파일만 다시 읽는다
+let SC={};try{SC=JSON.parse(localStorage.getItem('sr-scan')||'{}')||{}}catch{}let scanning=false;
+const known=f=>{const c=SC[f.path];return c&&c.m===f.mtime?c:null};
+const scan=async()=>{if(scanning||!files||!Gate.mine())return;scanning=true;const r0=root;let n=0,t=0;try{for(const f of[...files].sort((a,b)=>b.mtime-a.mtime).slice(0,300)){if(root!==r0||!files)break;if(known(f))continue;let c={m:f.mtime,s:0,k:[]};
+   try{const S=await parse(await desk.read(f.path)),q=await pickCfg(S);if(q){const w={};for(const x of build(await S.rows(q.sheet),q))if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1;c.s=1;c.k=[...new Set(Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>kit(x[0])).filter(Boolean))].slice(0,4)}}catch{c.e=1}
+   SC[f.path]=c;n++;if(Date.now()-t>800&&!bk&&!$('home').hidden){t=Date.now();drawFiles()}await new Promise(r=>setTimeout(r,bk?400:30))}}finally{scanning=false}
+  if(n){const keep=new Set((files||[]).map(f=>f.path));for(const p in SC)if(!keep.has(p))delete SC[p];try{localStorage.setItem('sr-scan',JSON.stringify(SC))}catch{}if(!bk&&!$('home').hidden)drawHome()}};
 const openFile=async f=>{const b=fileBook(f);if(b&&b.path===f.path&&b.mtime===f.mtime&&mem.files.has(b.id))return openBook(b);if(bk)await save();let buf;try{buf=await desk.read(f.path)}catch(x){if(b&&mem.files.has(b.id)){await openBook(b);return say('바뀐 파일을 읽지 못해 지난번 내용을 열었습니다')}return say(x?.message||'파일을 읽지 못했습니다')}await ingest(buf,f.name.normalize('NFC'),b?.id||freeId(f.path),{path:f.path,mtime:f.mtime})};
 const drawDesk=()=>{const D=!!window.desk;$('deskB').hidden=!D||!root;$('deskE').hidden=!D||!!root;$('deskL').hidden=!D||!root;if(D&&root)drawFiles();paintGit()};
 const shut=new Map;
-const drawFiles=()=>{const W=waiting(),q=$('fq').value.trim().toLowerCase(),L=(files||[]).filter(f=>!q||f.path.normalize('NFC').toLowerCase().includes(q)),G=new Map;for(const f of L){const d=dirOf(f.path);G.has(d)?G.get(d).push(f):G.set(d,[f])}const K=[...G.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));$('fq').hidden=!files?.length;
- $('fl').innerHTML=!files?'<p class="none">폴더를 읽는 중입니다</p>':K.map(d=>`<details data-d="${esc(d)}"${q||(shut.get(d)??(K.length<4||L.length<30))?' open':''}><summary><b>${esc(d.normalize('NFC')||'대본 폴더')}</b><small>${G.get(d).length}</small></summary>${G.get(d).sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true})).map(f=>{const b=fileBook(f),s=b?[b.path===f.path&&b.mtime!==f.mtime?'수정됨':'',W.get(b)?`처리할 의견 ${W.get(b)}`:'',b.pos?pct(b)+'% 읽음':''].filter(Boolean).join(' · '):'';return`<button class="fr" data-p="${esc(f.path)}"><span>${esc(nice(stem(f)))}</span>${s?`<small>${s}</small>`:''}<small class="dt">${day(f.mtime)}</small></button>`}).join('')}</details>`).join('')||`<p class="none">${q?'검색 결과가 없습니다':'이 폴더에 엑셀 파일이 없습니다'}</p>`};
+const drawFiles=()=>{const W=waiting(),q=$('fq').value.trim().toLowerCase(),F=(files||[]).filter(f=>!q||(f.path+' '+parts(stem(f)).t).normalize('NFC').toLowerCase().includes(q)),G=new Map,other=[],N=new Map(F.map(f=>[f,nice(stem(f))])),name=(a,b)=>N.get(a).localeCompare(N.get(b),'ko',{numeric:true})||a.path.localeCompare(b.path,'ko',{numeric:true}),by=opt.sort==='name'?name:(a,b)=>b.mtime-a.mtime||name(a,b);
+ for(const f of F){const b=fileBook(f),c=known(f);if(c&&!c.s&&!b?.cfg){other.push(f);continue}const d=dirOf(f.path);G.has(d)?G.get(d).push(f):G.set(d,[f])}const K=[...G.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true})),n=F.length-other.length;lastArt=0;
+ const row=f=>{const b=fileBook(f),c=known(f);return rowOf(`data-p="${esc(f.path)}"`,stem(f),b?.cast?kits(b):c?.k||[],b,W.get(b),{day:day(f.mtime),fresh:b&&b.path===f.path&&b.mtime!==f.mtime})},open=(d,y)=>q||(shut.get(d)??y)?' open':'';
+ $('fqB').hidden=!files?.length;$('fN').textContent=files?n:'';for(const b of $('fS').children)b.setAttribute('aria-pressed',b.dataset.s===(opt.sort||'new'));
+ $('fl').innerHTML=!files?'<p class="none">폴더를 읽는 중입니다</p>':(K.length===1&&!K[0]?G.get('').sort(by).map(row).join(''):K.map(d=>`<details data-d="${esc(d)}"${open(d,K.length<4||F.length<30)}><summary><b>${esc(d.normalize('NFC')||'대본 폴더')}</b><small>${G.get(d).length}</small></summary>${G.get(d).sort(by).map(row).join('')}</details>`).join(''))+(other.length?`<details class="ot" data-d="*"${open('*',false)}><summary><b>다른 엑셀</b><small>${other.length}</small></summary>${other.sort(by).map(f=>`<button class="fr" data-p="${esc(f.path)}"><span>${esc(N.get(f))}</span><small class="dt">${day(f.mtime)}</small></button>`).join('')}</details>`:'')||`<p class="none">${q?'검색 결과가 없습니다':'이 폴더에 엑셀 파일이 없습니다'}</p>`};
+$('fS').onclick=e=>{const v=e.target.closest('[data-s]')?.dataset.s;if(v){opt.sort=v;apply();drawFiles()}};
 $('fq').oninput=drawFiles;$('fl').onclick=e=>{const p=e.target.closest('[data-p]')?.dataset.p,d=e.target.closest('summary')?.parentNode;if(d&&!$('fq').value.trim())shut.set(d.dataset.d,!d.open);const f=p&&files.find(f=>f.path===p);if(f)openFile(f)};
 const openXl=async row=>{let r;try{r=await desk.openRow(bk.path,bk.sheetName,row)}catch(x){r=x}if(!r?.ok)say(r?.message||'엑셀을 열지 못했습니다');else if(r.how!=='excel')say(r.message||`파일을 열었습니다. ${row}행으로 이동하세요`)};
 const paintUpd=()=>{const f=bk?.path&&files?.find(f=>f.path===bk.path);document.querySelectorAll('.upd').forEach(b=>b.hidden=!f||f.mtime===bk.mtime)};
-const listFiles=async()=>{try{files=(await desk.list()).filter(f=>!f.name.startsWith('~$'))}catch{files||=[];gmsg='대본 폴더를 읽지 못했습니다'}paintUpd();if(!bk&&!$('home').hidden)drawHome()};
+const listFiles=async()=>{try{files=(await desk.list()).filter(f=>!f.name.startsWith('~$'))}catch{files||=[];gmsg='대본 폴더를 읽지 못했습니다'}paintUpd();if(!bk&&!$('home').hidden)drawHome();scan()};
 document.querySelectorAll('.upd').forEach(b=>b.onclick=()=>{const f=files.find(f=>f.path===bk.path);if(f){unsel();openFile(f)}});
 // 폴더의 의견 파일을 먼저 합친 뒤에만 내 파일을 쓴다. 내 파일을 못 읽었으면 덮어쓰지 않는다
 const pullPeople=async()=>{let L;try{L=await desk.people()}catch(x){ready=false;return say(x?.message||'의견 폴더를 읽지 못했습니다')}const bad=[];for(const p of L)try{await importText(p.text)}catch{bad.push(p.file)}ready=!bad.some(f=>f.normalize('NFC').replace(/^.*[\\/]/,'').replace(/\.json$/i,'')===me());if(bad.length)say(`읽지 못한 의견 파일이 있습니다: ${bad.join(', ')}`);TH=null;changed()};
@@ -177,7 +186,7 @@ $('newV').querySelector('button').onclick=async e=>{const b=e.target;b.disabled=
 const startDesk=async()=>{if(!window.desk)return;try{const v=sessionStorage.getItem('sr-new');sessionStorage.removeItem('sr-new');if(v)say(`${v}으로 업데이트했습니다`)}catch{}nextV();try{root=await desk.root()}catch{}drawHome();if(root)await useRoot();let t;desk.onChange(()=>{clearTimeout(t);t=setTimeout(async()=>{if(!root||busy||!Gate.mine())return;await pullPeople();await listFiles();gitSoon()},300)})};
 // ---- PC 폭: 왼쪽 목차, 가운데 본문, 오른쪽 의견. 창에 있던 내용을 옆 칸으로 옮긴다
 const wide=matchMedia('(min-width:1100px)');
-const dock=()=>{const w=wide.matches;for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};
+const dock=()=>{const w=wide.matches;if(!bk&&!$('home').hidden)drawHome();for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};
 wide.onchange=dock;
 // 한글 입력 상태에서도 되도록 글자가 아니라 키 자리로 알아본다
 addEventListener('keydown',e=>{if(!wide.matches||!bk||$('read').hidden||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return;

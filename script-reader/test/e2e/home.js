@@ -1,0 +1,25 @@
+// 서재 첫 화면: 제목, 대본이 아닌 엑셀, 이어보기, 처리할 의견
+const A=require('assert'),L=require('./lib'),{fs,J}=L,W=(p,n)=>p.waitForTimeout(n);
+module.exports=test=>{
+test('첫 화면: 제목만 보이고, 대본이 아닌 엑셀은 접히고, 정렬과 검색이 된다',async()=>{
+ const R=J('첫 화면');fs.mkdirSync(R);const put=(n,S,d)=>{fs.writeFileSync(`${R}/${n}.xlsx`,L.xlsx(S));const t=Date.now()/1000-d*86400;fs.utimesSync(`${R}/${n}.xlsx`,t,t)};
+ put('#100001_가람_-_나중 이야기',L.story(),1);put('#100002 - 가장 먼저',L.story(),5);put('비용 정리',[['번호','항목','값'],...Array.from({length:9},(_,i)=>[i+1,'칸'+i,i*3])],0);
+ const g=await L.desk('첫',R),T=()=>g.locator('#fl .bkr b').allInnerTexts();await g.locator('#fl .ot').waitFor();A.deepEqual(await T(),['나중 이야기','가장 먼저']);A.equal(await g.locator('#fN').innerText(),'2');A.match(await g.locator('#fl .bkr small').first().innerText(),/가람 · #100001/);A.equal(await g.locator('#fl .fr').first().isVisible(),false);
+ // 아직 연 대본이 없으면 가장 최근에 고친 대본이 위에 온다
+ A.match(await g.locator('.hero').innerText(),/최근에 수정된 대본[\s\S]*나중 이야기/);
+ await g.click('#fS [data-s=name]');A.deepEqual(await T(),['가장 먼저','나중 이야기']);await g.reload();await g.locator('#fl .bkr').first().waitFor();A.deepEqual(await T(),['가장 먼저','나중 이야기'],'정렬을 기억한다');
+ await g.fill('#fq','100001');A.deepEqual(await T(),['나중 이야기']);await g.fill('#fq','');
+ await g.locator('.hero [data-p]').last().click();await g.locator('#book').waitFor();A.match(await g.locator('#bT').innerText(),/나중 이야기/);A.deepEqual(g.errs,[])});
+
+for(const wide of[false,true])test(`첫 화면: 이어보기와 처리할 의견 (${wide?'PC':'폰'} 폭)`,async()=>{
+ const p=await L.phone(wide?{viewport:{width:1280,height:800}}:{});A.equal(await p.locator('#todo').isVisible(),false);await L.addBook(p,L.book('시험 대본.xlsx',L.story(20)));await p.click('#bGo');
+ await L.note(p,'1화에서 지어낸 2번째',{memo:'앞쪽 의견'});await L.note(p,'1화에서 지어낸 6번째',{memo:'뒤쪽 의견'});await L.closeAll(p);
+ await p.evaluate(()=>[...document.querySelectorAll('#text .r')][12].scrollIntoView());await W(p,800);const top=()=>p.evaluate(()=>+[...document.querySelectorAll('#text [data-i]')].find(e=>e.getBoundingClientRect().bottom>70).dataset.i),at=await top();A.ok(at>5);const home=async()=>{await p.click('#back');await p.click('#bHome');await p.locator('#home').waitFor()};await home();
+ A.match(await p.locator('.hero').innerText(),/시험 대본[\s\S]*% 읽음[\s\S]*1화 이어보기[\s\S]*처리할 의견 2/);await p.click('.hero [data-go]');await p.locator('#read').waitFor();await W(p,500);A.ok(Math.abs(await top()-at)<=2,'읽던 곳에서 이어진다');
+ await home();A.equal(await p.locator('.td').count(),2);await p.locator('.td').filter({hasText:'앞쪽 의견'}).click();await p.locator('#read').waitFor();await W(p,500);A.ok(await L.line(p,'1화에서 지어낸 2번째').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'그 대사가 보인다');A.deepEqual(p.errs,[])});
+
+test('뒤로 가기가 늦게 도착해도 새로 연 화면을 닫지 않는다',async()=>{
+ const R=J('늦은 뒤로');fs.mkdirSync(R);fs.writeFileSync(R+'/낯선 열.xlsx',L.xlsx(L.story().map((r,i)=>i?r:['가','나','다','라'])));const g=await L.desk('늦은',R);await g.locator('#fl .ot summary').click();
+ await g.evaluate(()=>{const go=history.go.bind(history);history.go=n=>setTimeout(()=>go(n),700)});const open=async()=>{await g.locator('#fl .fr').click();await g.locator('#setup').waitFor()};
+ await open();await W(g,200);for(const t of[550,100]){await g.click('#cancel');await W(g,60);await open();await W(g,t)}await W(g,2200);A.ok(await g.locator('#setup').isVisible());await g.click('#cancel');await W(g,2600);await open();await W(g,200);await g.goBack();await g.locator('#home').waitFor();A.deepEqual(g.errs,[])});
+};

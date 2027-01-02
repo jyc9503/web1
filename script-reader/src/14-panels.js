@@ -43,7 +43,8 @@ $('bSet').onclick=()=>{$('setF').hidden=!bk||nice(bk.name)===bk.name;$('setF').t
 document.querySelectorAll('dialog').forEach(d=>{d.autofocus=true;d.tabIndex=-1});
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientY<r.top||wide.matches&&(e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right))||e.target.closest('[data-x]'))d.close()});
 const depth=()=>(!$('home').hidden?0:$('read').hidden?1:2)+document.querySelectorAll('dialog[open]').length+ +!$('row').hidden;
-let hd=0,going=false,hq;try{history.scrollRestoration='manual';history.replaceState({d:0},'')}catch{}
-const sync=()=>{if(going)return;const d=depth();try{if(d<hd){going=true;const n=d-hd;hd=d;history.go(n);setTimeout(()=>{if(going){going=false;sync()}},400)}else while(hd<d){history.pushState({d:hd+1},'');hd++}}catch{hd=d;going=false}};
-addEventListener('popstate',e=>{const w=e.state?.d||0,mine=going;going=false;hd=w;if(!mine)while(depth()>w){const g=[...document.querySelectorAll('dialog[open]')].at(-1);if(g)g.close();else if(!$('row').hidden)unsel();else if(!$('read').hidden)toBook();else{save();home()}}sync()});
+// owed: 내가 부른 뒤로 가기가 아직 오지 않았다. 늦게 와도 사용자가 누른 것으로 보지 않는다
+let hd=0,going=false,owed=[],hq;try{history.scrollRestoration='manual';history.replaceState({d:0},'')}catch{}
+const sync=()=>{if(going)return;const d=depth();try{if(d<hd){going=true;const n=d-hd;hd=d;history.go(n);setTimeout(()=>{if(going){going=false;owed.push(Date.now()+3000);sync()}},400)}else while(hd<d){history.pushState({d:hd+1},'');hd++}}catch{hd=d;going=false}};
+addEventListener('popstate',e=>{const w=e.state?.d||0,mine=going||(owed=owed.filter(t=>t>Date.now())).length>0;if(owed.length)owed.shift();else going=false;hd=w;if(!mine)while(depth()>w){const g=[...document.querySelectorAll('dialog[open]')].at(-1);if(g)g.close();else if(!$('row').hidden)unsel();else if(!$('read').hidden)toBook();else{save();home()}}sync()});
 const layers=new MutationObserver(()=>{clearTimeout(hq);hq=setTimeout(sync,0)});[...document.querySelectorAll('dialog,main'),$('row')].forEach(e=>layers.observe(e,{attributes:true,attributeFilter:['open','hidden']}));
