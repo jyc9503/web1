@@ -44,7 +44,7 @@ node script-reader/desktop/test/app.js                         # 실제 앱 확�
 
 1. `src/app.html`의 `대본 리더 x.y.z`를 올린다.
 2. `build.py`, `desktop/pack.py` 순서로 돌린다. `pack.py`가 `desktop/release.json`을 다시 쓴다.
-3. 커밋하고 푸시하면 PC 앱이 `main`과 작업 브랜치 중 높은 버전을 받는다. 내려받기만 하고 아무것도 보내지 않는다.
+3. 커밋하고 푸시하면 PC 앱이 `master`와 작업 브랜치 중 높은 버전을 받는다. 내려받기만 하고 아무것도 보내지 않는다.
 
 - 앱 폴더가 git 저장소 안에 있으면 이 기능은 꺼진다. 회사에서는 회사 git이 앱을 나눠 준다.
 - `img/`는 저장소에 없어서 업데이트로 바뀌지 않는다. 이미지를 바꾸면 zip을 다시 준다.

@@ -39,7 +39,7 @@ class UpdateTest(unittest.TestCase):
             return f.read()
 
     def get(self, ref, path):
-        if ref == 'main':
+        if ref == 'master':
             raise OSError
         if path.endswith('release.json'):
             return json.dumps(self.man or {'version': '1.10.0', 'files': {n: {'src': n, 'sha256': hashlib.sha256(b).hexdigest()} for n, b in self.new.items()}}).encode()

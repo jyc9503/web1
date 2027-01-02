@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(HERE)
 HEADS = 'https://github.com/jyc9503/web1.git/info/refs?service=git-upload-pack'
 FROM = 'https://raw.githubusercontent.com/jyc9503/web1/%s/script-reader/'
-REFS = ('main', 'claude/funny-planck-k4cvm3')   # 둘 중 높은 버전을 쓴다
+REFS = ('master', 'claude/funny-planck-k4cvm3')   # 둘 중 높은 버전을 쓴다
 NAMES = re.compile(r'(대본 리더\.pyw|사용법\.md|reader/[a-z_]+\.(py|js|png)|reader/web/index\.html)\Z')
 OFF = '새 버전을 확인하지 못했습니다. 인터넷 연결을 확인하세요'
 LOCK = threading.Lock()

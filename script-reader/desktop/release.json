@@ -3,7 +3,7 @@
  "files": {
   "사용법.md": {
    "src": "desktop/README.md",
-   "sha256": "7c4928b81ecdaaa81114609242fe23ac2726b9b7cfed0c05f57c82d01f25060c"
+   "sha256": "f74d722e8d44d7cd2f52dc2f994cf11bbcb81d4329254ceb0613347633133dcd"
   },
   "reader/__init__.py": {
    "src": "desktop/reader/__init__.py",
@@ -55,7 +55,7 @@
   },
   "reader/update.py": {
    "src": "desktop/reader/update.py",
-   "sha256": "b259465f1ef8154b15dcd8b0dd763f87beb0e38380359a2ca758ef5386cb93c8"
+   "sha256": "d2739b27bac8aab8c6575cf8ff18f3b44a1c2828456006ef613dd86ceb3ccfc8"
   },
   "reader/web/index.html": {
    "src": "index.html",
