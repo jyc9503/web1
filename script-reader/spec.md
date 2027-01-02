@@ -63,6 +63,9 @@ exportMine() -> 문자열                 내 의견 파일(내 모든 대본)
 exportAll() -> 문자열                  모두의 의견을 한 파일로(PC에서 폰으로 보낼 때)
 importText(text) -> Promise<{people:[이름], added, updated}>   파일 형식이 아니면 한국어 메시지로 throw
 makeBackup() -> Promise<Blob>          restoreBackup(file) -> Promise<{books,notes,faces}>
+elsewhere() -> {sheets:[{name,count}], others:[{key,path,count,names:[이름]}]}
+                                       지금 대본의 다른 시트에 있는 의견 수, 이 기기의 어느 대본에도 맞지 않는 의견(처리 전 기준 아님, 모두)
+linkBook(key,path?) -> Promise         맞지 않던 의견을 지금 열린 대본에 잇는다
 onShareChange(cb)                      의견·답글·상태가 바뀌거나 가져오기가 끝나면 부른다
 ```
 
