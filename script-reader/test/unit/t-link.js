@@ -1,0 +1,32 @@
+// 이름이 같은 다른 대본, 경로 없는 폰, 이은 기록 따라가기, 잇기 되돌리기
+const a=require('assert'),eq=a.deepStrictEqual,ok=a.ok,{device}=require('./env');
+const H=['대사ID','화자','대사'],J=JSON.parse,cp=S=>S.map(r=>[...r]),W1=['산길','새벽','우산','편지','등불','골목'],W2=['파도','항구','그물','돛대','갈매기','부두'];
+// 같은 ID 에 글만 전혀 다른 두 대본
+const mk=(W,n=20)=>[H,...Array.from({length:n},(_,i)=>['L'+(100+i*3),W===W1?'하나':'세찬',`${W[i%6]} ${W[(i*5+1)%6]} ${W[(i*i+2)%6]} ${W===W1?'걸었다':'떠났지'} ${i}`])],X=mk(W1),Y=mk(W2),P1='1부/일화.xlsx',P2='2부/일화.xlsx';
+const dev=async n=>{const d=device();await d.setMe(n);return d},at=d=>d.threads().map(t=>[t.memo,t.lost?-1:d.items[t.i].t]),open=(d,b,S)=>d.sheets(b,{대본:S},'대본');
+// 경로가 있는 1부와 2부에 의견을 하나씩 남긴 PC
+const pc=async n=>{const d=await dev(n);d.files=[P1,P2];await open(d,d.book(P1,P1),X);d.note(5,[],'일부');d.note(6,[],'일부 둘');await open(d,d.book(P2,P2),Y);d.note(5,[],'이부');return d};
+test('ID 만 같고 글이 모두 다른 파일로 바꾸면 의견을 딴 대사로 옮기지 않는다',async()=>{const d=await dev('가'),b=d.book('일화.xlsx');await open(d,b,X);d.note(5,['말투'],'하나');await open(d,b,Y);eq(at(d),[['하나',-1]]);eq(d.threads()[0].snap.t,X[4][2]);await open(d,b,X);eq(at(d),[['하나',X[4][2]]])});
+test('몇 줄만 통째로 고친 새 버전은 ID 로 따라간다',async()=>{const d=await dev('가'),b=d.book('일화.xlsx'),N=cp(X);for(let i=3;i<11;i++)N[i]=[...Y[i]];await open(d,b,X);d.note(5,[],'하나');await open(d,b,N);eq(at(d),[['하나',Y[4][2]]])});
+test('두 파일의 대사가 얼마나 같은지',async()=>{const d=device(),b=S=>d.build(S,{head:0,map:d.guess(S,0)}),N=cp(X).slice(0,15);N[3][2]='고친 글';eq(d.overlap(b(X),b(Y)),0);eq(d.overlap(b(X),b(X)),1);ok(d.overlap(b(X),b(N))>.9);eq(d.overlap([],b(X)),0)});
+for(const who of['가','나'])test(`폰에 2부만 있을 때 PC 묶음을 받아도 1부 의견은 붙지 않는다 (${who==='가'?'내 것':'남의 것'})`,async()=>{const p=await pc('가'),f=await dev(who),b=f.book('일화.xlsx');await open(f,b,Y);await f.importText(p.exportAll());eq(at(f),[['이부',Y[4][2]]]);eq(f.elsewhere().others.map(g=>[g.path,g.count]),[[P1,2]]);
+ // 2부의 의견이 없어도, 먼저 받고 나중에 열어도 같다
+ const q=await dev('가');q.files=[P1];await open(q,q.book(P1,P1),X);q.note(5,[],'일부');const g=await dev(who);await g.importText(q.exportAll());await open(g,g.book('일화.xlsx'),Y);eq(at(g),[]);eq(g.elsewhere().others.length,1);
+ // 직접 이으면 붙는다
+ await g.linkBook('일화',P1);eq(g.threads().length,1);eq(g.elsewhere().others,[])});
+test('폰에서 따로 추가한 같은 이름의 두 대본: 섞이지 않고, 글이 다른 것도 골라 이을 수 있다',async()=>{const f=await dev('가'),x=f.book('일화.xlsx'),y=f.book(':2/일화.xlsx');await open(f,x,X);f.note(5,[],'첫째');await open(f,y,Y);eq(f.threads(),[]);f.note(5,[],'둘째');eq(J(f.exportMine()).opinions.map(o=>o.book),['일화','일화']);const w=await dev('나'),O=cp(Y);O[4][2]='고치기 전 글';await open(w,w.book('일화.xlsx'),O);w.note(5,[],'남');await f.importText(w.exportMine());eq(at(f).map(t=>t[0]),['둘째']);eq(f.elsewhere().others.length,1);await f.linkBook('일화','');eq(at(f).map(t=>t[0]),['둘째','남']);eq(f.elsewhere().others,[]);await open(f,x,X);eq(at(f).map(t=>t[0]),['첫째'])});
+test('이름이 같은 대본이 둘이어도 지워진 줄의 의견은 그 대본에 못 찾음으로 남는다',async()=>{const f=await dev('가'),y=f.book(':2/일화.xlsx'),N=cp(Y);N.splice(4,1);await open(f,f.book('일화.xlsx'),X);await open(f,y,Y);f.note(5,[],'둘째');await open(f,y,N);eq(at(f),[['둘째',-1]]);eq(f.elsewhere().others,[])});
+// ---- 이름이 바뀐 대본
+const OLD='1부/옛 이름.xlsx',NEW='1부/새 이름.xlsx';
+const renamed=async()=>{const g=await dev('가'),n=await dev('나'),N=cp(X);N[8][2]='작가가 고친 글';for(const d of[g,n]){d.files=[OLD];await open(d,d.book(OLD,OLD),X);d.note(5,[],d.me()+' 하나');d.note(9,[],d.me()+' 둘')}for(const d of[g,n])d.files=[NEW];return{g,n,N}};
+test('한 사람이 이으면 다른 팀원 본인의 의견도 글이 맞는 만큼 따라온다',async()=>{const{g,n,N}=await renamed();await g.importText(n.exportMine());await open(g,g.book(NEW,NEW),N);eq(g.threads(),[]);eq(g.elsewhere().others,[{key:'옛 이름',path:OLD,count:4,names:['가','나']}]);await g.linkBook('옛 이름',OLD);eq(at(g).length,4);eq(g.elsewhere().others,[]);
+ await open(n,n.book(NEW,NEW),N);eq(n.threads(),[]);eq(n.elsewhere().others[0].count,2);const before=J(n.exportMine()).opinions;await n.importText(g.exportMine());await open(n,n.bk,N);eq(at(n).filter(t=>t[0]==='나 하나'),[['나 하나',X[4][2]]]);ok(!at(n).some(t=>t[0]==='나 둘'));eq(n.elsewhere().others,[{key:'옛 이름',path:OLD,count:1,names:['나']}]);eq(J(n.exportMine()).opinions,before);
+ await n.linkBook('옛 이름',OLD);ok(at(n).some(t=>t[0]==='나 둘'));eq(n.elsewhere().others,[])});
+test('폰: 팀원이 이은 대본이면 옛 이름의 내 의견도 보인다',async()=>{const f=await dev('나'),g=await dev('가');await open(f,f.book('옛 이름.xlsx'),X);f.note(5,[],'내 것');await open(g,g.book('새 이름.xlsx'),X);await g.importText(f.exportMine());await g.linkBook('옛 이름');const t=f.exportMine();await f.importText(g.exportMine());await open(f,f.book('새 이름.xlsx'),X);eq(at(f),[['내 것',X[4][2]]]);eq(f.exportMine(),t);await open(f,f.mem.books.get('옛 이름.xlsx'),X);eq(at(f),[['내 것',X[4][2]]])});
+// ---- 되돌리기
+const all=d=>J(JSON.stringify([d.exportAll(),[...d.mem.books].map(([k,b])=>[k,b.notes,b.vers,b.path,b.key,b.cfg]),[...d.mem.files.keys()].sort(),[...(d.mem.team.get('seats')||[])].sort(),d.threads(),d.elsewhere()]));
+test('이은 것을 되돌리면 잇기 전과 같다',async()=>{const{g,n,N}=await renamed();await g.importText(n.exportMine());const o=g.book('딴것.xlsx');await open(g,g.book(NEW,NEW),N);g.note(5,['길다'],'새 대본에 이미 있던 것');g.threads();const s0=all(g),h=g.Share.core.hold();await g.linkBook('옛 이름',OLD);h.end();ok(g.threads().length>=3);await h.undo();eq(all(g),s0);
+ // 앞서 이어 둔 기록이 있으면 그것으로 돌아간다
+ await open(g,o,Y);await g.linkBook('옛 이름',OLD);g.threads();await open(g,g.mem.books.get(NEW),N);g.threads();const s1=all(g),k=g.Share.core.hold();g.tick(5);await g.linkBook('옛 이름',OLD);k.end();ok(J(g.exportMine()).links[0].to==='새 이름');await k.undo();eq(all(g),s1);eq(J(g.exportMine()).links[0].to,'딴것')});
+test('이은 뒤에 남기거나 받은 것은 되돌려도 남는다',async()=>{const{g,n,N}=await renamed();await open(g,g.book(NEW,NEW),N);const h=g.Share.core.hold();await g.linkBook('옛 이름',OLD);h.end();g.tick(9);g.note(7,[],'그 사이 새로');const t=g.threads().find(t=>t.memo==='가 하나');g.note(+t.key,[],'그 사이 고침');const r=await g.addReply(t.id,'그 사이 답글');await g.importText(n.exportMine());await h.undo();eq(at(g),[['그 사이 새로',N[6][2]]]);const E=J(g.exportMine());eq(E.opinions.map(o=>o.memo).sort(),['가 둘','그 사이 고침','그 사이 새로']);eq(E.replies.map(x=>x.id),[r]);ok(!E.links);eq(g.names(),['가','나'])});
+test('잇기 전에 글이 얼마나 맞는지 센다',async()=>{const{g,n,N}=await renamed();await g.importText(n.exportMine());const S=T=>({names:['대본'],rows:async()=>T}),L=[{key:'옛 이름',path:OLD}],f=(T)=>g.Share.core.fit(L,S(T));eq(await f(Y),{n:4,hit:0});eq(await f(N),{n:4,hit:2});eq(await f(X),{n:4,hit:4})});

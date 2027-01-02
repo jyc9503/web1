@@ -1,5 +1,6 @@
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
-let mt;const say=s=>{$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
+// undoing: 되돌리기 알림이 떠 있는 동안 온 알림을 그 아래에 함께 보이는 함수(20-team.js 의 act)
+let mt,undoing=null;const say=s=>{if(undoing&&!$('msg').hidden)return undoing(s);undoing=null;$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
 // ---- 저장소: IndexedDB, 막혀 있으면 메모리. 이미 쓰는 DB의 이름과 버전은 바꾸지 않는다(team 은 팀 의견용으로 따로 둔 것)
 const mem={books:new Map,faces:new Map,files:new Map,team:new Map};
 const odb=(n,S)=>new Promise(r=>{try{const q=indexedDB.open(n,1);q.onupgradeneeded=()=>S.forEach(s=>q.result.createObjectStore(s));q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch{r(null)}});

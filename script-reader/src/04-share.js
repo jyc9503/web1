@@ -48,15 +48,15 @@ const Share=(()=>{
  // ---- 대사 찾기
  const snapOf=x=>str(lineTx(x),SNAP),nameOf=x=>str(x.n,200);
  const index=L=>{const id=new Map,tx=new Map,row=new Map,add=(m,k,i)=>m.has(k)?m.get(k).push(i):m.set(k,[i]);L.forEach((x,i)=>{if(x.id)add(id,x.id,i);const t=snapOf(x);if(t)add(tx,nameOf(x)+'\x01'+t,i);row.set(x.row,i)});return{L,id,tx,row,serial:serial(L.filter(x=>x.id).map(x=>[x.id,x.row]))}};
- // ID 가 맞아도 글이 딴판이고 그 열이 순번 같으면 믿지 않는다. strict 는 이미 없어진 줄로 본 의견을 되찾을 때: 흔한 짧은 대사에 잘못 붙지 않게 한다
+ // ID 가 맞아도 글이 딴판이고 그 열이 순번 같으면 믿지 않는다. strict 는 이미 없어진 줄로 본 의견을 되찾을 때: 글이 딴판인 ID 나 흔한 짧은 대사에 잘못 붙지 않게 한다
  const locate=(o,X,strict)=>{const c=o.lid&&X.id.get(o.lid)||[],same=i=>o.t&&snapOf(X.L[i])===o.t,s=c.filter(same),e=X.tx.get(o.n+'\x01'+o.t)||[];if(s.length===1)return s[0];
-  if(c.length===1&&(!X.serial||!o.t||alike(grams(snapOf(X.L[c[0]])),grams(o.t))>=.35))return c[0];
+  if(c.length===1&&(!X.serial&&!strict||!o.t||alike(grams(snapOf(X.L[c[0]])),grams(o.t))>=.35))return c[0];
   const r=X.row.get(o.row);if(r!==undefined&&same(r)&&(!strict||X.L[r].n===o.n))return r;if(!o.t||!e.length)return-1;if(e.length===1&&o.t.length>5)return e[0];
   // ID 가 있는 대본에서 ID 로 못 찾았으면 지워진 줄이다. 흔한 짧은 대사는 멀리 있는 것에 붙이지 않는다
   if(strict||o.lid&&X.id.size&&!X.serial&&!c.length)return-1;const i=e.reduce((a,b)=>Math.abs(X.L[b].row-o.row)<Math.abs(X.L[a].row-o.row)?b:a);return Math.abs(X.L[i].row-o.row)<=100?i:-1};
  // ---- 지금 상태
- let mine=newP(''),others=new Map,cbs=new Set,nt=0,memo=null,joined=null,last=null,seats=new Map;
- const ready=load('team').then(()=>{const m=mem.team.get('mine'),n=mine;if(m){m.links||=new Map;mine=m;mergeP(mine,n)}for(const[k,v]of mem.team)if(k.startsWith('p:')){v.links||=new Map;others.set(k.slice(2),v)}seats=mem.team.get('seats')||seats;
+ let mine=newP(''),others=new Map,cbs=new Set,nt=0,memo=null,joined=null,last=null,seats=new Map,auto=new Map;
+ const ready=load('team').then(()=>{const m=mem.team.get('mine'),n=mine;if(m){m.links||=new Map;mine=m;mergeP(mine,n)}for(const[k,v]of mem.team)if(k.startsWith('p:')){v.links||=new Map;others.set(k.slice(2),v)}seats=mem.team.get('seats')||seats;auto=mem.team.get('auto')||auto;
   for(const M of[mine.sts,mine.gone])for(const k of M.keys())if(k.startsWith('sample-'))M.delete(k);for(const[k,r]of mine.reps)if(r.on.startsWith('sample-'))mine.reps.delete(k);if(!opt.me&&mine.by)opt.me=mine.by;tell()});
  const tell=()=>{memo=null;clearTimeout(nt);nt=setTimeout(()=>{for(const f of[...cbs])try{f()}catch(e){console.error(e)}},0)};
  const keep=async(k,v)=>{const ok=await put('team',k,v);if(!ok)say('저장하지 못했습니다. 앱을 닫으면 사라집니다.');return ok};
@@ -95,30 +95,40 @@ const Share=(()=>{
  const disk=()=>typeof files==='undefined'||!files?[]:files.map(f=>road(f.path)),pathOf=b=>road(b.path),stemOf=p=>key(p.split('/').pop().replace(/\.\w+$/,''));
  const moved=(b,D)=>b!==bk&&!!b.path&&D.length>0&&!D.includes(pathOf(b));
  const scene=()=>{const D=disk(),docs=[],paths=new Map,put=(k,p)=>{if(p)(paths.get(k)||paths.set(k,new Set).get(k)).add(p)};for(const b of books())if(!moved(b,D))docs.push({key:bookKey(b),path:pathOf(b),b});for(const p of D)if(!docs.some(d=>d.path===p))docs.push({key:stemOf(p),path:p});
-  for(const P of[mine,...others.values()])for(const o of P.ops.values())put(o.book,o.path);const links=new Map;for(const P of others.values())for(const l of P.links.values())putLink(links,l);
+  for(const P of[mine,...others.values()])for(const o of P.ops.values())put(o.book,o.path);for(const b of books())for(const s in b.notes||{})for(const o of Object.values(b.notes[s]))put(o.book||bookKey(b),o.path);const links=new Map;for(const P of others.values())for(const l of P.links.values())putLink(links,l);
   // 가는 길에 남이 이어 준 것이 끼면 own=false
-  const walk=(k,p)=>{let own=true,hop=0;const seen=[];for(;;){const id=k+'\0'+p;const c=seen.findIndex(s=>s.id===id);if(c>=0){const m=seen.slice(c).sort(by3(s=>s.id))[0];return{k:m.k,p:m.p,own,hop}}seen.push({id,k,p});const a=mine.links.get(id),l=a||links.get(id);if(!l||hop>50)return{k,p,own,hop};if(!a)own=false;k=l.to;p=l.toPath;hop++}};
+  const walk=(k,p)=>{let own=true,hop=0;const seen=[];for(;;){const id=k+'\0'+p;const c=seen.findIndex(s=>s.id===id);if(c>=0){const m=seen.slice(c).sort(by3(s=>s.id))[0];return{k:m.k,p:m.p,own,hop}}seen.push({id,k,p});const a=mine.links.get(id)||auto.get(id),l=a||links.get(id);if(!l||hop>50)return{k,p,own,hop};if(!a)own=false;k=l.to;p=l.toPath;hop++}};
   const byK=new Map;for(const d of docs)(byK.get(d.key)||byK.set(d.key,[]).get(d.key)).push(d);const has=(k,p)=>!!byK.get(k)?.some(d=>d.path===p),amb=k=>{const L=byK.get(k)||[];return L.length>1||!L.some(d=>d.path)&&(paths.get(k)?.size||0)>1};
-  const base=(k,p,dk,dp)=>k!==dk?0:p&&p===dp?2:p&&has(k,p)?0:p&&dp?1:amb(k)?1:2;
+  const base=(k,p,dk,dp)=>k!==dk?0:p&&p===dp?2:p?has(k,p)?0:1:amb(k)?1:2,lone=(k,p)=>!!p||(byK.get(k)||[]).filter(d=>!d.path).length<2;
   // 2: 이 대본의 것, 1: 글이 맞으면 이 대본의 것, 0: 아니다
-  const level=(o,d)=>{const l=base(o.book,o.path||'',d.key,d.path);if(l>1||!mine.links.size&&!links.size)return l;const a=walk(o.book,o.path||''),b=walk(d.key,d.path);if(!a.hop&&!b.hop)return l;const m=base(a.k,a.p,b.k,b.p);return Math.max(l,m&&a.own&&b.own?m:Math.min(m,1))};
-  return{docs,level,D}};
+  const via=(o,d)=>{if(!mine.links.size&&!links.size&&!auto.size)return 0;const a=walk(o.book,o.path||''),b=walk(d.key,d.path);if(!a.hop&&!b.hop)return 0;const m=a.k===b.k&&a.p===b.p&&lone(a.k,a.p)?2:base(a.k,a.p,b.k,b.p);return a.own&&b.own?m:Math.min(m,1)};
+  const level=(o,d)=>{const l=base(o.book,o.path||'',d.key,d.path);return l>1?l:Math.max(l,via(o,d))};
+  return{docs,level,via,D}};
  const docOf=b=>({key:bookKey(b),path:pathOf(b),b});
  const sure=(o,X)=>{const i=o.t?locate(o,X,true):-1;return i<0||o.t.length<6&&o.lid&&X.id.size&&!X.id.has(o.lid)||snapOf(X.L[i])!==o.t?-1:i};
+ // ---- 이름이 달라도 같은 대본인가. 길고 영문·숫자가 섞인 ID 가 거의 다 있고 글도 대부분 그대로일 때만. ID 가 없으면 긴 대사 넷 이상이 거의 다 그대로여야 한다
+ // 이 기기에서 알아본 것(auto)이라 links 와 달리 내보내지 않는다. 사람이 이은 것이 먼저다
+ const KEY=/^(?=.*\d)(?=.*[a-z])[\w.:-]{10,80}$/i,doubt=new Set;
+ const kin=(L,at)=>{let id=0,eq=0,big=0,key=0,tx=0;const T=new Set;for(const o of L){const X=at(o),c=X?.id.get(o.lid)||[];if(!X)continue;if(KEY.test(o.lid)&&X.id.size){key++;if(c.length===1){id++;if(snapOf(X.L[c[0]])===o.t){eq++;if(o.t.length>5)big++}}}else if((!o.lid||!X.id.size)&&X.tx.has(o.n+'\x01'+o.t)){tx++;if(o.t.length>9)T.add(o.t)}}
+  const n=L.length;return n>0&&(key>=n*.8&&id>=key*.9&&eq>=key*.6&&big>0||T.size>3&&tx>=n*.9)};
+ const homeless=C=>{const G=new Map,at=places();for(const{o}of everyOp()){const p=at.get(o.id);if(p&&!moved(p.b,C.D))continue;const k=o.book+'\0'+(o.path||'');let g=G.get(k);if(g===undefined)G.set(k,g=C.docs.some(d=>C.level(o,d)>0)?null:[]);g?.push(o)}for(const[k,g]of G)if(!g)G.delete(k);return G};
+ const adopt=(o,b)=>{auto.set(o.book+'\0'+(o.path||''),{book:o.book,path:o.path||'',to:bookKey(b),toPath:pathOf(b)});put('team','auto',auto)};
  // 열린 시트에 놓을 의견만 고른다. 경로가 다른 묶음은 절반 넘게 글이 맞으면 폴더를 옮긴 같은 대본으로 본다
- const mineOf=(L,X,C)=>{const d=docOf(bk),out=[],G=new Map;for(const o of L){if(!inSheet(o))continue;const l=C.level(o,d);if(!l)continue;if(l>1||seats.get(o.id)===bk.id){out.push(o);continue}const g=G.get(o.book+'\0'+(o.path||''))||{p:o.path,L:[],hit:new Set};G.set(o.book+'\0'+(o.path||''),g);g.L.push(o);if(sure(o,X)>=0)g.hit.add(o)}
+ const mineOf=(L,X,C,b=bk,on=inSheet)=>{const d=docOf(b),out=[],G=new Map;for(const o of L){if(!on(o))continue;const l=C.level(o,d);if(!l)continue;if(l>1||seats.get(o.id)===b.id){out.push(o);continue}const g=G.get(o.book+'\0'+(o.path||''))||{p:o.path,L:[],hit:new Set};G.set(o.book+'\0'+(o.path||''),g);g.L.push(o);if(sure(o,X)>=0)g.hit.add(o)}
   for(const g of G.values())out.push(...(g.p&&g.hit.size*2>=g.L.length?g.L:g.hit));return out};
  // 시트마다 어느 파일에서 자리를 확인했는지 적어 둔다. 파일이 바뀌었으면 행 번호를 믿지 않는다
  const stamps=new WeakMap,stampOf=b=>{const f=mem.files.get(b.id)||b.buf;if(!f)return'';if(!stamps.has(f)){const u=new Uint8Array(f.buffer||f);stamps.set(f,u.length+'-'+Backup.crc(u))}return stamps.get(f)},mark=(b,s)=>{const v=stampOf(b);if((b.vers||={})[s]===v)return false;b.vers[s]=v;return true};
  // 열린 대본에 보관하던 내 의견을 붙이고, 없어진 줄의 의견은 다시 찾아본다
- const join=all=>{if(!bk?.cfg||!src||!items.length)return;tidy(bk);const X=index(items),s0=sheetOf(),N=(bk.notes||={})[s0]||={},C=scene();let ch=false,mv=false;
+ const join=all=>{if(!bk?.cfg||!src||!items.length)return;tidy(bk);const X=index(items);if(!bk.sample)for(const[k,L]of homeless(scene())){const Q=L.filter(inSheet);if(!doubt.has(k)&&kin(Q,()=>X))adopt(L[0],bk)}const s0=sheetOf(),N=(bk.notes||={})[s0]||={},C=scene();let ch=false,mv=false;
   const v0=bk.vers?.[s0],safe=!all&&(bk.sample||(v0!==undefined?v0===stampOf(bk):!bk.prev||src.names[bk.prev.cfg?.sheet]===s0));
   // 폴더에서 사라진 같은 이름 대본(옮긴 것)에 있던 내 의견을 가져온다
   for(const b of books())if(!b.sample&&moved(b,C.D)&&bookKey(b)===bookKey(bk)&&Object.values(b.notes||{}).some(M=>Object.keys(M).length)){for(const s in b.notes)for(const o of Object.values(b.notes[s])){const c=opOf(b,s,o);if(c&&!blank(o))putNew(mine.ops,c.id,c)}b.notes={};keepBook(b);mv=true}
+  // 이름이 바뀌어 이어진 대본에 있던 내 의견도 가져온다. 파일이 아직 있거나 남이 이은 것이면 글이 맞는 것만
+  for(const b of books())if(!b.sample&&b!==bk){const gone=moved(b,C.D);if(!gone&&C.D.length)continue;let hit=false;for(const s in b.notes)for(const[k,v]of Object.entries(b.notes[s])){const c=opOf(b,s,v);if(!c||blank(v)||!inSheet(c))continue;const l=C.via(c,docOf(bk));if(!l||!(l>1&&gone)&&sure(c,X)<0)continue;putNew(mine.ops,c.id,c);delete b.notes[s][k];hit=mv=true}if(hit)keepBook(b)}
   const seat=(o,strict,old)=>{const i=locate(o,X,strict),k=i<0?'':items[i].row;if(i<0){if(old)return false;N[`x${o.row}-${o.id}`]={...noteOf(o,bookKey(bk)),gone:true,row:o.row};return true}
    if(!N[k]){N[k]=noteOf(o,bookKey(bk));return true}const d=both(opOf(bk,s0,N[k]),o);fillNote(N[k],d.op,bk);for(const x of d.dead)mine.gone.set(x.id,{at:x.upd,to:d.op.id});mv=true;return true};
   if(!safe){const O=Object.entries(N).filter(x=>!x[1].gone);for(const[k]of O)delete N[k];for(const[k,v]of O){const o=opOf(bk,s0,v);if(o)seat({...o,row:+k||o.row})}ch=ch||O.length>0}
-  const d0=docOf(bk);for(const k in N)if(N[k].gone){const o=opOf(bk,s0,N[k]),v=N[k];delete N[k];if(o&&seat(o,true,true))ch=true;else if(o&&!bk.sample&&C.level(o,d0)<2){mine.ops.set(o.id,o);ch=mv=true}else N[k]=v}
+  const d0=docOf(bk);for(const k in N)if(N[k].gone){const o=opOf(bk,s0,N[k]),v=N[k];delete N[k];if(o&&seat(o,true,true))ch=true;else if(o&&!bk.sample&&C.level(o,d0)<(o.path?2:1)){mine.ops.set(o.id,o);ch=mv=true}else N[k]=v}
   // 대본 목록을 다 읽기 전에 가져온 것은 이미 붙어 있는 의견과 같은 것일 수 있다
   const own=new Map(Object.values(N).map(o=>[o.id,o]));
   for(const o of bk.sample?[]:mineOf([...mine.ops.values()],X,C)){const id=o.id;mine.ops.delete(id);const c=own.get(id);if(c){if(newer(o,opOf(bk,s0,c)))fillNote(c,o,bk)}else if(!mine.gone.has(id))seat(o);ch=mv=true}
@@ -158,7 +168,7 @@ const Share=(()=>{
  const exportMine=()=>{need();last=null;return text1(fileObj(myP()))+'\n'};
  const exportAll=()=>{need();last=null;return'{"app":"script-reader","v":1,"all":[\n'+[myP(),...others.values()].sort(by3(p=>p.by)).map(p=>text1(fileObj(p))).join(',\n')+'\n]}\n'};
  const take=async L=>{const r={people:[],...tab0()};for(const Q of L){let a;if(me()&&Q.by===me())a=await mergeMine(Q);else{const P=others.get(Q.by)||newP(Q.by);a=mergeP(P,Q);others.set(Q.by,P);await keep('p:'+Q.by,P)}if(!r.people.includes(Q.by))r.people.push(Q.by);for(const k in a)r[k]+=a[k]}tell();return r};
- const importText=async t=>{const L=readFile(t);await ready;return take(L)};
+ const importText=async t=>{const L=readFile(t);await ready;const r=await take(L);await probe();return r};
  // 대본을 지울 때: 기본은 의견을 보관해 내 의견 파일에서 빠지지 않게 한다. forever 면 팀에서도 지운다
  const dropBook=async(id,forever)=>{await ready;const b=mem.books.get(id);if(!b)return;tidy(b);for(const s in b.notes||{})for(const o of Object.values(b.notes[s])){const c=opOf(b,s,o);if(!c)continue;if(forever)mine.gone.set(c.id,{at:Date.now()});else if(!blank(o)&&!mine.gone.has(c.id))putNew(mine.ops,c.id,c)}
   if(forever)for(const[i,o]of[...mine.ops])if(scene().level(o,docOf(b))>1){mine.ops.delete(i);mine.gone.set(i,{at:Date.now()})}await keepMine();await rm('books',id);await rm('files',id);await rm('files',id+'|prev');tell()};
@@ -166,12 +176,38 @@ const Share=(()=>{
  const everyOp=()=>{const G=goneAll(),M=new Map;for(const P of[myP(),...others.values()])for(const o of P.ops.values())if(!G.has(o.id)&&!blank(o)){const q=M.get(o.id);if(!q||newer(o,q.o))M.set(o.id,{o,by:P.by})}return[...M.values()]};
  const elsewhere=()=>{const C=scene(),S=new Map,O=new Map,open=bk?.cfg&&src&&!bk.sample,d=open&&docOf(bk),now=new Set(open?threads().map(t=>t.id):[]),at=new Map([...places()].map(([id,p])=>[id,p.b]));
   for(const{o,by}of everyOp()){const own=at.get(o.id);if(open&&!inSheet(o)&&(own?own===bk:C.level(o,d)>1))S.set(o.sheet,(S.get(o.sheet)||0)+1);
-   if(own||now.has(o.id)||C.docs.some(d=>{const l=C.level(o,d);return l>1||l&&(!d.b||seats.get(o.id)===d.b.id)}))continue;const k=o.book+'\0'+(o.path||''),g=O.get(k)||{key:o.book,path:o.path||'',count:0,names:[]};O.set(k,g);g.count++;if(!g.names.includes(by))g.names.push(by)}
+   if(own&&!moved(own,C.D)||now.has(o.id)||C.docs.some(d=>{const l=C.level(o,d);return l>1||l&&(!d.b||seats.get(o.id)===d.b.id)}))continue;const k=o.book+'\0'+(o.path||''),g=O.get(k)||{key:o.book,path:o.path||'',count:0,names:[]};O.set(k,g);g.count++;if(!g.names.includes(by))g.names.push(by)}
   return{sheets:open?src.names.filter(n=>S.has(n)).map(name=>({name,count:S.get(name)})):[],others:[...O.values()].map(g=>({...g,names:g.names.sort()})).sort(by3(g=>g.key,g=>g.path))}};
  // 대본마다 그 대본의 것으로 확인된 의견들(지운 것, 빈 것 제외). 서재에서 수를 셀 때 쓴다
  const opsByBook=()=>{const C=scene(),M=new Map(books().map(b=>[b,[]])),D=books().map(docOf),at=new Map([...places()].map(([id,p])=>[id,p.b]));for(const{o}of everyOp()){const own=at.get(o.id);if(own){M.get(own)?.push(o);continue}for(const d of D){const l=C.level(o,d);if(l>1||l&&seats.get(o.id)===d.b.id)M.get(d.b).push(o)}}return M};
- const linkBook=async(k,p)=>{await ready;k=key(k);p=road(p||'');if(!k||!bk?.cfg||bk.sample)return;const to=bookKey(bk),toPath=pathOf(bk);if(k===to&&p===toPath)return;const old=mine.links.get(k+'\0'+p);putLink(mine.links,{book:k,path:p,to,toPath,at:Math.max(Date.now(),(old?.at||0)+1)});if(joined?.bk===bk&&joined.items===items)join();tell();await keepMine()};
+ const linkBook=async(k,p)=>{await ready;k=key(k);p=road(p||'');if(!k||!bk?.cfg||bk.sample)return;const to=bookKey(bk),toPath=pathOf(bk);if(k!==to||p!==toPath){const old=mine.links.get(k+'\0'+p);putLink(mine.links,{book:k,path:p,to,toPath,at:Math.max(Date.now(),(old?.at||0)+1)})}
+  // 이름이 같은 대본이 여럿이면 이름만으로는 못 가리므로, 고른 의견들이 이 대본의 것임을 적어 둔다
+  const C=scene(),d=docOf(bk);for(const{o}of everyOp())if(o.book===k&&(o.path||'')===p&&C.level(o,d)===1)seats.set(o.id,bk.id);put('team','seats',seats);if(joined?.bk===bk&&joined.items===items)join();tell();await keepMine()};
+ // ---- 열지 않은 대본의 글로 확인하기
+ const sheetAt=async(S,b,n)=>{const i=S.names.indexOf(n),R=await S.rows(i<0?b?.cfg?.sheet??0:i);let c=b?.cfg&&(i<0||i===b.cfg.sheet)?b.cfg:b?.per?.[n]?.cfg;if(!c){const h=guessHead(R);c={head:h,map:guess(R,h)}}return index(c.map.text<0?[]:build(R,c))};
+ const bySheet=(L,S)=>{const M=new Map;for(const o of L){const n=S.names.includes(o.sheet)?o.sheet:'';(M.get(n)||M.set(n,[]).get(n)).push(o)}return M};
+ // 이름이 다른 의견 묶음이 저장된 대본 가운데 꼭 하나와 맞으면 그 대본의 것으로 한다
+ const match=async()=>{const G=homeless(scene());for(const[k,L]of G){const hit=[];for(const b of books().sort((a,b)=>b.at-a.at).slice(0,30)){const f=!b.sample&&b.cfg&&(mem.files.get(b.id)||b.buf);if(!f||no.has(k+'\0'+L.length+'\0'+b.id+stampOf(b)))continue;try{const S=await parse(f),M=new Map;for(const n of bySheet(L,S).keys())M.set(n,await sheetAt(S,b,n));if(kin(L,o=>M.get(S.names.includes(o.sheet)?o.sheet:'')))hit.push(b);else no.add(k+'\0'+L.length+'\0'+b.id+stampOf(b))}catch{}}
+   doubt.delete(k);if(hit.length===1){adopt(L[0],hit[0]);tell()}else if(hit.length)doubt.add(k)}if(joined?.bk===bk&&joined?.items===items&&G.size)join()},no=new Set;
+ // 글이 맞아야 붙는 의견을 저장된 대본과 맞춰 본다. 대본을 열기 전에도 수를 세고, 연결되지 않은 의견으로 잘못 알리지 않게 한다
+ const tried=new Set,probe=async()=>{await match();const C=scene(),at=places(),L=everyOp().map(x=>x.o).filter(o=>!seats.has(o.id)&&(!at.has(o.id)||moved(at.get(o.id).b,C.D)));let hit=false;
+  for(const{b}of L.length?C.docs:[]){const f=b&&!b.sample&&b.cfg&&(mem.files.get(b.id)||b.buf);if(!f)continue;const d=docOf(b),O=L.filter(o=>C.level(o,d)===1),T=O.map(o=>b.id+'\0'+stampOf(b)+'\0'+o.id);if(T.every(t=>tried.has(t)))continue;T.forEach(t=>tried.add(t));
+   try{const S=await parse(f);for(const[n,Q]of bySheet(O,S)){const X=await sheetAt(S,b,n);for(const o of mineOf(Q,X,C,b,()=>true)){seats.set(o.id,b.id);hit=true}}}catch{}}
+  if(hit){put('team','seats',seats);tell()}};
+ // 묶음 G=[{key,path}] 의 의견 가운데 글이 대본 S 에 있는 것이 몇 개인가. 잇기 전에 묻는 데 쓴다
+ const fit=async(G,S,b)=>{const K=new Set(G.map(g=>key(g.key)+'\0'+road(g.path||''))),L=everyOp().map(x=>x.o).filter(o=>o.t&&K.has(o.book+'\0'+(o.path||'')));let hit=0;
+  for(const[n,Q]of bySheet(L,S)){const X=await sheetAt(S,b,n);for(const o of Q)if(X.tx.has(o.n+'\x01'+o.t)||(X.id.get(o.lid)||[]).some(i=>alike(grams(snapOf(X.L[i])),grams(o.t))>=.35))hit++}return{n:L.length,hit}};
+ // ---- 잇기 되돌리기: 잇기 전의 기록을 통째로 들고 있다가 되돌린다. end() 뒤에 남기거나 받은 것은 다시 더한다.
+ // 이은 기록이 밖으로 나간 뒤에는 되돌려도 다시 들어오므로, 되돌릴 수 있는 동안은 내보내지 않는다(20-team.js)
+ const hold=()=>{const B=books().map(b=>[b.id,structuredClone(b),mem.files.get(b.id),mem.files.get(b.id+'|prev')]),m=structuredClone(mine),s=new Map(seats),au=new Map(auto),K=['ops','reps','sts','gone','links'],ver=v=>v.upd??v.at;let end=null;
+  return{end(){const P=myP();end=Object.fromEntries(K.map(k=>[k,new Map([...P[k]].map(([i,v])=>[i,ver(v)]))]))},
+   // full: 파일까지 바뀌어 통째로 되돌릴 대본의 id
+   async undo(full){const P=myP(),Q=newP(me()),W=[],was=mine.was;let n=0;if(end)for(const k of K)for(const[i,v]of P[k])if(end[k].get(i)!==ver(v)){Q[k].set(i,v);n++}
+    mine={...m,was};seats=s;auto=au;put('team','auto',auto);last=null;const now=new Map(books().map(b=>[b.id,b]));
+    for(const[id,b,f,p]of B){const c=now.get(id);if(c&&id!==full){if(JSON.stringify([c.notes,c.vers])!==JSON.stringify([b.notes,b.vers])){for(const k of['notes','vers'])if(b[k])c[k]=b[k];else delete c[k];W.push(keepBook(c))}continue}
+     W.push(put('books',id,b));if(f)W.push(put('files',id,f));W.push(p?put('files',id+'|prev',p):rm('files',id+'|prev'))}
+    memo=null;W.push(put('team','seats',seats),n?mergeMine(Q):keepMine());tell();await Promise.all(W)}}};
  const onShareChange=f=>{cbs.add(f);return()=>cbs.delete(f)};
  return{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,elsewhere,linkBook,ready,
-  core:{newP,cleanP,mergeP,readFile,index,locate,both,join2,fileObj,text1,tidy,cleanOp,noteOf,opsByBook,mark,road,myP,mergeMine,take,bookKey,books,str,num,key,blank,others:()=>others,mine:()=>mine}}})();
+  core:{newP,cleanP,mergeP,readFile,index,locate,both,join2,fileObj,text1,tidy,cleanOp,noteOf,opsByBook,probe,fit,hold,mark,road,myP,mergeMine,take,bookKey,books,str,num,key,blank,others:()=>others,mine:()=>mine}}})();
 const{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,elsewhere,linkBook}=Share;

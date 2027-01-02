@@ -28,7 +28,10 @@ const card=(T,o)=>{const x=txt(T),R=T.replies,open=openR.has(T.id),more=o.full||
  <div class="who">${face(T.by)}<b>${esc(who)}</b><small>${day(T.at)}</small>${st}</div><p class="bd">${memoOf(T)}</p>${more?rp:''}${o.plain?(R.length?`<small class="rc">답글 ${R.length}</small>`:''):o.full?
  `<footer>${T.st?'':btn('applied','반영함')+btn('hold','보류')+btn('declined','반영 안 함')}${T.st==='hold'?btn('applied','반영함')+btn('declined','반영 안 함'):''}${T.st?btn('','되돌리기'):''}${del}</footer>${T.st&&T.stBy&&T.stBy!==me()?`<small class="rc">${esc(T.stBy)} · ${day(T.stAt)}에 ${STN[T.st]}</small>`:''}${form}`:
  `<footer><select data-a="sel" aria-label="처리 상태">${[['','처리 전'],...Object.entries(STN)].map(([v,l])=>`<option value="${v}"${v===T.st?' selected':''}>${l}</option>`).join('')}</select><button data-a="rep" aria-expanded="${open}">답글${R.length?' '+R.length:''}</button>${del}</footer>${open?form:''}`}</article>`};
-const act=(s,l,f)=>{say(s);const b=document.createElement('button');b.textContent=l;b.onclick=()=>{$('msg').hidden=true;f()};$('msg').append(b);clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,8000)};
+// 되돌리기는 다른 알림이 와도 제 시간 동안 남는다. 그 사이 온 알림은 아래 줄에 보이고, 되돌리기가 끝나면 남은 시간만큼 혼자 남는다
+const act=(s,l,f)=>{const m=$('msg'),un=l==='되돌리기',b=document.createElement('button');b.textContent=l;b.onclick=()=>{m.hidden=true;f()};if(!un&&undoing&&!m.hidden)return undoing(s,b);
+ undoing=null;say(s);const t=document.createElement('span');t.textContent=s;m.replaceChildren(t,b);clearTimeout(mt);let x=null,till=0;const end=()=>{undoing=null;const left=x?till-Date.now():0;if(left<500)return m.hidden=true;m.replaceChildren(x);mt=setTimeout(()=>m.hidden=true,left)};mt=setTimeout(end,8000);
+ if(un){b.onclick=()=>{clearTimeout(mt);end();f()};undoing=(t,c)=>{x?.remove();x=document.createElement('p');x.textContent=t;if(c)x.append(c);m.append(x);till=Date.now()+(c?8000:5000)}}};
 // 창이 열려 있으면 알림이 그 뒤에 가려지고 눌리지도 않으므로 창 안으로 옮긴다
 const msgTo=()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if(!$('msg').hidden&&$('msg').parentNode!==d)d.append($('msg'));msgAt()};
 // 알림은 아래에 고정된 단추와 창 바로 위에 띄운다. 위쪽에 두면 그 밑의 단추를 누르려다 되돌리기가 눌린다
@@ -74,28 +77,37 @@ const deliver=async(name,body,text)=>{const mob=matchMedia('(pointer:coarse)').m
  const m=framed?'파일이 저장되지 않으면 내용을 복사해 보내세요':`${name} 파일을 저장했습니다`;text?act(m,'내용 복사',()=>copyText(text,'복사했습니다. 받는 쪽에서 붙여 넣으세요')):say(m)};
 const tally=t=>{let j={};try{j=JSON.parse(t)}catch{}const n=k=>(j[k]||[]).length;return{n:n('opinions')+n('replies')+n('states')+n('gone'),s:[['opinions','의견'],['replies','답글'],['states','처리']].filter(([k])=>n(k)).map(([k,l])=>`${l} ${n(k)}개`).join(' · ')}};
 // 폰에서 같은 파일을 다시 받으면 이름 끝에 (1)이 붙는다
-const askSame=b=>new Promise(r=>{$('sameN').textContent=`서재에 있는 '${nice(b.name)}'과 이름이 거의 같습니다. 새 버전으로 열면 의견과 읽던 위치가 이어집니다.`;$('same').returnValue='';$('same').showModal();$('same').onclose=()=>r($('same').returnValue)});
+const askSame=(b,twin)=>new Promise(r=>{$('sameN').textContent=`서재에 있는 '${nice(b.name)}'과 이름${twin?'은 같지만 대사가 많이 다릅니다':'이 거의 같습니다'}. 새 버전으로 열면 의견과 읽던 위치가 이어집니다.${twin?' 다른 대본이면 따로 추가하세요.':''}`;$('same').returnValue='';$('same').showModal();$('same').onclose=()=>r($('same').returnValue)});
 $('sameY').onclick=()=>$('same').close('up');$('sameO').onclick=()=>$('same').close('new');
 // 보낼 것이 없으면 이름을 묻기 전에 알린다
 const canSend=()=>{bury();const P=Share.core.myP(),n=P.ops.size+P.reps.size+P.sts.size+P.gone.size;if(bk?.sample)say('예시 대본의 의견은 보낼 수 없습니다');else if(!n)say('보낼 의견이 없습니다');return!!n&&!bk?.sample};
 const sendMine=async()=>{if(!canSend())return;const n=await askName();if(!n)return;if(bk)await save();const t=exportMine();if(!tally(t).n)return say('보낼 의견이 없습니다');await deliver(`의견_${n.replace(/[\\/:*?"<>|]/g,'_')}_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
 const take=async L=>{const who=new Set,bad=[],C={added:0,updated:0,replies:0,states:0};for(const[n,f]of L)try{const r=await importText(await f());r.people.forEach(p=>who.add(p));for(const k in C)C[k]+=r[k]||0}catch(x){bad.push([n,x.message])}TH=null;changed();
- const N=[['added','새 의견'],['updated','바뀐 의견'],['replies','답글'],['states','처리']].filter(([k])=>C[k]).map(([k,l])=>`${l} ${C[k]}개`).join(', '),o=who.size?(N?`${[...who].slice(0,3).join(', ')}${who.size>3?` 외 ${who.size-3}명`:''}의 의견을 받았습니다. ${N}`:'새로 받은 의견이 없습니다'):'';const X=who.size?far().others.filter(g=>g.names.some(n=>who.has(n)||n===me())):[],t=X.reduce((s,g)=>s+g.count,0),m=([o,bad.length&&(L.length>1?`열지 못한 파일: ${bad.map(x=>x[0]).join(', ')}`:bad[0][1]||'의견 파일이 아닙니다')].filter(Boolean).join('. '));
+ const N=[['added','새 의견'],['updated','바뀐 의견'],['replies','답글'],['states','처리']].filter(([k])=>C[k]).map(([k,l])=>`${l} ${C[k]}개`).join(', '),o=who.size?(N?`${[...who].slice(0,3).join(', ')}${who.size>3?` 외 ${who.size-3}명`:''}의 의견을 받았습니다. ${N}`:'새로 받은 의견이 없습니다'):'';const X=who.size?loose().filter(g=>g.names.some(n=>who.has(n)||n===me())):[],t=X.reduce((s,g)=>s+g.count,0),m=([o,bad.length&&(L.length>1?`열지 못한 파일: ${bad.map(x=>x[0]).join(', ')}`:bad[0][1]||'의견 파일이 아닙니다')].filter(Boolean).join('. '));
  t?act(`${m}. ${X.length>1?`대본 ${X.length}개`:`'${nice(X[0].key)}' 대본`}의 의견 ${t}개는 아직 연결되지 않았습니다`,'대본 고르기',openLink):say(m);return who.size>0};
-// ---- 맞는 대본이 없는 의견을 잇기. lost 는 파일이 폴더에서 없어진 대본에 남은 의견
-const loose=()=>{const W=window.desk&&files?waiting():new Map;return[...far().others.map(g=>({...g,sub:g.names.map(n=>n||'나').join(', ')})),...[...mem.books.values()].filter(b=>b!==bk&&isLost(b)&&W.get(b)).map(b=>({key:b.key||b.name,path:b.path,count:W.get(b),lost:b,sub:'파일을 찾지 못함'}))]};
+// ---- 맞는 대본이 없는 의견을 잇기. lost 는 파일이 폴더에서 없어진 대본. 한 대본의 것은 한 줄로 묶는다(L)
+// 경로 없는 의견은 그 이름의 경로가 하나뿐일 때만 그쪽에 묶는다. 경로가 서로 다르면 다른 대본일 수 있다
+const loose=()=>{if(window.desk&&root&&!files)return[];const A=far().others,M=new Map;for(const g of A){const P=[...new Set(A.filter(x=>x.key===g.key&&x.path).map(x=>x.path))],path=g.path||(P.length===1?P[0]:''),k=g.key+'\0'+path,o=M.get(k)||{key:g.key,path,count:0,names:[],L:[],dir:P.length>1?dirOf(path):''};M.set(k,o);o.count+=g.count;o.L.push({key:g.key,path:g.path});for(const n of g.names)if(!o.names.includes(n))o.names.push(n)}
+ return[...M.values()].map(g=>{const lost=[...mem.books.values()].find(b=>b!==bk&&isLost(b)&&b.path===g.path&&Share.core.bookKey(b)===g.key);return{...g,lost,sub:[g.dir,g.names.map(n=>n||'나').join(', '),lost&&'파일을 찾지 못함'].filter(Boolean).join(' · ')}})};
 let links=[],join=null;
 const drawLink=()=>{links=loose();const B=[...mem.books.values()].filter(b=>!isLost(b)).sort((a,b)=>(b===bk)-(a===bk)||b.at-a.at),F=(files||[]).filter(f=>!fileBook(f));
  const O=[...B.map(b=>['b'+b.id,nice(b.name)+(B.some(x=>x!==b&&x.name===b.name)&&b.path?` (${dirOf(b.path)||'대본 폴더'})`:'')]),...F.map(f=>['f'+f.path,nice(stem(f))+(dirOf(f.path)?` (${dirOf(f.path)})`:'')])];
  $('linkL').innerHTML=links.map((g,i)=>`<section class="lk"><b>${esc(nice(g.key))}</b><small>의견 ${g.count}개 · ${esc(g.sub)}</small>${O.length?`<div class="two"><select aria-label="${esc(nice(g.key))}에 이을 대본"><option value="">대본 선택</option>${O.map(([v,l])=>`<option value="${esc(v)}"${bk&&!bk.sample&&v==='b'+bk.id?' selected':''}>${esc(l)}</option>`).join('')}</select><button data-i="${i}">연결</button></div>`:''}</section>`).join('')+(O.length?'':'<p class="none">먼저 대본을 추가하세요</p>')||'<p class="none">모두 연결되었습니다</p>'};
-const openLink=()=>{drawLink();$('link').showModal();$('link').scrollTop=0};$('tLink').onclick=openLink;
-$('linkL').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=links[+b.dataset.i],v=b.previousSibling.value;if(!v)return b.previousSibling.focus();for(const d of['link','team','note'])if($(d).open)$(d).close();
- const id=v.slice(1),B=v[0]==='b'?mem.books.get(id):null,f=v[0]==='f'?files.find(f=>f.path===id):B&&fileOf(B);
+const openLink=()=>{drawLink();$('link').showModal();$('link').scrollTop=0};$('tLink').onclick=$('hLink').onclick=openLink;
+const askOdd=r=>new Promise(y=>{$('oddN').textContent=`의견 ${r.n}개 가운데 글이 맞는 것이 ${r.hit?r.hit+'개뿐입니다':'없습니다'}. 다른 대본일 수 있습니다.`;$('odd').returnValue='';$('odd').onclose=()=>y($('odd').returnValue==='ok');$('odd').showModal()});$('oddY').onclick=()=>$('odd').close('ok');
+$('linkL').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b||b.disabled)return;const g=links[+b.dataset.i],v=b.previousSibling.value;if(!v)return b.previousSibling.focus();
+ const id=v.slice(1),B=v[0]==='b'?mem.books.get(id):null,f=v[0]==='f'?files.find(f=>f.path===id):B&&fileOf(B),on=bk&&bk===B&&items.length;
+ b.disabled=true;let r=null;try{r=await Share.core.fit(g.L,on?src:await parse(f?await desk.read(f.path):mem.files.get(id)||B.buf),B)}catch{}b.disabled=false;if(r?.n&&r.hit*4<r.n&&!await askOdd(r))return;
+ bury();for(const d of['link','team','note'])if($(d).open)$(d).close();const j=join={L:g.L,n:g.count,id:B?.id,f:f?.path};if(on){await linkNow();return render()}
  // 파일 이름이나 자리가 바뀐 대본은 읽던 위치까지 새 파일로 잇고, 이미 연 대본이면 의견만 옮긴다
- if(g.lost){if(!B){g.lost.path=f.path;delete g.lost.mtime;return openFile(f)}await dropBook(g.lost.id)}
- join={key:g.key,path:g.path,n:g.count,id:B?.id,f:f?.path};if(bk&&bk===B&&items.length){await linkNow();return render()}f?await openFile(f):await openBook(B)};
-// 고른 대본이 열리면 잇는다
-const linkNow=async()=>{const j=join;if(!j||!(j.id?bk.id===j.id:bk.path===j.f))return;join=null;await linkBook(j.key,j.path);TH=null;say(`의견 ${j.n}개를 연결했습니다`)};
+ if(g.lost&&!B){const o=g.lost,k=Share.core.bookKey(o);j.h=Share.core.hold();j.full=o.id;for(const N of Object.values(o.notes||{}))for(const n of Object.values(N))n.book||=k;o.key=Share.core.key(stem(f));o.path=f.path;delete o.mtime}
+ await(f?openFile(f):openBook(B));if(join!==j)return;j.h?.end();if($('setup').hidden)unjoin()};
+// 잇지 못하고 끝나면 옛 대본을 처음대로 둔다
+const unjoin=()=>{const j=join;join=null;if(j?.h)j.h.undo(j.full).then(()=>{if(!bk)drawHome()})};
+// 고른 대본이 열리면 잇는다. 되돌릴 수 있는 동안(held)은 내 의견 파일을 내보내지 않는다
+let held=null;const seal=()=>{const d=held;if(!d)return;held=null;clearTimeout(d.t);if(d.b?.isConnected)$('msg').hidden=true};
+const linkNow=async()=>{const j=join;if(!j||!(j.id?bk.id===j.id:bk.path===j.f))return;join=null;const h=j.h||Share.core.hold();for(const l of j.L)await linkBook(l.key,l.path);h.end();TH=null;const d=held={h,full:j.full};act(`의견 ${j.n}개를 연결했습니다`,'되돌리기',()=>unlink(d));d.b=$('msg').querySelector('button');d.t=setTimeout(()=>{if(held===d)held=null},8200)};
+const unlink=async d=>{if(held!==d)return;clearTimeout(d.t);if(d.full)home();else if(!$('row').hidden)unsel();try{await d.h.undo(d.full)}finally{held=null}TH=null;render();writeSoon();say('잇기 전으로 되돌렸습니다')};
 $('opin').onchange=async e=>{const L=[...e.target.files];e.target.value='';if(!L.length)return;if(await take(L.map(f=>[f.name.normalize('NFC'),()=>f.text()])))$('team').close()};
 $('pasteY').onclick=async()=>{const t=$('pasteT').value.trim();if(t&&await take([['붙여 넣은 내용',async()=>t]])){$('pasteT').value='';$('team').close()}};
 const drawTeam=()=>{const D=!!window.desk&&!!root,n=bk&&items.length?shown().length:0;$('teamH').textContent=bk?'의견 공유':'더보기';$('tSend').hidden=D;$('tAll').hidden=!D;$('tGet').firstChild.textContent=D?'폰에서 보낸 의견 받기':'의견 받기';$('tName').querySelector('small').textContent=me()||'정하지 않음';$('tCopy').hidden=!bk||!th().length;$('expo').textContent=`${n}개 복사`;$('expo').disabled=!n;$('fmt').value=opt.fmt;const X=loose().reduce((s,g)=>s+g.count,0);$('tLink').hidden=!X;$('tLink').querySelector('small').textContent=X||'';
@@ -106,9 +118,9 @@ $('tSend').onclick=()=>{$('team').close();sendMine()};$('tGet').onclick=()=>$('o
 $('tAll').onclick=async()=>{bury();if(!await askName())return;$('team').close();const t=exportAll();deliver(`의견_모두_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
 $('tFile').onclick=()=>{$('team').close();pickFile(null)};$('tRoot').onclick=()=>{$('team').close();pickRoot()};
 // ---- 백업
-$('tSave').onclick=async()=>{$('team').close();say('백업 파일을 만드는 중입니다');try{const b=await makeBackup();await deliver(`대본리더_백업_${stamp()}.${/zip/.test(b.type)?'zip':/json/.test(b.type)?'json':'srbackup'}`,b)}catch(x){say(x.message||'백업 파일을 만들지 못했습니다')}};
+$('tSave').onclick=async()=>{seal();$('team').close();say('백업 파일을 만드는 중입니다');try{const b=await makeBackup();await deliver(`대본리더_백업_${stamp()}.${/zip/.test(b.type)?'zip':/json/.test(b.type)?'json':'srbackup'}`,b)}catch(x){say(x.message||'백업 파일을 만들지 못했습니다')}};
 $('tLoad').onclick=()=>$('bak').click();
-$('bak').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bury();say('복원하는 중입니다');try{const r=await restoreBackup(f);$('team').close();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();home();say(`대본 ${r.books}개, 의견 ${r.notes}개, 얼굴 ${r.faces}개를 복원했습니다`);writeSoon()}catch(x){say(x.message||'백업 파일이 아닙니다')}};
+$('bak').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bury();say('복원하는 중입니다');try{const r=await restoreBackup(f);await Share.core.probe();$('team').close();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();home();say(`대본 ${r.books}개, 의견 ${r.notes}개, 얼굴 ${r.faces}개를 복원했습니다`);writeSoon()}catch(x){say(x.message||'백업 파일이 아닙니다')}};
 // ---- PC: 대본 폴더
 let root=null,files=null,ready=false,wrote='',wq=Promise.resolve(),wt,git=null,busy='',gmsg='';
 const stem=f=>f.name.normalize('NFC').replace(/\.\w+$/,''),dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
@@ -118,7 +130,7 @@ const isLost=b=>!!window.desk&&!!root&&!!files&&!!b.path&&!files.some(f=>f.path=
 const shelf=(L,W)=>L.filter(b=>(b.pos||W.get(b)||!b.path)&&(!isLost(b)||fileOf(b))).sort((a,b)=>!!W.get(b)-!!W.get(a)||b.at-a.at).slice(0,8);
 // 읽던 대본으로 한 줄이 차지 않으면 최근에 바뀐 대본의 표지로 채운다
 const recent=L=>(files||[]).filter(f=>!L.includes(fileBook(f))).sort((a,b)=>b.mtime-a.mtime||a.path.localeCompare(b.path,'ko',{numeric:true})).slice(0,Math.max(0,4-L.length)).map(f=>`<button data-n="${esc(f.path)}">${cover(fileBook(f)||{name:stem(f),fresh:true})}<b>${esc(nice(stem(f)))}</b><small>${esc(dirOf(f.path).normalize('NFC')||'대본 폴더')}</small><small>${day(f.mtime)} 수정</small></button>`).join('');
-const openFile=async f=>{const b=fileBook(f);if(b&&b.path===f.path&&b.mtime===f.mtime&&mem.files.has(b.id))return openBook(b);if(bk)await save();let buf;try{buf=await desk.read(f.path)}catch(x){if(b&&mem.files.has(b.id)){await openBook(b);return say('바뀐 파일을 읽지 못해 지난번 내용을 열었습니다')}return say(x?.message||'파일을 읽지 못했습니다')}await ingest(buf,f.name.normalize('NFC'),b?.id||f.path,{path:f.path,mtime:f.mtime})};
+const openFile=async f=>{const b=fileBook(f);if(b&&b.path===f.path&&b.mtime===f.mtime&&mem.files.has(b.id))return openBook(b);if(bk)await save();let buf;try{buf=await desk.read(f.path)}catch(x){if(b&&mem.files.has(b.id)){await openBook(b);return say('바뀐 파일을 읽지 못해 지난번 내용을 열었습니다')}return say(x?.message||'파일을 읽지 못했습니다')}await ingest(buf,f.name.normalize('NFC'),b?.id||freeId(f.path),{path:f.path,mtime:f.mtime})};
 const drawDesk=()=>{const D=!!window.desk;$('deskB').hidden=!D||!root;$('deskE').hidden=!D||!!root;$('deskL').hidden=!D||!root;if(D&&root)drawFiles();paintGit()};
 const shut=new Map;
 const drawFiles=()=>{const W=waiting(),q=$('fq').value.trim().toLowerCase(),L=(files||[]).filter(f=>!q||f.path.normalize('NFC').toLowerCase().includes(q)),G=new Map;for(const f of L){const d=dirOf(f.path);G.has(d)?G.get(d).push(f):G.set(d,[f])}const K=[...G.keys()].sort((a,b)=>a.localeCompare(b,'ko',{numeric:true}));$('fq').hidden=!files?.length;
@@ -131,15 +143,15 @@ document.querySelectorAll('.upd').forEach(b=>b.onclick=()=>{const f=files.find(f
 // 폴더의 의견 파일을 먼저 합친 뒤에만 내 파일을 쓴다. 내 파일을 못 읽었으면 덮어쓰지 않는다
 const pullPeople=async()=>{let L;try{L=await desk.people()}catch(x){ready=false;return say(x?.message||'의견 폴더를 읽지 못했습니다')}const bad=[];for(const p of L)try{await importText(p.text)}catch{bad.push(p.file)}ready=!bad.some(f=>f.normalize('NFC').replace(/^.*[\\/]/,'').replace(/\.json$/i,'')===me());if(bad.length)say(`읽지 못한 의견 파일이 있습니다: ${bad.join(', ')}`);TH=null;changed()};
 const flush=()=>wq=wq.then(async()=>{clearTimeout(wt);wt=0;const n=me();if(!window.desk||!Gate.mine()||!root||!ready||!n)return false;const t=exportMine();if(n+t===wrote)return true;if(!wrote&&!tally(t).n)return true;try{await desk.writeMine(n,t);wrote=n+t;gitSoon();return true}catch(x){say(x?.message||'의견을 저장하지 못했습니다');return false}});
-const writeSoon=()=>{if(!window.desk||!root||!ready||!me())return;clearTimeout(wt);wt=setTimeout(flush,1200)};
-addEventListener('pagehide',()=>{if(wt)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&wt)flush()});
+const writeSoon=()=>{if(!window.desk||!root||!ready||!me())return;clearTimeout(wt);wt=setTimeout(()=>held?writeSoon():flush(),1200)};
+addEventListener('pagehide',()=>{if(wt&&!held)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&wt&&!held)flush()});
 // ---- PC: 새로 받기, 의견 올리기
 let gt;const gitSoon=()=>{clearTimeout(gt);gt=setTimeout(readGit,500)};
 const readGit=async()=>{if(!window.desk?.git||!root)return git=null;try{git=await desk.git()}catch{git=null}paintGit();return git};
 const paintGit=()=>{const on=!!window.desk&&!!root&&!!git?.ok;document.querySelectorAll('[data-g]').forEach(b=>{const p=b.dataset.g==='pull';b.hidden=!on;b.disabled=!!busy;b.textContent=p?busy==='pull'?'받는 중':'새로 받기':busy==='push'?'올리는 중':'의견 올리기';b.classList.toggle('new',!busy&&(p?git?.behind>0:!!git?.mine))});
  const s=gmsg||(on&&!busy?[git.behind>0&&'새로 받을 내용이 있습니다',git.mine&&'올리지 않은 의견이 있습니다'].filter(Boolean).join(' · '):'');const nm=!gmsg&&!!window.desk&&!!root&&!me();document.querySelectorAll('.gs').forEach(e=>{e.textContent=nm?'이름을 정하면 팀에 올릴 수 있습니다':s;e.hidden=!s&&!nm;if(nm){const b=document.createElement('button');b.className='bare';b.textContent='이름 정하기';b.onclick=()=>askName();e.append(b)}})};
 const during=async(k,f)=>{if(busy)return;busy=k;gmsg='';paintGit();const t=setTimeout(()=>{gmsg='연결이 느립니다. 끝날 때까지 기다려 주세요';paintGit()},8000);let r;try{r=await f()}catch(x){r={ok:false,message:x?.message}}clearTimeout(t);busy='';gmsg=r?.ok?'':r?.message||'연결하지 못했습니다. 잠시 뒤 다시 시도하세요';await readGit();paintGit();return r};
-const pullNow=async()=>{const r=await during('pull',async()=>{await flush();const r=await desk.pull();await pullPeople();await listFiles();await flush();return r});if(r)say(r.ok?r.message||'새로 받았습니다':gmsg)};
+const pullNow=async()=>{seal();const r=await during('pull',async()=>{await flush();const r=await desk.pull();await pullPeople();await listFiles();await flush();return r});if(r)say(r.ok?r.message||'새로 받았습니다':gmsg)};
 const pushNow=async()=>{if(busy)return;if(bk?.sample)return say('예시 대본의 의견은 보낼 수 없습니다');bury();if(!await askName())return;busy='push';paintGit();const ok=await flush();await readGit();busy='';paintGit();if(!ok)return say('의견 파일을 저장하지 못해 올릴 수 없습니다');if(!git?.ok)return say(git?.message||'연결하지 못했습니다');if(!git.mine)return say('새로 올릴 의견이 없습니다');
  $('upB').textContent=git.branch||'';$('upC').textContent=tally(exportMine()).s||'지운 의견';$('up').returnValue='';$('up').showModal()};
 $('upY').onclick=()=>$('up').close('ok');
@@ -164,6 +176,6 @@ addEventListener('keydown',e=>{if(!wide.matches||!bk||$('read').hidden||e.ctrlKe
 dock();
 {const o=new ResizeObserver(msgAt);[$('msg'),$('walk'),$('row'),...document.querySelectorAll('dialog,main')].forEach(e=>o.observe(e));addEventListener('resize',msgAt)}
 // ---- 시작
-Gate.leave=async()=>{save();await flush()};
+Gate.leave=async()=>{seal();save();await flush()};
 // 저장된 대본을 읽기 전에 예시가 잠깐 보이지 않게 한다. 읽기가 늦어지면 먼저 그린다
 apply();show('home');const late1=setTimeout(()=>bk||home(),1500);Promise.all([load('books'),load('faces'),load('files'),Share.ready]).then(async()=>{await replay();settleBlank();for(const b of mem.books.values())if(b.buf&&await put('files',b.id,b.buf)){delete b.buf;put('books',b.id,b)}for(const[k,v]of[...mem.faces])if(fk(k)!==k){if(!mem.faces.has(fk(k)))put('faces',fk(k),v);rm('faces',k)}clearTimeout(late1);if(!bk)home();startDesk()});

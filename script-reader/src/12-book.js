@@ -6,15 +6,17 @@ const book=()=>{const p=bk.home??bk.pos??0,c=epOf(p),nn=th().length,td=todo(),nc
  paintUpd();$('bT').textContent=nice(bk.name);$('bS').textContent=`${num(len(items))}${p?` · ${pct(bk)}% 읽음`:''}`;$('bGo').hidden=!E;if(E)$('bGo').textContent=p?`${E.l} 이어보기`:'첫 화 보기';
  $('tE').setAttribute('aria-selected',tab==='E');$('tC').setAttribute('aria-selected',tab==='C');$('pE').hidden=tab!=='E';$('cast').hidden=tab!=='C';
  $('cast').innerHTML=bk.cast.map(n=>`<div>${av(n)}${esc(n)}</div>`).join('')||'<p>등장인물이 없습니다</p>';$('bN2').hidden=!nn;$('bN2').textContent=td?`처리할 의견 ${td}`:`의견 ${nn}`;$('bC2').hidden=!dif;$('bC2').textContent=`변경 ${nc}`;$('bC2').className=nn?'':'sp';
- drawSheets(nn);$('eH').textContent=`총 ${eps.length}화`;$('eF').setAttribute('aria-pressed',!rev);$('eO').setAttribute('aria-pressed',rev);let last='';
+ drawSheets(nn);const sp=eps.filter(E=>E.x),one=new Set(sp.map(E=>E.l)).size===1;$('eH').textContent=sp.length?`총 ${eps.length-sp.length}화 · ${one?sp[0].l:'번호 없는 장'} ${sp.length}개`:`총 ${eps.length}화`;$('eF').setAttribute('aria-pressed',!rev);$('eO').setAttribute('aria-pressed',rev);let last='';
  const R=eps.map((E,k)=>{const w={};let n=0,v=0;for(let i=E.s;i<E.e;i++){const x=items[i];if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1;n+=at(i).length;if(dif?.chg.has(i))v++;v+=dif?.del.get(i)?.length||0}
   // 썸네일: 그 화에서 대사가 많은 인물. 앞 화와 같은 그림이 이어지면 다음으로 많은 인물을 쓴다
-  const W=Object.entries(w).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),K=W.filter(kit),m=K.find(x=>x!==last)||K[0]||W.find(x=>x!==last)||W[0]||'';last=m;const f=kit(m),u=f?`img/eye/${f}.webp`:url(m),ok=bk.done?.includes(items[E.s].row),cur=k===c&&p>0;
-  return`<button class="er${cur?' cur':ok?' ok':''}" data-k="${k}"><span class="th" style="background:${m?`hsl(${hue(m)} 22% 34%)`:'#4a4046'}">${esc([...m][0]||'')}${u?`<img src="${u}" alt="" loading="lazy">`:''}</span><span><b>${esc(title(E))}</b><small>${num(len(items.slice(E.s,E.e)))}${n?` · 의견 ${n}`:''}${v?` · 변경 ${v}`:''}</small></span><em>${cur?'읽는 중':ok?'읽음':''}</em></button>`});
+  const W=Object.entries(w).sort((a,b)=>(a[0]==='주인공')-(b[0]==='주인공')||b[1]-a[1]).map(x=>x[0]),K=W.filter(kit),m=K.find(x=>x!==last)||K[0]||W.find(x=>x!==last)||W[0]||'';last=m;const f=kit(m),u=f?`img/eye/${f}.webp`:url(m),ok=bk.done?.includes(items[E.s].row),cur=k===c&&p>0;
+  return`<button class="er${cur?' cur':ok?' ok':''}" data-k="${k}"><span class="th" style="background:${m?`hsl(${hue(m)} 22% 34%)`:'#4a4046'}">${esc([...m][0]||'')}${u?`<img src="${u}" alt="" loading="lazy">`:''}</span><span><b>${E.x&&E.h?`<i>${esc(E.l)}</i>${E.hh||esc(E.h)}`:esc(title(E))}</b><small>${num(len(items.slice(E.s,E.e)))}${n?` · 의견 ${n}`:''}${v?` · 변경 ${v}`:''}</small></span><em>${cur?'읽는 중':ok?'읽음':''}</em></button>`});
  $('eps').innerHTML=(rev?R.reverse():R).join('')||'<p>표시할 대사가 없습니다. 더보기에서 읽을 열을 바꿔 보세요.</p>';bk.at2=E?title(E):'';show('book')};
 // 시트가 여럿이면 여기서 바꾼다. 다른 시트에 의견이 있으면 수를 보여 준다
-const drawSheets=nn=>{const L=src.names,now=bk.cfg.sheet;$('shF').hidden=L.length<2;if(L.length<2)return;const M=new Map(far().sheets.map(s=>[s.name,s.count])),o=L.reduce((s,n,i)=>s+(i===now?0:M.get(n)||0),0);
- $('shS').innerHTML=L.map((n,i)=>{const c=i===now?nn:M.get(n)||0;return`<option value="${i}"${i===now?' selected':''}>${esc(n)}${c?` · 의견 ${c}`:''}</option>`}).join('');$('shN').textContent=o?`다른 시트에 의견 ${o}개`:''};
+const scripts=async(S,now)=>{const on=new Set,N=S.names.map((_,i)=>i).filter(i=>!aux(S,i));try{const all=!(await look(S,now)).sure;for(const i of N)if(all||(await look(S,i)).sure)on.add(i)}catch{}return on};
+// 대본으로 보이는 시트만 고르게 한다. 나머지는 '읽을 열 바꾸기'에 있다
+const drawSheets=nn=>{const L=src.names,now=bk.cfg.sheet,S=src;if(!S.scr){S.scr=new Set;if(L.length>1)scripts(S,now).then(r=>{S.scr=r;if(src===S&&bk&&!$('book').hidden)drawSheets(th().length)})}const M=new Map(far().sheets.map(s=>[s.name,s.count])),o=L.reduce((s,n,i)=>s+(i===now?0:M.get(n)||0),0),V=L.map((n,i)=>i).filter(i=>i===now||S.scr.has(i)||M.get(L[i]));$('shF').hidden=V.length<2;
+ $('shS').innerHTML=V.map(i=>{const n=L[i],c=i===now?nn:M.get(n)||0;return`<option value="${i}"${i===now?' selected':''}>${esc(n)}${c?` · 의견 ${c}`:''}</option>`}).join('');$('shN').textContent=o?`다른 시트에 의견 ${o}개`:''};
 $('shS').onchange=async e=>{await toSheet(+e.target.value);if(bk&&!$('book').hidden)book()};
 const toBook=()=>{clearTimeout(sv);walk=back=null;cur='';book();save();const c=$('eps').querySelector('.cur');if(c&&c.getBoundingClientRect().top>innerHeight-120)c.scrollIntoView({block:'center'})};
 $('eps').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const E=eps[+b.dataset.k],p=bk.home??bk.pos??0;delete bk.home;jump(p>=E.s&&p<E.e?p:E.s)};
@@ -35,7 +37,7 @@ const repsOn=id=>{const C=Share.core,P=[C.mine(),...C.others().values()],to=new 
 const sweep=()=>{dry();const e=empty;empty=null;if(!e||e.b!==bk||!bk)return;const o=bk.notes?.[e.s]?.[e.r];if(!o||!isBlank(o))return;if(o.old)return erase(o.id,o.old);dropNote(e.s,e.r);TH=null;changed()};
 const erase=(id,old)=>{bury();const d={b:bk,id,old},n=repsOn(id);TH=null;changed();if(!n)return offer(d);$('askN').textContent=`다른 사람이 단 답글 ${n}개도 함께 보이지 않게 됩니다.`;$('ask').returnValue='';$('ask').onclose=()=>$('ask').returnValue==='ok'?offer(d):revive(d);$('ask').showModal()};
 const offer=d=>{dead=d;act('의견을 지웠습니다','되돌리기',()=>revive(d));d.t=setTimeout(()=>dead===d&&bury(),8200)};
-const bury=()=>{const d=dead;dead=null;if(!d)return;clearTimeout(d.t);const p=Gate.mine()&&spot(d.b,d.id);if(p&&isBlank(p.o)){inBook(d.b,()=>dropNote(p.s,p.k));TH=null;changed()}};
+const bury=()=>{seal();const d=dead;dead=null;if(!d)return;clearTimeout(d.t);const p=Gate.mine()&&spot(d.b,d.id);if(p&&isBlank(p.o)){inBook(d.b,()=>dropNote(p.s,p.k));TH=null;changed()}};
 const revive=d=>{if(dead===d){clearTimeout(d.t);dead=null}const p=spot(d.b,d.id);if(!p||!isBlank(p.o))return;Object.assign(p.o,d.old);delete p.o.old;inBook(d.b,()=>{touch(p.o);save()});TH=null;changed()};
 $('askY').onclick=()=>$('ask').close('ok');
 // 알림이 끝나기 전에 앱이 닫혀 빈 채로 남은 것. 남의 답글이 있으면 살려 둔다

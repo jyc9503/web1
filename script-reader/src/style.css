@@ -88,6 +88,16 @@ button{transition:background-color 140ms,color 140ms,transform 140ms cubic-bezie
 @media(hover:hover){button:not(.main,.li,.er,.av,[data-o],[aria-pressed=true]):hover{background:var(--line)}#eye button:hover,.tabs button:hover,.srt button:hover,#open:hover{background:none!important}}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}dialog[open],#row,#walk{animation:rise 220ms cubic-bezier(.22,1,.36,1)}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important}}
+/* ---- 텍스트 타입 */
+.n.loc{margin:2.2em 0 1.4em;color:var(--ink);font-weight:700}
+.en{text-align:center;font:.82em/1.7 var(--ui);color:var(--dim);margin:2.4em 0 1.8em}
+.d.mm{opacity:.8;border-left:2px solid var(--line);padding-left:10px}.t+.d.mm{margin-top:0}
+.ask .av{background:none!important;box-shadow:inset 0 0 0 1px var(--line);color:var(--dim)}
+/* 한글은 기울이면 깨져 보여 글자 위 점으로, 긴 것은 글꼴로 구분한다 */
+em{font-style:normal;text-emphasis:dot var(--dim);text-emphasis-position:over}em.l{text-emphasis:none;font-family:var(--ui);font-size:.95em;color:var(--dim)}
+.br{display:flex;gap:12px;border:1px solid var(--line);border-top:0;padding:.7em 1em;font-size:.94em}.br.a{border-top:1px solid var(--line);border-radius:12px 12px 0 0}.br.z{border-radius:0 0 12px 12px;margin-bottom:1.6em}.br.a.z{border-radius:12px}.br.s{background:var(--soft)}.br i{flex:none;font:500 .82em/2 var(--ui);color:var(--dim)}
+.nm small{font-size:1em;opacity:.75}.er b i,.li b i{font:500 13px/1 var(--ui);color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:2px 6px;margin-right:8px;display:inline-block}
+#setF{font-size:13px;color:var(--dim);overflow-wrap:anywhere;margin:-4px 0 8px}
 /* ---- 팀 의견 */
 .mk i{font-style:normal;color:var(--dim)}.mk.ok{opacity:1;color:var(--dim)}.mk.ok b{color:var(--dim)}
 .pv{display:inline-grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;background:hsl(var(--h) 30% 38%);color:#fff;font:500 12px/1 var(--ui)}
@@ -112,7 +122,7 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
 #walk #wC{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 12px;margin-top:8px;font-size:14px;line-height:1.5;white-space:normal}#wC>span{flex:1;color:var(--ink);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}#wC b{color:var(--link);margin-right:8px}
 .walking #text{padding-bottom:216px}
 .upd{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;font-size:14px;border-radius:0}.upd b{flex:none;color:var(--link)}#book .upd{border-radius:8px;margin-top:12px}
-#msg{display:flex;align-items:center;gap:16px;font-size:15px}#msg button{pointer-events:auto;margin:-8px -8px -8px auto;flex:none;background:none!important;padding:8px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:inherit}
+#msg{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;font-size:15px}#msg>span{flex:1;min-width:0}#msg>p{display:flex;align-items:center;gap:16px;flex:0 0 100%;font-size:14px}#msg button{pointer-events:auto;margin:-8px -8px -8px auto;flex:none;background:none!important;padding:8px;font-weight:700;text-decoration:underline;text-underline-offset:4px;color:inherit}
 .gs{font-size:13px;color:var(--dim)}#home .gs{margin:-8px 0 16px}.gb{display:flex;gap:8px}.gb button{font-size:14px;white-space:nowrap}.gb .new::after{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--link);margin-left:8px;vertical-align:middle}button:disabled{cursor:default}.gb button:disabled{color:var(--dim)}
 .nb,.keys{display:none}
 #team h3{margin-top:24px}#team header+h3{margin-top:4px}#team .go small{margin-left:auto;padding-right:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#team .go span{flex:none}#pasteY{margin:8px 0}#who p,#up p{font-size:14px}#whoN{margin-top:16px}#whoW{margin-top:12px;color:var(--link)}
@@ -124,7 +134,7 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
 @media(hover:hover){.fr:hover span{text-decoration:underline;text-underline-offset:4px}.fr:hover,#wC:hover{background:none!important}}
 #other{position:fixed;inset:0;z-index:20;max-width:none;background:var(--bg);overflow:auto;padding-block:24vh 48px}#other>*{display:block;width:min(360px,100%);margin-inline:auto}#other>button{width:auto;margin-left:max(0px,calc(50% - 180px))}#other h1{font:700 24px/1.4 var(--read)}#other p{margin-block:8px 24px;color:var(--dim)}
 #shF{display:flex;align-items:center;gap:12px;padding-top:12px}#shF select{width:auto;max-width:60%;font-size:14px}#shF small{flex:1}
-.lk{padding:16px 0;border-bottom:1px solid var(--line)}.lk>b{display:block}.lk .two button{flex:none}#tLink small{color:var(--ink)}#ask p{font-size:14px}
+.lk{padding:16px 0;border-bottom:1px solid var(--line)}.lk>b{display:block}.lk .two button{flex:none}#tLink small{color:var(--ink)}#ask p,#odd p{font-size:14px}#hLink{display:block;margin:20px 0 0 -12px;padding:12px;font-size:14px;color:var(--dim);text-decoration:underline;text-underline-offset:4px}#hLink[hidden]{display:none}
 .gs .bare{font-size:13px;padding:4px 8px;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
 /* ---- PC 폭 세 칸 */
 #sideL,#sideR{display:none}

@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),src=process.env.SR_SRC||path.join(__
 const code=['01-store.js','02-xlsx.js','03-items.js','04-share.js','05-backup.js'].map(f=>fs.readFileSync(path.join(src,f),'utf8')).join('').replace('if(!d)return false','if(!d)return true');   // node 에는 IndexedDB 가 없다. 메모리에만 두고 저장된 것으로 친다
 const make=new Function('localStorage','document','Date','globalThis',`let files=null;let bk=null,src=null,items=[];${code}
  return{mem,opt,F,guess,guessId,serial,build,compare,migrate,index:Share.core.index,locate:Share.core.locate,Share,Backup,me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,makeBackup,restoreBackup,
-  async open(b,S){bk=b;if(!b.sample)mem.files.set(b.id,new TextEncoder().encode(JSON.stringify(S)).buffer);src={names:['대본'],rows:async()=>S};items=build(S,b.cfg);await shareOpen()},look(b,s,i){bk=b;src=s;items=i},
+  async open(b,S){bk=b;if(!b.sample)mem.files.set(b.id,new TextEncoder().encode(JSON.stringify(S)).buffer);src={names:['대본'],rows:async()=>S};items=build(S,b.cfg);await shareOpen()},get overlap(){return overlap},get look2(){return{best,look,aux,repair,sureOf,heads,guessHead}},look(b,s,i){bk=b;src=s;items=i},
    set files(v){files=v&&v.map(path=>({path}))},elsewhere:()=>elsewhere(),linkBook:(k,p)=>linkBook(k,p),parse,csv,
   // 시트가 여럿인 엑셀 W={시트:줄들} 을 시트 name 으로 연다. 파일이 바뀌었으면 화면의 start() 처럼 그 시트만 비교해 옮긴다
   async sheets(b,W,name){const enc=new TextEncoder().encode(JSON.stringify(W)).buffer,old=b.W,names=Object.keys(W);if(old&&JSON.stringify(old)!==JSON.stringify(W)){b.prev={cfg:structuredClone(b.cfg),name:b.name,at:1};b.pend=true}
