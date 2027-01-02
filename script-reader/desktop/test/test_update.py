@@ -25,9 +25,10 @@ class UpdateTest(unittest.TestCase):
         self.put('reader/app.py', 'x = 1')
         self.new = {'reader/web/index.html': (PAGE % '1.10.0').encode(), 'reader/app.py': b'x = 2', 'reader/more.py': b'y = 1'}
         self.man = None
-        p = mock.patch.object(update, 'get', self.get)
-        p.start()
-        self.addCleanup(p.stop)
+        for k, f in (('get', self.get), ('heads', lambda: list(update.REFS))):
+            p = mock.patch.object(update, k, f)
+            p.start()
+            self.addCleanup(p.stop)
 
     def put(self, n, s):
         with open(os.path.join(self.t, n), 'w', encoding='utf-8') as f:
@@ -37,7 +38,7 @@ class UpdateTest(unittest.TestCase):
         with open(os.path.join(self.t, n), encoding='utf-8') as f:
             return f.read()
 
-    def get(self, ref, path, mark):
+    def get(self, ref, path):
         if ref == 'main':
             raise OSError
         if path.endswith('release.json'):

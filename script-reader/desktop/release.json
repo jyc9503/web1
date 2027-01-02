@@ -55,7 +55,7 @@
   },
   "reader/update.py": {
    "src": "desktop/reader/update.py",
-   "sha256": "7aef62de1cac2c89db0eeb5ee1b28b324994d9faa0543ac9f21197dc076e8d71"
+   "sha256": "b259465f1ef8154b15dcd8b0dd763f87beb0e38380359a2ca758ef5386cb93c8"
   },
   "reader/web/index.html": {
    "src": "index.html",

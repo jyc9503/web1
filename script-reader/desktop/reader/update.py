@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import re
-import secrets
 import threading
 import urllib.parse
 import urllib.request
@@ -14,6 +13,7 @@ from .files import DeskError, replace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOP = os.path.dirname(HERE)
+HEADS = 'https://github.com/jyc9503/web1.git/info/refs?service=git-upload-pack'
 FROM = 'https://raw.githubusercontent.com/jyc9503/web1/%s/script-reader/'
 REFS = ('main', 'claude/funny-planck-k4cvm3')   # 둘 중 높은 버전을 쓴다
 NAMES = re.compile(r'(대본 리더\.pyw|사용법\.md|reader/[a-z_]+\.(py|js|png)|reader/web/index\.html)\Z')
@@ -34,8 +34,18 @@ def now(top=TOP):
         return re.search(r'대본 리더 (\d+(?:\.\d+)+)', f.read()).group(1)
 
 
-def get(ref, path, mark, limit=5 << 20):
-    with urllib.request.urlopen(FROM % ref + urllib.parse.quote(path) + '?v=' + mark, timeout=15) as r:
+def heads():
+    """가지 이름을 커밋으로 바꾼다. 가지 이름으로 받으면 몇 분 전 파일이 섞여 올 수 있다."""
+    b = load(HEADS).decode('utf-8', 'replace')
+    return [m.group(1) for m in (re.search(r'([0-9a-f]{40}) refs/heads/%s\n' % re.escape(x), b) for x in REFS) if m]
+
+
+def get(ref, path):
+    return load(FROM % ref + urllib.parse.quote(path))
+
+
+def load(url, limit=5 << 20):
+    with urllib.request.urlopen(url, timeout=15) as r:
         b = r.read(limit + 1)
     if len(b) > limit:
         raise ValueError('너무 큰 파일')
@@ -44,9 +54,13 @@ def get(ref, path, mark, limit=5 << 20):
 
 def latest():
     best = None
-    for ref in REFS:
+    try:
+        refs = heads()
+    except OSError:
+        return None
+    for ref in refs:
         try:
-            m = json.loads(get(ref, 'desktop/release.json', secrets.token_hex(4)))
+            m = json.loads(get(ref, 'desktop/release.json'))
             if num(m['version']) and (not best or num(m['version']) > num(best[1]['version'])):
                 best = ref, m
         except (OSError, ValueError, KeyError, TypeError):
@@ -73,8 +87,8 @@ def fetch():
         for name, f in m['files'].items():
             if not NAMES.match(name) or '..' in f['src'].split('/'):
                 raise ValueError(name)
-            data = get(ref, f['src'], f['sha256'][:12])
-            if hashlib.sha256(data).hexdigest() != f['sha256']:   # 올라가는 중이면 파일끼리 버전이 섞일 수 있다
+            data = get(ref, f['src'])
+            if hashlib.sha256(data).hexdigest() != f['sha256']:
                 raise ValueError(name)
             if name.endswith(('.py', '.pyw')):
                 compile(data, name, 'exec')
@@ -84,7 +98,7 @@ def fetch():
     except OSError:
         raise DeskError('내려받지 못했습니다. 인터넷 연결을 확인하세요')
     except (ValueError, KeyError, TypeError, AttributeError, SyntaxError):
-        raise DeskError('새 버전이 아직 준비되지 않았습니다. 몇 분 뒤 다시 하세요')
+        raise DeskError('받은 파일이 올바르지 않아 바꾸지 않았습니다. 나중에 다시 하세요')
     return m['version'], out
 
 
