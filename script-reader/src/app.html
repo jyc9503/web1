@@ -6,11 +6,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
 /*CSS*/</style></head><body>
-<input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden>
-<main id="home"><div class="w"><header class="top"><h1>내 대본</h1><button id="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>대본 추가</button></header>
- <div id="books"></div><p class="note">캐릭터 이미지 © Smilegate</p></div></main>
+<input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden><input type="file" id="opin" accept=".json,.txt,application/json,text/plain" multiple hidden><input type="file" id="bak" hidden>
+<main id="home"><div class="w"><header class="top"><h1>내 대본</h1><span class="gb" id="deskB" hidden><button data-g="pull" hidden>새로 받기</button><button data-g="push" hidden>의견 올리기</button></span><button id="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>대본 추가</button><button class="bare" data-team aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></header><p class="gs" role="status" hidden></p>
+ <div id="deskE" hidden><h2>대본 폴더를 정하세요</h2><p>대본 엑셀이 들어 있는 폴더를 고르면 여기에 목록이 나옵니다.</p><button class="main" id="deskP">폴더 선택</button></div>
+ <div id="books"></div>
+ <section id="deskL" aria-label="대본 폴더" hidden><input type="search" id="fq" placeholder="파일, 폴더 이름 검색" aria-label="파일, 폴더 이름 검색"><div id="fl"></div></section><p class="note">캐릭터 이미지 © Smilegate</p></div></main>
 <main id="book" hidden><div id="eye"><img id="eyeI" alt=""><button id="bHome" aria-label="내 대본으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="bMore" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button><div><h1 id="bT"></h1><p id="bS"></p></div></div>
- <div class="w"><div class="tabs"><span role="tablist" style="display:flex"><button role="tab" id="tE" aria-controls="pE">회차</button><button role="tab" id="tC" aria-controls="cast">등장인물</button></span><button class="sp" id="bN2"></button><button id="bC2"></button></div>
+ <div class="w"><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button><div class="tabs"><span role="tablist" style="display:flex"><button role="tab" id="tE" aria-controls="pE">회차</button><button role="tab" id="tC" aria-controls="cast">등장인물</button></span><button class="sp" id="bN2"></button><button id="bC2"></button></div>
  <section id="pE"><div class="srt"><span id="eH"></span><button id="eF">1화부터</button><button id="eO">최신 화부터</button></div><div id="eps"></div></section>
  <div id="cast" role="tabpanel" hidden></div></div><div class="cta"><button class="main" id="bGo"></button></div></main>
 <main id="setup" class="w" hidden><h1>읽을 열 선택</h1><p><small>예시에 나온 내용이 맞는지 확인하세요</small></p>
@@ -18,24 +20,27 @@
  <label class="f"><b>제목 줄</b><select id="head"></select></label>
  <div id="maps"></div>
  <div class="acts"><button id="cancel">취소</button><button class="main" id="go">완료</button></div></main>
-<main id="read" hidden>
- <div id="bar"><div class="w"><button class="bare" id="back" aria-label="화 목록으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="ttl"></span><button class="bare" id="bToc" aria-label="목차와 검색"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button><button class="bare" id="bNote" aria-label="의견 모아 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11h-8l-4 3.5V16H5z"/></svg></button><button class="bare" id="bSet" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></div><div id="prog"></div></div>
- <div id="text" class="w"></div></main>
-<section id="walk" aria-label="이동" hidden><div><span id="wT" role="status"></span><button class="bare" id="wL">목록</button><button id="wB">읽던 곳으로</button><button class="bare" id="wX">여기서 읽기</button></div>
- <div class="st" id="wS"><button id="wP">이전</button><button id="wOk">처리함</button><button id="wN">다음</button></div></section>
+<main id="read" hidden><aside id="sideL" aria-label="목차와 검색"></aside><div id="mid">
+ <div id="bar"><div class="w"><button class="bare" id="back" aria-label="화 목록으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="ttl"></span><button class="bare" id="bToc" aria-label="목차와 검색"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button><button class="bare" id="bNote" aria-label="의견 모아 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11h-8l-4 3.5V16H5z"/></svg></button><button class="bare" id="bSet" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></div><div id="prog"></div><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button></div>
+ <div id="text" class="w"></div></div><aside id="sideR" aria-label="의견"></aside></main>
+<section id="walk" aria-label="이동" hidden><div><span id="wT" role="status"></span><button class="bare" id="wL">목록</button><button id="wB">읽던 곳으로</button><button class="bare" id="wX">여기서 읽기</button></div><button id="wC" aria-label="의견 열기"></button>
+ <div class="st" id="wS"><button id="wP">이전</button><button id="wOk">반영함</button><button id="wN">다음</button></div></section>
 <section id="row" aria-label="이 줄에 의견 남기기" hidden><header><span id="rowT"></span><button class="bare" id="rowX">닫기</button></header>
- <div class="chips" id="tags"></div><input id="memo" autocomplete="off" placeholder="메모" aria-label="메모">
- <footer><button id="cut"></button><button id="copy">대사 복사</button><button id="rowOk">처리함</button></footer></section>
+ <div id="rowL"></div>
+ <div id="rowM" role="group"><div class="chips" id="tags"></div><textarea id="memo" rows="1" autocomplete="off" placeholder="메모" aria-label="메모"></textarea></div>
+ <footer><button id="cut"></button><button id="copy">대사 복사</button><button id="rowOk">반영함</button><button id="rowXl" hidden>엑셀에서 열기</button></footer></section>
 <div id="msg" role="status" hidden></div>
-<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><p id="sum"></p><details id="splitF"><summary>화 나누는 기준 바꾸기</summary><select id="split" aria-label="화 나누는 기준"><option value="auto">자동</option><option value="mark">대본에 적힌 화</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><p><small>본문에서 대사를 눌러 직접 나눌 수도 있습니다</small></p></details><div id="tocL"></div></dialog>
+<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><div id="tocB"><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><p id="sum"></p><details id="splitF"><summary>화 나누는 기준 바꾸기</summary><select id="split" aria-label="화 나누는 기준"><option value="auto">자동</option><option value="mark">대본에 적힌 화</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><p><small>본문에서 대사를 눌러 직접 나눌 수도 있습니다</small></p></details><div id="tocL"></div></div></dialog>
 <dialog id="face"><header><h2>캐릭터 얼굴</h2><button data-x>닫기</button></header>
  <p><small>파일 이름을 캐릭터 이름과 같게 해 주세요<br>예: 유키.png, 유키_웃음.png</small></p>
  <p style="margin:12px 0"><button class="main" id="bulk">이미지 추가</button></p><div id="faceL"></div></dialog>
 <dialog id="note"><header><h2>의견 모아 보기</h2><button data-x>닫기</button></header>
- <div class="chips" id="noteF"></div>
- <div id="noteX"><div class="two"><select id="fmt" aria-label="내보내기 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button class="main" id="expo"></button></div>
- <label class="op">처리한 의견 숨기기<input type="checkbox" id="hideOk"></label></div><div id="noteL"></div>
- <details><summary>분류 편집</summary><p><small>삭제해도 이미 남긴 의견은 바뀌지 않습니다</small></p><div class="chips" id="tagE"></div><div class="two"><input type="search" id="tagN" maxlength="12" placeholder="새 분류 이름" aria-label="새 분류 이름"><button id="tagA">추가</button></div></details></dialog>
+ <div id="noteB"><div class="nh"><div class="seg" id="noteT" role="group" aria-label="처리 상태로 거르기"></div><button class="bare" data-team>공유</button></div>
+ <div class="two" id="noteF"><select id="noteP" aria-label="사람으로 거르기"></select><select id="noteG" aria-label="분류로 거르기"></select></div>
+ <div id="noteS"><div id="noteL"></div>
+ <details><summary>분류 편집</summary><p><small>삭제해도 이미 남긴 의견은 바뀌지 않습니다</small></p><div class="chips" id="tagE"></div><div class="two"><input type="search" id="tagN" maxlength="12" placeholder="새 분류 이름" aria-label="새 분류 이름"><button id="tagA">추가</button></div></details></div>
+ <div class="nb"><p class="gs" role="status" hidden></p><div class="gb"><button data-g="pull" hidden>새로 받기</button><button data-g="push" hidden>의견 올리기</button></div>
+ <p class="keys"><span><kbd>J</kbd>다음</span> <span><kbd>K</kbd>이전</span> <span><kbd>1</kbd>반영함</span> <span><kbd>2</kbd>보류</span> <span><kbd>3</kbd>반영 안 함</span> <span><kbd>R</kbd>답글</span></p></div></div></dialog>
 <dialog id="chg"><header><h2>이전 버전과 비교</h2><button data-x>닫기</button></header><p><small id="chgN"></small></p>
  <div class="chips" id="chgF" style="margin-top:10px"></div><label class="op">본문에 변경 표시<input type="checkbox" id="showC"></label><div id="chgL"></div></dialog>
 <dialog id="cp"><header><h2>복사하기</h2><button data-x>닫기</button></header><p><small>아래 글을 길게 눌러 전체 선택한 뒤 복사하세요</small></p><textarea id="cpT" readonly aria-label="복사할 내용"></textarea></dialog>
@@ -47,6 +52,15 @@
  <label class="op">고딕체로 보기<input type="checkbox" id="goth"></label>
  <label class="op">얼굴 보이기<input type="checkbox" id="showF"></label>
  <label class="op">지문·연출 보이기<input type="checkbox" id="showD"></label></dialog>
+<dialog id="team"><header><h2 id="teamH">의견 공유</h2><button data-x>닫기</button></header>
+ <h3>팀 의견</h3><button class="li go" id="tSend">의견 보내기</button><button class="li go" id="tGet">의견 받기</button><button class="li go" id="tAll">폰으로 가져갈 의견 파일</button><button class="li go" id="tName"><span>내 이름</span><small></small></button>
+ <details><summary>붙여 넣어 받기</summary><textarea id="pasteT" rows="3" aria-label="받은 의견 내용" placeholder="받은 내용을 붙여 넣으세요"></textarea><button id="pasteY">받기</button></details>
+ <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
+ <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
+ <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section></dialog>
+<dialog id="up"><header><h2>의견을 올릴까요?</h2></header><dl><dt>올릴 곳</dt><dd id="upB"></dd><dt>내용</dt><dd id="upC"></dd></dl><p><small>내 의견 파일만 올라갑니다. 대본은 바뀌지 않습니다.</small></p><div class="acts"><button data-x>취소</button><button class="main" id="upY">올리기</button></div></dialog>
 <dialog id="del"><header><h2>대본을 삭제할까요?</h2></header><p id="delN"></p><div class="acts"><button data-x>취소</button><button class="main" id="delY">삭제</button></div></dialog>
+<dialog id="who"><header><h2>내 이름</h2></header><p>폰과 PC에서 같은 이름을 쓰세요. 이름이 같아야 한 사람의 의견으로 합쳐집니다.</p><input type="text" id="whoN" maxlength="20" autocomplete="name" aria-label="내 이름" placeholder="팀에서 쓰는 이름"><p id="whoW" role="alert" hidden></p><div class="acts"><button type="button" data-x>취소</button><button class="main" id="whoY">확인</button></div></dialog>
+<dialog id="same"><header><h2>새 버전인가요?</h2></header><p id="sameN"></p><div class="acts"><button id="sameO">따로 추가</button><button class="main" id="sameY">새 버전으로 열기</button></div></dialog>
 <script>{
 /*JS*/}</script></body></html>

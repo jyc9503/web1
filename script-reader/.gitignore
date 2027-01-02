@@ -1,2 +1,4 @@
 img/
 .fankit-cache/
+dist/
+__pycache__/

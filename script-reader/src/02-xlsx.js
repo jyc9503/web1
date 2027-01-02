@@ -18,10 +18,17 @@ const parse=async buf=>{const h=new Uint8Array(buf,0,Math.min(4,buf.byteLength))
   for(const r of els(x,'row')){rn=+r.getAttribute('r')||rn+1;const a=[];let cn=-1;for(const c of r.children){const ref=(c.getAttribute('r')||'').match(/^[A-Z]+/);cn=ref?[...ref[0]].reduce((s,h)=>s*26+h.charCodeAt()-64,0)-1:cn+1;const ty=c.getAttribute('t');const v=els(c,'v')[0]?.textContent??'';a[cn]=ty==='s'?ss[+v]??'':ty==='inlineStr'?rich(c):ty==='e'?'':v}R[rn-1]=a}
   return cache[i]=Array.from(R,r=>Array.from(r||[],c=>c??''))}}};
 // ---- 열 추측
-const F=[['text','대사','읽을 본문',/대사|텍스트|본문|text|dialog|script|한국어|korean|^kr$|^ko|내용/i],['name','화자','화자가 없는 줄은 지문으로 표시됩니다',/화자|발화|캐릭터|이름|인물|speaker|character|^name|actor/i],['dir','지문·연출','없으면 선택하지 않아도 됩니다',/지문|연출|상황|디렉|direction|비고|메모|note/i],['scene','장면 구분','장면이 바뀌는 곳에서 화를 나눌 때 사용합니다',/씬|장면|scene|챕터|chapter|에피소드|episode|스테이지|막/i],['expr','표정','표정별 이미지를 쓸 때만 선택하세요',/표정|감정|emotion|face|expression/i]];
+const F=[['text','대사','읽을 본문',/대사|텍스트|본문|text|dialog|script|한국어|korean|^kr$|^ko|내용/i],['name','화자','화자가 없는 줄은 지문으로 표시됩니다',/화자|발화|캐릭터|이름|인물|speaker|character|^name|actor/i],['dir','지문·연출','없으면 선택하지 않아도 됩니다',/지문|연출|상황|디렉|direction|비고|메모|note/i],['scene','장면 구분','장면이 바뀌는 곳에서 화를 나눌 때 사용합니다',/씬|장면|scene|챕터|chapter|에피소드|episode|스테이지|막/i],['expr','표정','표정별 이미지를 쓸 때만 선택하세요',/표정|감정|emotion|face|expression/i],['id','대사 ID','있으면 대본이 수정되어도 의견이 같은 대사에 남습니다',/^(대사|텍스트|라인|고유|text|line|string|dialog(ue)?|unique)?[\s_-]*(u?id|guid|key|키|아이디|고유\s*(번호|코드|값|키))$/i]];
 const hit=(h,re)=>re.test(h)?(/(id|key|코드|번호|파일|사운드|voice)$/i.test(h.trim())?1:h.trim().length<8?3:2):0;
 const guessHead=R=>{let b=0,bs=0;R.slice(0,30).forEach((r,i)=>{const s=F.filter(f=>r.some(c=>c.length<30&&hit(c,f[3])>1)).length;if(s>bs){bs=s;b=i}});return bs?b:Math.max(0,R.findIndex(r=>r.filter(Boolean).length>1))};
+// 줄이 늘면 같이 밀리는 순번인가: 숫자만 있고 행 번호와 차이가 일정하거나 1씩 늘어난다. L=[[번호, 행]]
+const serial=L=>{const N=L.filter(([v])=>/^\d{1,15}(\.0+)?$/.test(v));if(N.length<2||N.length<L.length*.95)return false;const c=new Map;let up=0;N.forEach(([v,r],i)=>{c.set(v-r,(c.get(v-r)||0)+1);if(i&&v-N[i-1][0]===1)up++});return Math.max(...c.values())>=N.length*.95||up>=(N.length-1)*.95};
+// 대사 ID 열: 제목이 맞는 열 중 거의 채워지고 겹치지 않는 것. 제목으로 못 찾으면 값만 보고 고르되 순번은 뺀다
+const guessId=(R,h,m)=>{const H=R[h]||[],B=R.slice(h+1).map((r,i)=>[r,h+i+2]).filter(([r])=>m.text<0||clean(r[m.text])),used=new Set(Object.entries(m).filter(([k,v])=>k!=='id'&&v>=0).map(x=>x[1])),w=Math.max(0,...R.slice(h,h+300).map(r=>r.length)),named=F.find(f=>f[0]==='id')[3];if(!B.length)return-1;let b=-1,bs=0;
+ for(let i=0;i<w;i++){if(used.has(i))continue;const t=clean(H[i]),V=B.map(([r,n])=>[clean(r[i]),n]).filter(x=>x[0]),s=named.test(t)?3:/(^|[\s_-])(id|key)$|[a-z가-힣](ID|Id|Key|KEY|키)$|고유/.test(t)?2:1;
+  if(s<=bs||V.length<B.length*.9||new Set(V.map(x=>x[0])).size<V.length*.98||V.some(x=>x[0].length>80))continue;
+  if(s===1&&(V.length<5||V.length<B.length*.98||/번호|순번|순서|^no\.?$|^#$|index|order|시간|날짜|time|date/i.test(t)||V.some(x=>!/^[\w.:/#-]{2,40}$/.test(x[0]))||!V.every(x=>/\d/.test(x[0]))||serial(V)))continue;b=i;bs=s}return b};
 const guess=(R,h)=>{const H=R[h]||[],m={},used=new Set,body=R.slice(h+1,h+300),w=Math.max(0,...R.slice(h,h+300).map(r=>r.length)),fill=i=>body.some(r=>r[i]);
- for(const[k,,,re]of F){let b=-1,bs=0;for(let i=0;i<w;i++){const s=used.has(i)?0:hit(H[i]||'',re)+(fill(i)?.5:-1);if(s>bs&&hit(H[i]||'',re)){bs=s;b=i}}
+ for(const[k,,,re]of F){if(k==='id')continue;let b=-1,bs=0;for(let i=0;i<w;i++){const s=used.has(i)?0:hit(H[i]||'',re)+(fill(i)?.5:-1);if(s>bs&&hit(H[i]||'',re)){bs=s;b=i}}
   if(k==='text'&&b<0){let L=0;for(let i=0;i<w;i++){const l=body.reduce((s,r)=>s+(/[가-힣]/.test(r[i]||'')?r[i].length:0),0);if(l>L){L=l;b=i}}}
-  m[k]=b;if(b>=0)used.add(b)}return m};
+  m[k]=b;if(b>=0)used.add(b)}m.id=guessId(R,h,m);return m};
