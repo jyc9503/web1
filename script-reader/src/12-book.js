@@ -1,16 +1,20 @@
 // ---- 작품 페이지: 소개, 등장인물, 화 목록
 let rev=false,tab='E';
 const title=E=>E.l+(E.t?'. '+E.t:'');
-const book=()=>{const p=bk.home??bk.pos??0,c=epOf(p),nn=th().length,td=todo(),nc=dif?dif.chg.size+dif.nd:0,E=eps[c],k=(pickArts(),artOf(bk)),im=$('eyeI');
- im.style.visibility='';im.src=wideArt(k)||`img/key/${key(bk)}.webp`;im.style.objectPosition=k?`${ART[k]??50}% 30%`:'50% 20%';
- paintUpd();$('bT').textContent=nice(bk.name);$('bS').textContent=`${num(len(items))}${p?` · ${pct(bk)}% 읽음`:''}`;$('bGo').hidden=!E;if(E)$('bGo').textContent=p?`${E.l} 이어보기`:'첫 화 보기';
+// 지금 볼 화: 읽던 곳. 끝까지 읽고 나왔으면 다음 화
+const here=()=>{const p=bk.home??bk.pos??0,c=epOf(p),E=eps[c];return E&&bk.home===undefined&&eps[c+1]&&bk.ended===items[E.s].row?{c:c+1,p:eps[c+1].s,next:true}:{c,p}};
+// 그 화가 화면에 안 보이면 가운데로 옮긴다
+const aim=()=>{const e=$('eps').querySelector('.cur');bkBtn();if(!e||tab!=='E')return;const r=e.getBoundingClientRect(),low=$('bGo').getBoundingClientRect().top;if(r.top<60||r.bottom>(low>innerHeight*.7?low-16:innerHeight-16))e.scrollIntoView({block:'center'});bkBtn()};
+const book=()=>{const{c,p,next}=here(),nn=th().length,td=todo(),nc=dif?dif.chg.size+dif.nd:0,E=eps[c],k=(pickArts(),artOf(bk)),im=$('eyeI'),w=k&&ART[k]!==undefined,i0=key(bk),rd=pct(bk);
+ im.style.visibility='';im.src=w?`img/art/${k}.webp`:k?`img/cover/${k}.webp`:`img/key/${i0}.webp`;im.style.objectPosition=`${w?ART[k]:50}% ${w?28:k?8:14}%`;$('eye').style.setProperty('--t','#'+(TONE[k||'k'+i0]||'4a3f48'));
+ paintUpd();$('bT').textContent=nice(bk.name);$('bS').textContent=`${num(len(items))}${p?` · ${rd}% 읽음`:''}`;$('bP').hidden=!rd;$('bP').firstChild.style.width=rd+'%';$('bGo').hidden=!E;if(E)$('bGo').textContent=next?`${E.l} 보기`:p?`${E.l} 이어보기`:'첫 화 보기';
  $('tE').setAttribute('aria-selected',tab==='E');$('tC').setAttribute('aria-selected',tab==='C');$('pE').hidden=tab!=='E';$('cast').hidden=tab!=='C';
  $('cast').innerHTML=bk.cast.map(n=>`<div>${av(n)}${esc(n)}</div>`).join('')||'<p>등장인물이 없습니다</p>';$('bN2').hidden=!nn;$('bN2').textContent=td?`처리할 의견 ${td}`:`의견 ${nn}`;$('bC2').hidden=!dif;$('bC2').textContent=`변경 ${nc}`;$('bC2').className=nn?'':'sp';
- drawSheets(nn);const sp=eps.filter(E=>E.x),one=new Set(sp.map(E=>E.l)).size===1;$('eH').textContent=sp.length?`총 ${eps.length-sp.length}화 · ${one?sp[0].l:'번호 없는 장'} ${sp.length}개`:`총 ${eps.length}화`;$('eF').setAttribute('aria-pressed',!rev);$('eO').setAttribute('aria-pressed',rev);let last='';
+ drawSheets(nn);const sp=eps.filter(E=>E.x),one=new Set(sp.map(E=>E.l)).size===1;$('eH').textContent=sp.length?`총 ${eps.length-sp.length}화 · ${one?sp[0].l:'번호 없는 장'} ${sp.length}개`:`총 ${eps.length}화`;$('eF').setAttribute('aria-pressed',!rev);$('eO').setAttribute('aria-pressed',rev);
  const R=eps.map((E,k)=>{const w={};let n=0,v=0;for(let i=E.s;i<E.e;i++){const x=items[i];if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1;n+=at(i).length;if(dif?.chg.has(i))v++;v+=dif?.del.get(i)?.length||0}
-  // 썸네일: 그 화에서 대사가 많은 인물. 앞 화와 같은 그림이 이어지면 다음으로 많은 인물을 쓴다
-  const W=Object.entries(w).sort((a,b)=>(a[0]==='주인공')-(b[0]==='주인공')||b[1]-a[1]).map(x=>x[0]),K=W.filter(kit),m=K.find(x=>x!==last)||K[0]||W.find(x=>x!==last)||W[0]||'';last=m;const f=kit(m),u=f?`img/eye/${f}.webp`:url(m),ok=bk.done?.includes(items[E.s].row),cur=k===c&&p>0;
-  return`<button class="er${cur?' cur':ok?' ok':''}" data-k="${k}"><span class="th" style="background:${m?`hsl(${hue(m)} 22% 34%)`:'#4a4046'}">${esc([...m][0]||'')}${u?`<img src="${u}" alt="" loading="lazy">`:''}</span><span><b>${E.x&&E.h?`<i>${esc(E.l)}</i>${E.hh||esc(E.h)}`:esc(title(E))}</b><small>${num(len(items.slice(E.s,E.e)))}${n?` · 의견 ${n}`:''}${v?` · 변경 ${v}`:''}</small></span><em>${cur?'읽는 중':ok?'읽음':''}</em></button>`});
+  // 그 화에 많이 나오는 인물 얼굴 셋. 얼굴 그림이 있는 사람을 먼저 쓴다
+  const W=Object.entries(w).filter(x=>!inner(x[0])).sort((a,b)=>(a[0]==='주인공')-(b[0]==='주인공')||b[1]-a[1]).map(x=>x[0]),pic=m=>!!(kit(m)||url(m)||url(base(m))),F3=[...W.slice(0,6).filter(pic),...W.filter(m=>!pic(m)||W.indexOf(m)>5)].slice(0,3),ok=bk.done?.includes(items[E.s].row),cur=k===c&&(p>0||next),in1=cur&&!next?Math.max(2,Math.round((p-E.s)/(E.e-E.s)*100)):0;
+  return`<button class="er${cur?' cur':ok?' ok':''}" data-k="${k}"${cur?' aria-current="true"':''}><span class="th">${F3.map(m=>av(m)).join('')}</span><span class="et"><b>${E.x&&E.h?`<i>${esc(E.l)}</i>${E.hh||esc(E.h)}`:esc(title(E))}</b><small>${n?`<strong>의견 ${n}</strong> · `:''}${v?`변경 ${v} · `:''}${num(len(items.slice(E.s,E.e)))}${W.length?` · ${esc(W.slice(0,3).join(', '))}`:''}</small>${in1?`<span class="eb"><i style="width:${in1}%"></i></span>`:''}</span><em>${cur?next?'다음 화':'읽는 중':ok?'읽음':''}</em></button>`});
  $('eps').innerHTML=(rev?R.reverse():R).join('')||'<p>표시할 대사가 없습니다. 더보기에서 읽을 열을 확인하세요.</p>';bk.at2=E?title(E):'';show('book')};
 // 시트가 여럿이면 여기서 바꾼다. 다른 시트에 의견이 있으면 수를 보여 준다
 const scripts=async(S,now)=>{const on=new Set,N=S.names.map((_,i)=>i).filter(i=>!aux(S,i));try{const all=!(await look(S,now)).sure;for(const i of N)if(all||(await look(S,i)).sure)on.add(i)}catch{}return on};
@@ -18,13 +22,16 @@ const scripts=async(S,now)=>{const on=new Set,N=S.names.map((_,i)=>i).filter(i=>
 const drawSheets=nn=>{const L=src.names,now=bk.cfg.sheet,S=src;if(!S.scr){S.scr=new Set;if(L.length>1)scripts(S,now).then(r=>{S.scr=r;if(src===S&&bk&&!$('book').hidden)drawSheets(th().length)})}const M=new Map(far().sheets.map(s=>[s.name,s.count])),o=L.reduce((s,n,i)=>s+(i===now?0:M.get(n)||0),0),V=L.map((n,i)=>i).filter(i=>i===now||S.scr.has(i)||M.get(L[i]));$('shF').hidden=V.length<2;
  $('shS').innerHTML=V.map(i=>{const n=L[i],c=i===now?nn:M.get(n)||0;return`<option value="${i}"${i===now?' selected':''}>${esc(n)}${c?` · 의견 ${c}`:''}</option>`}).join('');$('shN').textContent=o?`다른 시트에 의견 ${o}개`:''};
 $('shS').onchange=async e=>{await toSheet(+e.target.value);if(bk&&!$('book').hidden)book()};
-const toBook=()=>{clearTimeout(sv);walk=back=null;cur='';book();save();const c=$('eps').querySelector('.cur');if(c&&c.getBoundingClientRect().top>innerHeight-120)c.scrollIntoView({block:'center'})};
+const toBook=()=>{clearTimeout(sv);walk=back=null;cur='';book();save();aim()};
 $('eps').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const E=eps[+b.dataset.k],p=bk.home??bk.pos??0;delete bk.home;jump(p>=E.s&&p<E.e?p:E.s)};
-$('bGo').onclick=()=>{const p=bk.home??bk.pos??0;delete bk.home;jump(p)};$('bHome').onclick=()=>{save();home()};$('bMore').onclick=()=>$('bSet').click();$('bN2').onclick=()=>openNotes();$('bC2').onclick=()=>changes();
+$('bGo').onclick=()=>{const{p}=here();delete bk.home;jump(p)};$('bBk').onclick=$('bHome').onclick=()=>{save();home()};
+// 그림이 위로 넘어가면 그 위의 뒤로 가기도 안 보이므로 탭 줄에 하나 둔다
+const bkBtn=()=>{if(!$('book').hidden)$('bBk').hidden=$('bHome').getBoundingClientRect().bottom>0};addEventListener('scroll',bkBtn,{passive:true});
+$('bMore').onclick=()=>$('bSet').click();$('bN2').onclick=()=>openNotes();$('bC2').onclick=()=>changes();
 const stay=f=>()=>{const y=scrollY;f();book();scrollTo(0,y)};$('eO').onclick=stay(()=>rev=true);$('eF').onclick=stay(()=>rev=false);$('tE').onclick=stay(()=>tab='E');$('tC').onclick=stay(()=>tab='C');
 const again=()=>{if($('read').hidden){const y=scrollY;$('text').innerHTML='';book();scrollTo(0,y)}else{const p=bk.pos||0;draw();jump(p)}};
 const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;$('prog').style.width=(m>0?Math.min(1,scrollY/m)*100:100)+'%'};
-let st,sv;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk||!$('nav'))return;prog();const r=[...$('text').querySelectorAll('.r')].findLast(e=>e.getBoundingClientRect().top<=90);let i=r?+r.dataset.i:eps[ce].s;if($('nav').getBoundingClientRect().top<innerHeight){markDone();if(ce===eps.length-1)i=items.length-1}bk.pos=i;if(back!==null&&!walk&&Math.abs(i-hopAt)>40)settle();if(eps[ce]&&back===null)bk.at2=title(eps[ce]);clearTimeout(sv);sv=setTimeout(save,600)},150)},{passive:true});
+let st,sv;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk||!$('nav'))return;prog();const r=[...$('text').querySelectorAll('.r')].findLast(e=>e.getBoundingClientRect().top<=90);let i=r?+r.dataset.i:eps[ce].s;delete bk.ended;if($('nav').getBoundingClientRect().top<innerHeight){markDone();if(document.documentElement.scrollHeight-innerHeight-scrollY<24)bk.ended=items[eps[ce].s].row;if(ce===eps.length-1)i=items.length-1}bk.pos=i;if(back!==null&&!walk&&Math.abs(i-hopAt)>40)settle();if(eps[ce]&&back===null)bk.at2=title(eps[ce]);clearTimeout(sv);sv=setTimeout(save,600)},150)},{passive:true});
 document.addEventListener('visibilitychange',()=>document.hidden&&save());addEventListener('pagehide',()=>save());
 $('back').onclick=toBook;
 // 분류와 메모를 모두 비운 의견은 입력 창을 닫을 때 지운다. 지운 기록은 되돌릴 수 없으므로,

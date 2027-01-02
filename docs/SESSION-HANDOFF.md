@@ -33,7 +33,7 @@
 
 ### 기획 외 작업
 
-- **대본 리더 앱** (`script-reader/`, v1.4, 브랜치 `claude/funny-planck-k4cvm3`): 엑셀 대본을 웹소설처럼 읽는 앱. 이어서 작업할 때는 `script-reader/README.md`를 먼저 읽는다.
+- **대본 리더 앱** (`script-reader/`, v1.5, 브랜치 `claude/funny-planck-k4cvm3`): 엑셀 대본을 웹소설처럼 읽는 앱. 이어서 작업할 때는 `script-reader/README.md`를 먼저 읽는다.
 
 ### 기획 요약 (스토리 맵 핀 이동 연출)
 스토리 중 배경 지도 위에서 핀(Actor)이 경로를 따라 이동하며 위치 정보를 보여주는 연출. 장소 마크, 이어가기(앞 연출 끝 상태에서 시작), 스토리 행의 열 2개(`map_scene_resource_id`, `map_close`)로 맵 열기·닫기, 속도 프리셋, 출발 조건, 자동 곡선 + 베지어 핸들.

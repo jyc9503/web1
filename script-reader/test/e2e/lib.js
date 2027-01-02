@@ -23,7 +23,9 @@ const phone=async(o={})=>{const c=await ctx({viewport:{width:390,height:844},...
 const reload=async p=>{await p.waitForTimeout(450);await p.reload();await p.locator('#home').waitFor();await p.waitForTimeout(250)};
 // 파일을 고르는 단추를 실제로 누르고 파일을 준다
 const give=async(p,click,...files)=>{const[c]=await Promise.all([p.waitForEvent('filechooser'),click()]);await c.setFiles(files)};
-const addBook=async(p,f)=>{await give(p,()=>p.locator('#home [data-add], #open').filter({visible:true}).first().click(),f);if(await Promise.race([p.locator('#setup').waitFor().then(()=>1),p.locator('#book').waitFor().then(()=>0),p.locator('#chg').waitFor().then(()=>0)]))await p.click('#go');await p.locator('#book').waitFor()};
+// 먼저 나온 화면 하나만 기다린다. 기다림을 남겨 두면 나중에 뜬 열 선택에서 엉뚱하게 완료를 누른다
+const came=async p=>{const l=p.locator('#setup:not([hidden]), #book:not([hidden]), #chg[open]').first();await l.waitFor();return l.getAttribute('id')};
+const addBook=async(p,f)=>{await give(p,()=>p.locator('#home [data-add], #open').filter({visible:true}).first().click(),f);if(await came(p)==='setup')await p.click('#go');await p.locator('#book').waitFor()};
 // 알림은 몇 초 동안 위쪽 단추를 가리므로 함께 치운다
 const closeAll=async p=>{await p.evaluate(()=>{document.getElementById('msg').hidden=true});for(let i=0;i<4&&await p.locator('dialog[open]').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(80)}};
 const line=(p,t)=>p.locator('#text .r').filter({hasText:t}).first();
@@ -46,7 +48,7 @@ const desk=async(name,root,o={})=>{const home=J('home-'+name);fs.mkdirSync(home,
  const port=await free(),a=spawn(process.env.PY||(process.platform==='win32'?'python':'python3'),['-c',PY,path.join(APP,'desktop'),home,String(port)],{env,stdio:['ignore','pipe','inherit']});apps.push(a);
  const u=await new Promise((r,j)=>{let s='';a.stdout.on('data',d=>{s+=d;const m=s.match(/URL (\S+)/);if(m)r(m[1]);if(/ALERT/.test(s))j(Error(s))});a.on('exit',c=>j(Error('PC 앱이 꺼졌습니다 '+c)))});
  const c=await ctx({viewport:{width:1280,height:800},...o}),p=watch(await c.newPage());await p.goto(u);await p.locator('#home').waitFor();return Object.assign(p,{app:a,port,home})};
-const openScript=async(p,stem)=>{const r=p.locator('#fl [data-p]').filter({hasText:stem}).first();await r.waitFor({state:'attached'});if(!await r.isVisible())await p.locator('#fl .ot summary').click();await r.click();await Promise.race([p.locator('#setup').waitFor().then(()=>p.click('#go')),p.locator('#book').waitFor()]);await p.locator('#book').waitFor()};
+const openScript=async(p,stem)=>{const r=p.locator('#fl [data-p]').filter({hasText:stem}).first();await r.waitFor({state:'attached'});if(!await r.isVisible())await p.locator('#fl .ot summary').click();await r.click();if(await came(p)==='setup')await p.click('#go');await p.locator('#book').waitFor()};
 // 앞의 알림이 남아 있으면 새 결과로 잘못 읽는다
 const quiet=p=>p.evaluate(()=>{document.getElementById('msg').hidden=true});
 const pull=async p=>{await quiet(p);await p.locator('[data-g=pull]').filter({visible:true}).first().click();await p.locator('#msg').waitFor();await p.waitForFunction(()=>![...document.querySelectorAll('[data-g]')].some(b=>b.disabled));return msg(p)};

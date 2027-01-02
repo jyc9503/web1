@@ -23,6 +23,14 @@ test('첫 화면: 주인공이 같아도 표지가 겹치지 않고, 정렬을 �
  const g=await L.desk('표지',R),pics=()=>g.locator('#fl .bkr').evaluateAll(E=>Object.fromEntries(E.map(e=>[e.dataset.p[0],e.querySelector('img').getAttribute('src')])));await g.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('sr-scan')||'{}')).length===3);await W(g,300);
  const a=await pics();A.notEqual(a['가'],a['나']);A.match(a['가'],/cover\/189/);await g.click('#fS [data-s=name]');A.deepEqual(await pics(),a);A.deepEqual(g.errs,[])});
 
+for(const wide of[false,true])test(`화 목록: 열면 읽던 화가 보이고, 다 읽었으면 다음 화 (${wide?'PC':'폰'} 폭)`,async()=>{
+ const S=[L.HEAD,...Array.from({length:30},(_,e)=>[[`E${e}_0`,'',`${e+1}화`,''],...Array.from({length:30},(_,i)=>[`E${e}_${i+1}`,'하나',`${e+1}화에서 지어낸 ${i+1}번째 대사입니다.`,''])]).flat()],p=await L.phone(wide?{viewport:{width:1280,height:800}}:{}),cur=p.locator('#eps .cur'),open=async()=>{await p.locator('#home').waitFor();await p.click('.hero .all');await p.locator('#book').waitFor();await W(p,300)};
+ const seen=async t=>{A.match(await cur.innerText(),t);A.ok(await cur.evaluate(e=>{const r=e.getBoundingClientRect(),x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return r.top>=0&&r.bottom<=innerHeight&&e.contains(x)}),'읽던 화가 가려지지 않고 보인다')};
+ await L.addBook(p,L.book('긴 대본.xlsx',S));A.equal(await cur.count(),0);A.equal(await p.evaluate(()=>scrollY),0);await p.click('#eps [data-k="19"]');await p.evaluate(()=>[...document.querySelectorAll('#text .r')][10].scrollIntoView());await W(p,900);
+ await p.click('#back');await W(p,300);await seen(/20화[\s\S]*읽는 중/);await p.locator(wide?'#bHome':'#bBk').click();await open();await seen(/20화[\s\S]*읽는 중/);A.match(await p.innerText('#bGo'),/20화 이어보기/);
+ // 끝까지 읽고 나오면 다음 화. 다시 켜도 같다
+ await p.click('#bGo');await W(p,300);await p.evaluate(()=>scrollTo(0,1e6));await W(p,900);await p.click('#back');await W(p,300);await seen(/21화[\s\S]*다음 화/);await W(p,600);await L.reload(p);A.match(await p.locator('.hero').innerText(),/21화/);await open();await seen(/21화[\s\S]*다음 화/);await p.click('#bGo');await L.line(p,'21화에서 지어낸 1번째').waitFor();A.deepEqual(p.errs,[])});
+
 test('뒤로 가기가 늦게 도착해도 새로 연 화면을 닫지 않는다',async()=>{
  const R=J('늦은 뒤로');fs.mkdirSync(R);fs.writeFileSync(R+'/낯선 열.xlsx',L.xlsx(L.story().map((r,i)=>i?r:['가','나','다','라'])));const g=await L.desk('늦은',R);await g.locator('#fl .ot summary').click();
  await g.evaluate(()=>{const go=history.go.bind(history);history.go=n=>setTimeout(()=>go(n),700)});const open=async()=>{await g.locator('#fl .fr').click();await g.locator('#setup').waitFor()};
