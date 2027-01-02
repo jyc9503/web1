@@ -29,7 +29,7 @@ const addBook=async(p,f)=>{await give(p,()=>p.locator('#home [data-add], #open')
 // 알림은 몇 초 동안 위쪽 단추를 가리므로 함께 치운다
 const closeAll=async p=>{await p.evaluate(()=>{document.getElementById('msg').hidden=true});for(let i=0;i<4&&await p.locator('dialog[open]').count();i++){await p.keyboard.press('Escape');await p.waitForTimeout(80)}};
 const line=(p,t)=>p.locator('#text .r').filter({hasText:t}).first();
-const note=async(p,t,{tag,memo})=>{await line(p,t).locator('p,div').last().click();const ed=p.locator('#noteL .now [data-a=edit]');await p.locator('#row').or(ed).first().waitFor();if(!await p.locator('#row').isVisible())await ed.click();await p.locator('#row').waitFor();if(tag)await p.locator('#tags button').filter({hasText:tag}).first().click();if(memo)await p.fill('#memo',memo);await p.click('#rowX')};
+const note=async(p,t,{tag,memo})=>{await line(p,t).locator('p,div').last().click();const ed=p.locator('#noteL .now [data-a=edit]');await p.locator('#row').or(ed).first().waitFor();if(!await p.locator('#row').isVisible())await ed.click();await p.locator('#row').waitFor();if(tag&&!await p.locator('#tags').isVisible())await p.focus('#memo');if(tag)await p.locator('#tags button').filter({hasText:tag}).first().click();if(memo)await p.fill('#memo',memo);await p.click('#rowX')};
 const save=async(p,click)=>{const[d]=await Promise.all([p.waitForEvent('download'),click()]);const f=J('dl-'+Math.random().toString(36).slice(2));await d.saveAs(f);return{name:d.suggestedFilename(),mimeType:'application/octet-stream',buffer:fs.readFileSync(f)}};
 const setName=async(p,n)=>{await p.locator('#who').waitFor();await p.fill('#whoN',n);await p.click('#whoY')};
 const msg=p=>p.locator('#msg').textContent();

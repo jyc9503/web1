@@ -31,7 +31,7 @@ const RK={text:[[0,/대사\s*(수|량)|타입|유형|type|여부|총계|개수/i
 const rank=(k,h)=>{h=clean(h);if(!h||h.length>=30)return 0;const r=RK[k].find(x=>x[1].test(h))?.[0]||0;return k!=='id'&&r>1&&/(id|key|코드|번호|파일|사운드|voice)$/i.test(h)?1:r===3&&k!=='id'&&h.length>=8?2:r};
 // 제목이 두세 줄에 나뉘어 있으면(자료형, 설명, 키 이름) 비어 있는 칸은 바로 위 줄들에서 찾는다
 const heads=(R,h)=>{const H=R[h]||[],w=Math.max(H.length,...R.slice(Math.max(0,h-3),h).map(r=>r.length));return Array.from({length:w},(_,i)=>{for(let k=h;k>=0&&k>h-4;k--){const t=clean(R[k]?.[i]);if(t)return t.length<30?t:''}return''})};
-const guessHead=R=>{let b=0,bs=0;R.slice(0,30).forEach((r,i)=>{const s=F.filter(([k])=>r.some(c=>rank(k,c)>1)).length;if(s>bs){bs=s;b=i}});return bs?b:Math.max(0,R.findIndex(r=>r.filter(Boolean).length>1))};
+const guessHead=R=>{let b=0,bs=0;R.slice(0,30).forEach((r,i)=>{const s=F.filter(([k])=>r.some(c=>rank(k,c)>1)).length;if(s===1&&!r.some(c=>F.some(([k])=>rank(k,c)>2)))return;if(s>bs){bs=s;b=i}});return bs?b:Math.max(0,R.findIndex(r=>r.filter(Boolean).length>1))};
 // 텍스트 타입 -> 보여 주는 방식. 모르는 것은 보통 글이다
 const KIND={CHAPTER:'ch',ENDING:'end',LOCATION:'loc',CAPTION:'cap',NARRATION:'cap',CHOICE:'ask',EMPTY:'memo',서머리:'sum',SUMMARY:'sum'},kindOf=v=>{const u=clean(v).toUpperCase();return Object.hasOwn(KIND,u)?KIND[u]:/^선택지\s*\d+$/.test(u)?'opt':''};
 // 줄이 늘면 같이 밀리는 순번인가: 숫자만 있고 행 번호와 차이가 일정하거나 1씩 늘어난다. L=[[번호, 행]]

@@ -7,7 +7,7 @@ const NAME='1234_누구_-_등대_이야기 (1).xlsx';
 module.exports=test=>{
 test('팀 엑셀: 열 선택 없이 열고, 제목만 보이고, 타입대로 읽힌다',async()=>{
  const p=await L.phone();await L.give(p,()=>p.locator('#home [data-add], #open').filter({visible:true}).first().click(),L.book(NAME,xl));await p.locator('#book').waitFor();A.equal(await p.locator('#bT').innerText(),'등대 이야기');A.match(await p.locator('#eH').innerText(),/총 1화 · 엔딩 1개/);A.deepEqual(await p.locator('#eps b').allInnerTexts(),['1화. 낡은 등대','엔딩꺼진 불빛']);await W(p,400);A.equal(await p.locator('#shF').isVisible(),false);
- await p.click('#bMore');A.equal(await p.locator('#setF').innerText(),NAME.replace('.xlsx',''));await L.closeAll(p);await W(p,300);await p.click('#bGo');const T=p.locator('#text');
+ await p.click('#bMore');A.ok((await p.locator('#setF').innerText()).includes(NAME.replace('.xlsx','')));await L.closeAll(p);await W(p,300);await p.click('#bGo');const T=p.locator('#text');
  A.equal(await T.locator('.loc').innerText(),'바닷가 마을, 아침');A.equal(await T.locator('.mm').innerText(),'화면이 어두워진다');A.equal(await T.locator('em').innerText(),'오랜만');A.equal(await T.locator('.br').count(),3);A.equal(await T.locator('.en').innerText(),'To be continued...');A.equal(await T.locator('.ask').count(),1);A.ok(!/[{}<>]|나레이션|연출용/.test(await T.innerText()));
  if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/form.png',fullPage:true});
  await p.click('#bToc');await p.fill('#q','정말 오랜만이야');A.equal(await p.locator('#tocL [data-j]').count(),1);A.deepEqual(p.errs,[])});

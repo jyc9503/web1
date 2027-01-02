@@ -38,7 +38,7 @@ test('이름 바뀐 대본 잇기와 되돌리기, 팀원의 의견도 따라온
 test('PC 묶음을 받은 폰: 열기 전에도 맞는 의견은 세고, 다른 폴더의 것만 알린다',async()=>{
  const p=await L.phone();await L.addBook(p,L.book('1장.xlsx',other()));await toHome(p);const op=(i,S,k,path)=>({id:'op-'+path.length+'-'+i,book:'1장',path,sheet:'대본',lid:S[k][0],row:k+1,n:S[k][1],t:S[k][2],tags:[],memo:path,at:1,upd:1});
  await p.setInputFiles('#opin',{name:'의견.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'script-reader',v:1,by:'나래',opinions:[op(1,L.story(),3,'1부/1장.xlsx'),op(2,L.story(),4,'1부/1장.xlsx'),op(3,other(),3,'이부/1장.xlsx')],replies:[],states:[],gone:[]}))});
- await say(p,/의견 2개는 아직 연결되지 않았습니다/);await p.locator('#books').filter({hasText:'처리할 의견 1'}).waitFor();await p.locator('#hLink').filter({hasText:'2개'}).waitFor();await p.locator('#books [data-o]').first().click();A.deepEqual(await list(p),['이부/1장.xlsx']);A.deepEqual(p.errs,[])});
+ await say(p,/의견 2개는 아직 연결되지 않았습니다/);await p.locator('#todo').filter({hasText:'처리할 의견 1'}).waitFor();await p.locator('#hLink').filter({hasText:'2개'}).waitFor();await p.locator('#books [data-o]').first().click();A.deepEqual(await list(p),['이부/1장.xlsx']);A.deepEqual(p.errs,[])});
 
 test('이미 연 대본에 잇고 되돌리기, 잇다가 열 선택에서 그만두기',async()=>{
  const p=await L.phone();await L.addBook(p,L.book('새 이름.xlsx',L.story()));await p.click('#bGo');await L.note(p,'1화에서 지어낸 2번째',{memo:'내 것'});await toHome(p);const S=L.story(),op=(i,k)=>({id:'op-none-'+i,book:'옛 이름',sheet:'대본',lid:S[k][0],row:k+1,n:S[k][1],t:S[k][2],tags:[],memo:'남 '+i,at:1,upd:1}),link=async()=>{await p.click('#hLink');await p.locator('#linkL select').selectOption({label:'새 이름'});await shot(p,'link');await p.locator('#linkL [data-i]').click();await say(p,/2개를 연결했습니다/)};

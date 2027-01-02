@@ -13,9 +13,11 @@ const drawNotes=()=>{if(cur)fold(false);const A=th(),by=[...new Set(A.filter(T=>
  const sel=(L,v)=>L.map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
  // select 값에는 \0 을 쓸 수 없어 앞에 구분 글자를 붙인다
  $('noteP').innerHTML=sel([['','모든 사람'],...(mn?[['m','내 의견']]:[]),...by.map(n=>['n'+n,n])],np==='\0'?'m':np&&'n'+np);$('noteG').innerHTML=sel([['','모든 분류'],...tg.map(t=>['t'+t,t]),...(mm?[['m','메모 있음']]:[])],nf==='\0'?'m':nf&&'t'+nf);
- $('noteP').hidden=by.length+mn<2;$('noteG').hidden=tg.length+mm<2;$('noteF').hidden=$('noteP').hidden&&$('noteG').hidden;
+ $('noteP').hidden=by.length+mn<2;$('noteG').hidden=tg.length+mm<2;$('noteF').hidden=$('noteP').hidden&&$('noteG').hidden||A.length<6&&!np&&!nf;
  const L=shown(),box=wide.matches?$('noteS'):$('note'),y=box.scrollTop,w=wide.matches;if(w)cap=Math.max(cap,L.findIndex(T=>T.id===cur)+20);let g=false;
- $('noteL').innerHTML=L.slice(0,cap).map(T=>{const h=T.lost&&!g?`<div class="lost"><b>대사를 찾지 못한 의견 ${L.filter(T=>T.lost).length}</b><small>대본에서 지워졌거나 크게 바뀐 대사입니다</small></div>`:'';g||=T.lost;return h+card(T,{quote:true,full:w&&T.id===cur,now:T.id===cur,plain:w&&T.id!==cur})}).join('')+(L.length>cap?`<button id="noteM">${L.length-cap}개 더 보기</button>`:'')||`<p class="none">${!A.length?'대사를 누르면 의견을 쓸 수 있습니다':nst==='todo'&&!np&&!nf?'처리할 의견이 없습니다':'해당하는 의견이 없습니다'}</p>`;box.scrollTop=y;
+ // 폰: 방금 받은 의견을 먼저 보여 준다
+ const nw=w?0:L.filter(T=>fresh.has(T.id)&&!T.lost).length,V=nw&&nw<L.length?[...L].sort((a,b)=>(fresh.has(b.id)&&!b.lost)-(fresh.has(a.id)&&!a.lost)):L,sep=i=>V!==L&&(!i||i===nw)?`<h3 class="gh3">${i?'다른 의견':`새 의견 ${nw}`}</h3>`:'';
+ $('noteL').innerHTML=V.slice(0,cap).map((T,i)=>{const h=T.lost&&!g?`<div class="lost"><b>대사를 찾지 못한 의견 ${L.filter(T=>T.lost).length}</b><small>대본에서 지워졌거나 크게 바뀐 대사입니다</small></div>`:'';g||=T.lost;return h+sep(i)+card(T,{quote:true,full:w&&T.id===cur,now:T.id===cur,plain:w&&T.id!==cur})}).join('')+(L.length>cap?`<button id="noteM">${L.length-cap}개 더 보기</button>`:'')||`<p class="none">${!A.length?'<b>의견이 없습니다</b>대사를 누르면 의견을 쓸 수 있습니다':nst==='todo'&&!np&&!nf?'처리할 의견이 없습니다':'해당하는 의견이 없습니다'}</p>`;box.scrollTop=y;
  $('tagE').innerHTML=opt.tags.map(t=>`<button data-rm="${esc(t)}" aria-label="${esc(t)} 분류 빼기">${esc(t)} ×</button>`).join('')};
 const openNotes=()=>{if(!$('read').hidden)unsel();if(wide.matches){fold(false);if($('read').hidden){const p=bk.home??bk.pos??0;delete bk.home;jump(p)}return drawNotes()}cap=100;drawNotes();$('note').showModal();$('note').scrollTop=0};
 $('bNote').onclick=()=>wide.matches?fold(!opt.fold):openNotes();

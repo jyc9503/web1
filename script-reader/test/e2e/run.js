@@ -24,7 +24,7 @@ test('폰: 열기, 목차, 읽기, 의견, 답글, 처리, 보내고 받기, 새
  const q=await L.phone();await L.addBook(q,L.book(FILE,L.story()));await q.click('#bGo');A.match(await take(q,mine),/가람/);A.match(await take(q,mine),/없습니다/,'두 번 받아도 늘지 않는다');
  for(const t of['{','<html>','{"app":"script-reader","v":1}'])A.match(await take(q,{name:'깨짐.json',mimeType:'application/json',buffer:Buffer.from(t)}),/아닙니다/);
  await openNotes(q);A.equal(await notes(q).count(),2);await of(q,'폰에서 남긴').locator('[data-a=rep]').click();await of(q,'폰에서 남긴').locator('textarea').fill('답글 <img src=x onerror=alert(1)>');await of(q,'폰에서 남긴').locator('[data-a=send]').click();await L.setName(q,'나래');
- await has(of(q,'폰에서 남긴'),/답글 <img/);await of(q,'폰에서 남긴').locator('select').selectOption('applied');await q.waitForFunction(()=>document.querySelectorAll('#noteL [data-id]').length===1);
+ await has(of(q,'폰에서 남긴'),/답글 <img/);await of(q,'폰에서 남긴').locator('[data-v=applied]').click();await q.waitForFunction(()=>document.querySelectorAll('#noteL [data-id]').length===1);
  await share(q);const back=await L.save(q,()=>q.click('#tSend'));await take(p,back);await openNotes(p);await all(p);await has(of(p,'폰에서 남긴'),/반영함[\s\S]*답글 1/);A.equal(await p.locator('img[src="x"]').count(),0);await L.closeAll(p);
  // 새 버전: 바뀐 곳이 보이고 의견은 같은 대사에
  if(await p.locator('#read').isVisible())await p.click('#back');await p.click('#bMore');await L.give(p,()=>p.click('#bUp'),L.book('시험 대본_수정.xlsx',edited()));await p.locator('#chg').waitFor();A.equal(await p.locator('#chgL [data-j]').count(),3);await has(p.locator('#chgL'),/끼워 넣은 줄[\s\S]*완전히 새로 쓴 문장/);await L.closeAll(p);
