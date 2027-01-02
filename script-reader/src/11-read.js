@@ -9,6 +9,11 @@ const kits=b=>b.sample?[344]:[...new Set((b.cast||[]).map(kit).filter(Boolean))]
 // '#일감번호_작성자_-_제목 (1)' 에서는 제목만 보인다. 번호와 작성자는 곁들여 작게, 원래 이름은 더보기에 있다
 const parts=n=>{const m=n.match(/^#?(\d{3,})[_\s]+(?:([^-]{1,40}?)[_\s]+)?-[_\s]+(.*\S)/),c=s=>s.replace(/_/g,' ').replace(/ {2,}/g,' ').trim(),t=m&&c(m[3].replace(/\s*\(\d+\)(?=$| \[\d+\]$)/,''));return t?{t,who:c(m[2]||''),no:'#'+m[1]}:{t:c(n),who:'',no:''}},nice=n=>parts(n).t;
 const wideArt=k=>k?ART[k]!==undefined?`img/art/${k}.webp`:`img/eye/${k}.webp`:'';
+// 그림에서 뽑은 바탕색 (build_tone.py). k0~k2 는 인물을 모를 때 쓰는 대표 그림
+const TONE={"181":"325c67","182":"625357","183":"323f79","184":"515a2f","185":"6f4e56","186":"325a79","188":"6f4334","189":"2f5b74","190":"344972","191":"4f5673","193":"3d5b61","194":"67552a","195":"325a7b","196":"64553c","197":"39395b","198":"2c5c6d","199":"3a568f","200":"305b76","201":"66493a","202":"744e2f","205":"44548b","207":"415971","209":"754a59","211":"4e537b","213":"355b69","336":"6f5132","344":"34437f","386":"3f5683","180":"494647","187":"50443f","192":"5b4c4b","203":"692b38","204":"625453","206":"595456","208":"524e4c","210":"5e5554","212":"6a5056","214":"534b4e","215":"6b2c32","216":"594d46","217":"4e463c","218":"4b4444","k0":"5b4f6b","k1":"734d40","k2":"4c3c50"};
+// 주인공이 같은 대본끼리 표지가 겹치지 않게, 앞에서 쓴 인물이면 다음으로 많이 나오는 인물로. 이름순으로 정해 정렬을 바꿔도 표지는 그대로다
+let ARTS=new Map;const aid=b=>b.path||b.id,pickArts=()=>{const M=new Map,used=new Set;for(const b of mem.books.values())M.set(aid(b),kits(b));for(const f of files||[])if(!M.has(f.path))M.set(f.path,known(f)?.k||[]);ARTS=new Map;for(const id of[...M.keys()].sort()){const K=M.get(id).slice(0,3),k=K.find(x=>!used.has(x))||K[0]||0;used.add(k);ARTS.set(id,k)}};
+const artOf=b=>b.sample?344:ARTS.get(aid(b))??lead(b);
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.style.visibility='hidden'},true);
 const url=k=>{const b=mem.faces.get(k);if(!b)return'';if(!urls.has(k))urls.set(k,URL.createObjectURL(new Blob([b],{type:'image/jpeg'})));return urls.get(k)};
 const hue=n=>[...n].reduce((h,c)=>(h*31+c.charCodeAt())%360,7);

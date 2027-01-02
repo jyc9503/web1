@@ -18,6 +18,11 @@ for(const wide of[false,true])test(`첫 화면: 이어보기와 처리할 의견
  A.match(await p.locator('.hero').innerText(),/시험 대본[\s\S]*% 읽음[\s\S]*1화 이어보기[\s\S]*처리할 의견 2/);await p.click('.hero [data-go]');await p.locator('#read').waitFor();await W(p,500);A.ok(Math.abs(await top()-at)<=2,'읽던 곳에서 이어진다');
  await home();A.equal(await p.locator('.td').count(),2);await p.locator('.td').filter({hasText:'앞쪽 의견'}).click();await p.locator('#read').waitFor();await W(p,500);A.ok(await L.line(p,'1화에서 지어낸 2번째').evaluate(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),'그 대사가 보인다');A.deepEqual(p.errs,[])});
 
+test('첫 화면: 주인공이 같아도 표지가 겹치지 않고, 정렬을 바꿔도 그대로다',async()=>{
+ const R=J('표지');fs.mkdirSync(R);const who=(...W)=>L.story().map((r,i)=>i&&r[1]?[r[0],W[i%3?0:1],r[2],'']:r);for(const[n,W]of[['가',['미카','루크']],['나',['미카','린']],['다',['미카','루크']]])fs.writeFileSync(`${R}/${n}.xlsx`,L.xlsx(who(...W)));
+ const g=await L.desk('표지',R),pics=()=>g.locator('#fl .bkr').evaluateAll(E=>Object.fromEntries(E.map(e=>[e.dataset.p[0],e.querySelector('img').getAttribute('src')])));await g.waitForFunction(()=>Object.keys(JSON.parse(localStorage.getItem('sr-scan')||'{}')).length===3);await W(g,300);
+ const a=await pics();A.notEqual(a['가'],a['나']);A.match(a['가'],/cover\/189/);await g.click('#fS [data-s=name]');A.deepEqual(await pics(),a);A.deepEqual(g.errs,[])});
+
 test('뒤로 가기가 늦게 도착해도 새로 연 화면을 닫지 않는다',async()=>{
  const R=J('늦은 뒤로');fs.mkdirSync(R);fs.writeFileSync(R+'/낯선 열.xlsx',L.xlsx(L.story().map((r,i)=>i?r:['가','나','다','라'])));const g=await L.desk('늦은',R);await g.locator('#fl .ot summary').click();
  await g.evaluate(()=>{const go=history.go.bind(history);history.go=n=>setTimeout(()=>go(n),700)});const open=async()=>{await g.locator('#fl .fr').click();await g.locator('#setup').waitFor()};
