@@ -187,7 +187,7 @@ const startDesk=async()=>{if(!window.desk)return;try{const v=sessionStorage.getI
 // ---- PC 폭: 왼쪽 목차, 가운데 본문, 오른쪽 의견. 창에 있던 내용을 옆 칸으로 옮긴다
 const wide=matchMedia('(min-width:1100px)');
 const dock=()=>{const w=wide.matches;if(!bk&&!$('home').hidden)drawHome();for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};
-wide.onchange=dock;
+wide.onchange=()=>{apply();dock()};
 // 한글 입력 상태에서도 되도록 글자가 아니라 키 자리로 알아본다
 addEventListener('keydown',e=>{if(!wide.matches||!bk||$('read').hidden||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return;
  const c=e.code,ok=()=>{e.preventDefault();return true};if(c==='Escape'){if(!$('row').hidden)closeRow();else if(cur){unsel();cur='';walk=null;drawNotes();paintWalk()}return}

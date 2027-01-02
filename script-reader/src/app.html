@@ -30,10 +30,10 @@
  <div id="text" class="w"></div></div><aside id="sideR" aria-label="의견"></aside></main>
 <section id="walk" aria-label="이동" hidden><div><span id="wT" role="status"></span><button class="bare" id="wL">목록</button><button id="wB">읽던 곳으로</button><button class="bare" id="wX">여기서 읽기</button></div><button id="wC" aria-label="의견 열기"></button>
  <div class="st" id="wS"><button id="wP">이전</button><button id="wOk">반영함</button><button id="wN">다음</button></div></section>
-<section id="row" aria-label="이 줄에 의견 남기기" hidden><header><span id="rowT"></span><button class="bare" id="rowX">닫기</button></header>
+<section id="row" aria-label="이 줄에 의견 남기기" hidden><header><span id="rowT"></span><button class="bare" id="copy" aria-label="대사 복사" title="대사 복사"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h10.5v11.5H9zM5 15.5H4V4h10.5v1.5"/></svg></button><button class="bare" id="rowX">닫기</button></header>
  <div id="rowL"></div>
  <div id="rowM" role="group"><div class="chips" id="tags"></div><div class="mr"><textarea id="memo" rows="1" autocomplete="off" placeholder="메모" aria-label="메모"></textarea><button class="main" id="rowGo">완료</button></div></div>
- <footer><button id="copy">대사 복사</button><button id="rowOk">반영함</button><button id="rowXl" hidden>엑셀에서 열기</button><button id="rowDel">지우기</button></footer></section>
+ <footer><button id="rowOk">반영함</button><button id="rowXl" hidden>엑셀에서 열기</button><button id="rowDel">지우기</button></footer></section>
 <div id="msg" role="status" hidden></div>
 <dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><div id="tocB"><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><p id="sum"></p><div id="tocL"></div></div></dialog>
 <dialog id="face"><header><h2>캐릭터 얼굴</h2><button data-x>닫기</button></header>
@@ -69,7 +69,7 @@
  <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
  <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
  <section id="tApp"><h3>앱</h3><button class="li go" id="tView">보기 설정</button><button class="li go" id="tFace">캐릭터 얼굴</button><button class="li go" id="tDel">대본 삭제</button></section>
- <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section><div id="ver"><small>대본 리더 1.5.0</small><button class="bare" id="verB" hidden>업데이트 확인</button></div></dialog>
+ <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section><div id="ver"><small>대본 리더 1.6.0</small><button class="bare" id="verB" hidden>업데이트 확인</button></div></dialog>
 <dialog id="link"><header><h2>의견을 대본에 연결</h2><button data-x>닫기</button></header><p><small>파일 이름이 다르면 의견이 저절로 붙지 않습니다. 어느 대본의 의견인지 골라 주세요.</small></p><div id="linkL"></div></dialog>
 <dialog id="odd"><header><h2>이 대본이 맞나요?</h2></header><p id="oddN"></p><div class="acts"><button data-x>취소</button><button class="main" id="oddY">연결</button></div></dialog>
 <dialog id="ask"><header><h2>의견을 지울까요?</h2></header><p id="askN"></p><div class="acts"><button data-x>취소</button><button class="main" id="askY">지우기</button></div></dialog>

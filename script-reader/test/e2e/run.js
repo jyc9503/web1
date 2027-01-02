@@ -2,7 +2,7 @@
 const A=require('assert'),L=require('./lib'),{fs,J,git}=L,T=[],test=(n,f)=>T.push([n,f]),FILE='시험 대본.xlsx',only=process.argv[2];
 const has=async(loc,re,why)=>{const end=Date.now()+5000;let t;for(;;){t=await loc.innerText();if(re.test(t))return t;if(Date.now()>end)throw Error(`${why||'글이 없음'}: ${re}\n--- 실제\n${t.slice(0,600)}`);await new Promise(r=>setTimeout(r,80))}};
 const notes=p=>p.locator('#noteL [data-id]'),all=p=>p.locator('#noteT [data-v=""]').click(),of=(p,t)=>notes(p).filter({hasText:t}).first();
-const openNotes=async p=>{await L.closeAll(p);for(const b of['#bNote','#bN2'])if(await p.locator(b).isVisible())return p.click(b)}   // PC 폭에서는 늘 옆에 있다
+const openNotes=async p=>{await L.closeAll(p);if(!await p.locator('#sideR #noteB').isVisible())for(const b of['#bNote','#bN2'])if(await p.locator(b).isVisible())return p.click(b)}   // PC 폭에서는 늘 옆에 있다
 const share=async p=>{await openNotes(p);await p.locator('#noteB [data-team]').click()};
 const take=async(p,f)=>{await share(p);await p.evaluate(()=>{document.getElementById('msg').hidden=true});await L.give(p,()=>p.click('#tGet'),f);await p.locator('#msg').waitFor();const m=await L.msg(p);await L.closeAll(p);return m};
 const json=f=>JSON.parse(f.buffer),clean=(...P)=>P.forEach(p=>A.deepEqual(p.errs,[]));

@@ -1,5 +1,5 @@
 {
- "version": "1.5.0",
+ "version": "1.6.0",
  "files": {
   "사용법.md": {
    "src": "desktop/README.md",
@@ -59,7 +59,7 @@
   },
   "reader/web/index.html": {
    "src": "index.html",
-   "sha256": "1aead6a17992e423961ded5a7ec1423eb7a594d53ea0f84bb1cdddc5bb766723"
+   "sha256": "75db52dff8f105f923126f88833464208bc58738e777197d3bc1e7bf1cf72af4"
   },
   "대본 리더.pyw": {
    "src": "desktop/대본 리더.pyw",

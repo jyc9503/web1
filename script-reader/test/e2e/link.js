@@ -3,7 +3,7 @@ const A=require('assert'),L=require('./lib'),{fs,J}=L,W=(p,t)=>p.waitForTimeout(
 // story 와 대사ID, 화자가 같고 글만 다른 대본
 const other=()=>L.story().map(r=>/^E/.test(r[0])&&!/_000$/.test(r[0])?[r[0],r[1],`바닷가에 ${[...r[0]].reverse().join('')} 물결이 친다`,'']:r);
 const toHome=async p=>{await L.closeAll(p);if(await p.locator('#read').isVisible())await p.click('#back');await p.click('#bHome');await p.locator('#home').waitFor();await W(p,450)};
-const list=async p=>{await p.locator('#book:not([hidden]),#read:not([hidden])').first().waitFor();await L.closeAll(p);await W(p,250);for(const b of['#bNote','#bN2'])if(await p.locator(b).isVisible()){await p.click(b);break}await p.locator('#noteT [data-v=""]').click();return(await p.locator('#noteL .bd').allInnerTexts()).sort()};
+const list=async p=>{await p.locator('#book:not([hidden]),#read:not([hidden])').first().waitFor();await L.closeAll(p);await W(p,250);if(!await p.locator('#sideR #noteB').isVisible())for(const b of['#bNote','#bN2'])if(await p.locator(b).isVisible()){await p.click(b);break}await p.locator('#noteT [data-v=""]').click();return(await p.locator('#noteL .bd').allInnerTexts()).sort()};
 const undo=p=>p.locator('#msg button').filter({hasText:'되돌리기'}),say=(p,re)=>p.locator('#msg').filter({hasText:re}).waitFor();
 const pick=p=>L.give(p,()=>p.locator('#home [data-add], #open').filter({visible:true}).first().click(),p.file);
 const shot=(p,n)=>process.env.SHOT&&p.screenshot({path:`${process.env.SHOT}/${n}.png`});
