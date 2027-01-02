@@ -7,13 +7,14 @@
 <style>
 /*CSS*/</style></head><body>
 <input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden><input type="file" id="opin" accept=".json,.txt,application/json,text/plain" multiple hidden><input type="file" id="bak" hidden>
+<main id="other" class="w" hidden><h1>다른 창에서 열려 있습니다</h1><p>여기서 사용하면 다른 창은 잠깁니다. 남긴 의견은 그대로 이어집니다.</p><button class="main" id="otherY">여기서 사용하기</button></main>
 <main id="home"><div class="w"><header class="top"><h1>내 대본</h1><span class="gb" id="deskB" hidden><button data-g="pull" hidden>새로 받기</button><button data-g="push" hidden>의견 올리기</button></span><button id="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>대본 추가</button><button class="bare" data-team aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></header><p class="gs" role="status" hidden></p>
  <div id="deskE" hidden><h2>대본 폴더를 정하세요</h2><p>대본 엑셀이 들어 있는 폴더를 고르면 여기에 목록이 나옵니다.</p><button class="main" id="deskP">폴더 선택</button></div>
  <div id="books"></div>
  <section id="deskL" aria-label="대본 폴더" hidden><input type="search" id="fq" placeholder="파일, 폴더 이름 검색" aria-label="파일, 폴더 이름 검색"><div id="fl"></div></section><p class="note">캐릭터 이미지 © Smilegate</p></div></main>
 <main id="book" hidden><div id="eye"><img id="eyeI" alt=""><button id="bHome" aria-label="내 대본으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="bMore" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button><div><h1 id="bT"></h1><p id="bS"></p></div></div>
  <div class="w"><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button><div class="tabs"><span role="tablist" style="display:flex"><button role="tab" id="tE" aria-controls="pE">회차</button><button role="tab" id="tC" aria-controls="cast">등장인물</button></span><button class="sp" id="bN2"></button><button id="bC2"></button></div>
- <section id="pE"><div class="srt"><span id="eH"></span><button id="eF">1화부터</button><button id="eO">최신 화부터</button></div><div id="eps"></div></section>
+ <section id="pE"><div id="shF" hidden><select id="shS" aria-label="시트"></select><small id="shN"></small></div><div class="srt"><span id="eH"></span><button id="eF">1화부터</button><button id="eO">최신 화부터</button></div><div id="eps"></div></section>
  <div id="cast" role="tabpanel" hidden></div></div><div class="cta"><button class="main" id="bGo"></button></div></main>
 <main id="setup" class="w" hidden><h1>읽을 열 선택</h1><p><small>예시에 나온 내용이 맞는지 확인하세요</small></p>
  <label class="f"><b>시트</b><select id="sheet"></select></label>
@@ -55,12 +56,35 @@
 <dialog id="team"><header><h2 id="teamH">의견 공유</h2><button data-x>닫기</button></header>
  <h3>팀 의견</h3><button class="li go" id="tSend">의견 보내기</button><button class="li go" id="tGet">의견 받기</button><button class="li go" id="tAll">폰으로 가져갈 의견 파일</button><button class="li go" id="tName"><span>내 이름</span><small></small></button>
  <details><summary>붙여 넣어 받기</summary><textarea id="pasteT" rows="3" aria-label="받은 의견 내용" placeholder="받은 내용을 붙여 넣으세요"></textarea><button id="pasteY">받기</button></details>
+ <button class="li go" id="tLink" hidden><span>연결되지 않은 의견</span><small></small></button>
  <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
  <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
  <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section></dialog>
+<dialog id="link"><header><h2>의견을 대본에 연결</h2><button data-x>닫기</button></header><p><small>파일 이름이 다르면 의견이 저절로 붙지 않습니다. 어느 대본의 의견인지 골라 주세요.</small></p><div id="linkL"></div></dialog>
+<dialog id="ask"><header><h2>의견을 지울까요?</h2></header><p id="askN"></p><div class="acts"><button data-x>취소</button><button class="main" id="askY">지우기</button></div></dialog>
 <dialog id="up"><header><h2>의견을 올릴까요?</h2></header><dl><dt>올릴 곳</dt><dd id="upB"></dd><dt>내용</dt><dd id="upC"></dd></dl><p><small>내 의견 파일만 올라갑니다. 대본은 바뀌지 않습니다.</small></p><div class="acts"><button data-x>취소</button><button class="main" id="upY">올리기</button></div></dialog>
 <dialog id="del"><header><h2>대본을 삭제할까요?</h2></header><p id="delN"></p><div class="acts"><button data-x>취소</button><button class="main" id="delY">삭제</button></div></dialog>
 <dialog id="who"><header><h2>내 이름</h2></header><p>폰과 PC에서 같은 이름을 쓰세요. 이름이 같아야 한 사람의 의견으로 합쳐집니다.</p><input type="text" id="whoN" maxlength="20" autocomplete="name" aria-label="내 이름" placeholder="팀에서 쓰는 이름"><p id="whoW" role="alert" hidden></p><div class="acts"><button type="button" data-x>취소</button><button class="main" id="whoY">확인</button></div></dialog>
 <dialog id="same"><header><h2>새 버전인가요?</h2></header><p id="sameN"></p><div class="acts"><button id="sameO">따로 추가</button><button class="main" id="sameY">새 버전으로 열기</button></div></dialog>
-<script>{
-/*JS*/}</script></body></html>
+<script>(async()=>{
+// ---- 한 번에 한 창만 쓴다. 두 창이 같은 저장소에 쓰면 나중에 저장한 쪽이 앞의 의견을 덮는다.
+// 아래 앱 코드는 차례를 얻은 뒤에 실행되므로 저장소도 그때 처음 읽는다
+const Gate=(()=>{const N='script-reader',id=Math.random().toString(36).slice(2),K=navigator.locks,$=i=>document.getElementById(i);let st='none',free=()=>{},ran=false,busy=false,go=()=>{},chan=null;
+ const G={leave:null,mine:()=>{if(st==='none')return true;if(st!=='held')return false;try{return localStorage.getItem('sr-own')===id}catch{return true}}};
+ const block=()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('other').hidden=false;for(const e of document.body.children)if(e.id!=='other')e.inert=true;$('otherY').disabled=false;$('otherY').focus()};
+ const grab=o=>new Promise((ok,no)=>{let cut=false;o.signal?.addEventListener('abort',()=>cut=true);
+  K.request(N,o,()=>{st='held';try{localStorage.setItem('sr-own',id)}catch{}ok(true);return new Promise(r=>free=r)}).catch(e=>{if(st==='held'){st='lost';block()}else cut?ok(false):no(e)})});
+ const wait=ms=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);return grab({signal:c.signal}).finally(()=>clearTimeout(t))};
+ const got=()=>{if(ran)return location.reload();for(const e of document.body.children)e.inert=false;$('other').hidden=true;go()};
+ // 앞 창이 저장을 마치고 놓기를 기다린다. 멈춰 있어 답이 없으면 가져온다
+ const take=async()=>{if(busy)return;busy=true;$('otherY').disabled=true;try{chan?.postMessage({take:id});if(await wait(3000)||await grab({steal:true}))got()}catch{$('otherY').disabled=false}busy=false};
+ const peek=async()=>{if(busy||$('other').hidden||document.hidden||!document.hasFocus())return;busy=true;try{if(await wait(300))got()}catch{}busy=false};
+ G.enter=async()=>{if(!K?.request)return ran=true;try{chan=new BroadcastChannel(N);chan.onmessage=async e=>{if(!e.data?.take||st!=='held')return;const f=free;block();try{await Promise.race([G.leave?.(),new Promise(r=>setTimeout(r,2000))])}catch{}if(st==='held')st='lost';f()}}catch{}
+  $('otherY').onclick=take;addEventListener('focus',peek);document.addEventListener('visibilitychange',peek);
+  // 뒤로 가기로 되살아난 화면은 내용이 옛것일 수 있어 다시 연다
+  addEventListener('pagehide',e=>{if(e.persisted&&st==='held'){G.leave?.();st='lost';free()}});addEventListener('pageshow',e=>{if(e.persisted&&st==='lost')location.reload()});
+  // 새로고침하면 앞 화면이 아직 놓지 않았을 수 있어 잠깐 기다려 본다. 잠금을 못 쓰는 곳에서는 그냥 연다
+  let ok=false;try{ok=await wait(1500)}catch{ok=true}if(!ok){block();await new Promise(r=>go=r)}ran=true};
+ return G})();
+await Gate.enter();
+/*JS*/})()</script></body></html>

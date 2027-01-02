@@ -58,6 +58,7 @@ test('PC: 폰 의견 받기, 올리기, 답글과 처리, 엑셀 새 버전, 작
  // 모두의 의견을 폰으로
  await L.openScript(g,'시험 대본');await L.closeAll(g);await g.click('#bGo');await share(g);const every=await L.save(g,()=>g.click('#tAll'));A.match(await take(p,every),/나래/);await openNotes(p);await all(p);await has(of(p,'폰에서 남긴'),/반영함[\s\S]*답글 1/);await has(p.locator('#noteL'),/작가의 메모/);clean(p,g,n)});
 
+require('./safe')(test);
 (async()=>{const t0=Date.now();let bad=0,run=0;const stop=setTimeout(()=>{console.log('FAIL 2분을 넘겨 멈춤');L.done().finally(()=>process.exit(1))},12e4);
  for(const[n,f]of T){if(only&&!n.includes(only))continue;run++;const t=Date.now();try{await f();console.log(`  ok ${n} (${((Date.now()-t)/1000).toFixed(1)}초)`)}catch(e){bad++;console.log('FAIL',n,'\n',e.stack)}}
  clearTimeout(stop);await L.done();console.log(`${run-bad}/${run} 통과, ${((Date.now()-t0)/1000).toFixed(1)}초`);process.exit(bad||!run?1:0)})();

@@ -6,10 +6,16 @@ const cnt=b=>Object.values(b.notes||{}).reduce((s,o)=>s+Object.keys(o).length,0)
 const pct=b=>b.total?Math.round((b.home??b.pos??0)/b.total*100):0;
 const drawHome=()=>{const all=[...mem.books.values()].sort((a,b)=>b.at-a.at),dup=b=>all.some(x=>x!==b&&x.name===b.name),D=!!window.desk,W=waiting(),L=D&&root?shelf(all,W):all,few=!D&&L.length<3;$('open').hidden=few||D&&!!root;$('books').className=few?'few':'';
  $('books').innerHTML=(L.length||D?L:[sample]).map(b=>`<button data-o="${esc(b.id)}">${cover(b)}<b>${esc(nice(b.name))}</b>${b.path&&dup(b)?`<small>${esc(dirOf(b.path)||'대본 폴더')}</small>`:''}<small>${b.sample?'예시':b.pos&&b.at2?esc(b.at2.split('. ')[0])+' 읽는 중':b.cfg?'읽기 전':'열 선택 전'}</small>${W.get(b)?`<small>처리할 의견 ${W.get(b)}</small>`:''}</button>`).join('')+(D&&root?recent(L):'')+(few?`<button data-add aria-label="대본 추가"><div class="slot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><b>대본 추가</b><small>엑셀 파일</small></button>`:'');drawDesk()};
-const home=()=>{sweep();bk=null;TH=null;cur='';drawHome();show('home')};
-$('home').onclick=e=>{if(e.target.closest('[data-add]'))return pickFile(null);const n=e.target.closest('[data-n]');if(n)return openFile(files.find(f=>f.path===n.dataset.n));const o=e.target.closest('[data-o]');if(!o)return;if(o.dataset.o==='sample')return openBook(sample);const b=mem.books.get(o.dataset.o),f=window.desk&&b.path&&files?.find(f=>f.path===b.path);f?openFile(f):openBook(b)};
+const home=()=>{sweep();bk=null;join=null;TH=null;cur='';drawHome();show('home')};
+$('home').onclick=e=>{if(e.target.closest('[data-add]'))return pickFile(null);const n=e.target.closest('[data-n]');if(n)return openFile(files.find(f=>f.path===n.dataset.n));const o=e.target.closest('[data-o]');if(!o)return;if(o.dataset.o==='sample')return openBook(sample);const b=mem.books.get(o.dataset.o),f=window.desk&&fileOf(b);f?openFile(f):openBook(b)};
 const openBook=async b=>{try{bk=b;src=b.sample?{names:['예시'],rows:async()=>S}:await parse(mem.files.get(b.id)||b.buf);if(b.sample&&!b.cfg)b.cfg={sheet:0,head:0,map:guess(S,0)};if(b.cfg&&b.cfg.sheet<src.names.length)await start();else await setup()}catch(e){say(e.message||'파일을 열지 못했습니다');home()}};
-const save=()=>bk&&!bk.sample?put('books',bk.id,bk):Promise.resolve(true);
+const save=()=>{wet=0;clearTimeout(wtt);if(!bk||bk.sample||!Gate.mine())return Promise.resolve(true);const v=jv,all=Object.values(jot).every(j=>j.b===bk.id);return put('books',bk.id,bk).then(ok=>{if(ok&&all&&v===jv&&v){jot={};jv=0;try{localStorage.removeItem('sr-edit')}catch{}}return ok})};
+// 메모는 타자를 쉬면 0.3초, 계속 치면 늦어도 1초마다 저장한다
+let wet=0,wtt;const saveSoon=()=>{wet||=Date.now();clearTimeout(wtt);wtt=setTimeout(save,Math.max(0,Math.min(300,wet+900-Date.now())))},dry=()=>{if(wet)save()};
+// 저장이 끝나기 전에 화면이 닫혀도 남도록 방금 고친 의견을 따로 적어 두었다가, 다음에 열 때 옮긴다
+let jot={},jv=0;const jotDown=(s,r,o)=>{if(bk.sample)return;jv++;jot[o.id]={b:bk.id,s,r,o};try{localStorage.setItem('sr-edit',JSON.stringify(jot))}catch{}};
+const replay=()=>{let J;try{J=JSON.parse(localStorage.getItem('sr-edit')||'{}')}catch{J={}}const D=new Set;for(const{b,s,r,o}of Object.values(J||{})){const B=mem.books.get(b);if(!B||!o?.id||Share.core.mine().gone.has(o.id))continue;const p=spot(B,o.id);if(p){if(o.upd>(p.o.upd||0)){delete p.o.old;Object.assign(p.o,o);D.add(B)}}else if(!B.notes?.[s]?.[r]){((B.notes||={})[s]||={})[r]=o;D.add(B)}}
+ return Promise.all([...D].map(B=>put('books',B.id,B))).then(R=>{if(R.every(Boolean))try{localStorage.removeItem('sr-edit')}catch{}})};
 const same=(a,b)=>{if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);return x.every((v,i)=>v===y[i])};
 // 열 설정을 다른 버전의 파일에 옮긴다. 제목 줄의 이름으로 열을 찾고, 못 찾으면 null
 const adapt=async(c,from,to)=>{const H=(await from.rows(c.sheet))[c.head]||[];let i=to.names.indexOf(from.names[c.sheet]);if(i<0&&to.names.length===from.names.length)i=c.sheet;if(i<0)return null;
@@ -18,16 +24,16 @@ const adapt=async(c,from,to)=>{const H=(await from.rows(c.sheet))[c.head]||[];le
 let upId=null;
 const pickFile=id=>{upId=id;$('file').click()};
 // 엑셀 한 개를 서재에 넣고 연다. 이미 있던 대본이면 이전 버전으로 남겨 비교한다
-const ingest=async(buf,fn,id,ex)=>{let ns;try{ns=await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했습니다')}
+const ingest=async(buf,fn,id,ex)=>{bury();let ns;try{ns=await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했습니다')}
  const o=mem.books.get(id),ob=o&&(mem.files.get(id)||o.buf),nm=fn.replace(/\.\w+$/,'');let b={...(o||{}),id,name:nm,at:Date.now(),...ex},ok=true;
  if(ob&&same(ob,buf)){if(!ex)say('바뀐 내용이 없는 파일입니다')}
- else{if(ob&&o.cfg){let c=null;try{c=await adapt(o.cfg,await parse(ob),ns)}catch{}b.prev={cfg:o.cfg,name:o.name,at:Date.now()};b.pend=true;if(c)b.cfg=c;else delete b.cfg;ok=await put('files',id+'|prev',ob)}ok=await put('files',id,buf)&&ok}
+ else{if(ob&&o.cfg){let c=null,os=null;try{os=await parse(ob);c=await adapt(o.cfg,os,ns)}catch{}if(os)await others1(b,o,os,ns);b.prev={cfg:o.cfg,name:o.name,at:Date.now()};b.pend=true;if(c)b.cfg=c;else delete b.cfg;ok=await put('files',id+'|prev',ob)}ok=await put('files',id,buf)&&ok}
  if(mem.files.has(id))delete b.buf;if(!await put('books',id,b)||!ok)say('저장하지 못했습니다. 앱을 닫으면 사라집니다.');try{navigator.storage?.persist?.().catch(()=>{})}catch{}await openBook(b)};
 $('file').onchange=async e=>{const f=e.target.files[0],up=upId;e.target.value='';upId=null;if(!f)return;let buf;try{buf=await f.arrayBuffer()}catch{return say('파일을 열지 못했습니다')}const fn=f.name.normalize('NFC'),st=fn.replace(/\.\w+$/,''),b0=st.replace(/\s*\(\d+\)$/,'');let id=up||fn;
  if(!up&&b0!==st&&!mem.books.has(fn)){const o=[...mem.books.values()].find(b=>Share.core.bookKey(b)===b0);if(o){const a=await askSame(o);if(!a)return;if(a==='up')id=o.id}}await ingest(buf,fn,id)};
 $('open').onclick=()=>pickFile(null);
 $('bDel').onclick=()=>{$('set').close();if(bk.sample)return say('예시 대본은 삭제할 수 없습니다');delId=bk.id;$('delN').textContent=`'${bk.name}'을 내 대본에서 지웁니다. 남긴 의견은 보관되어 같은 대본을 다시 열면 돌아옵니다. 원본 엑셀 파일은 지워지지 않습니다.`;$('del').showModal()};
-$('delY').onclick=async()=>{await dropBook(delId);$('del').close();home()};
+$('delY').onclick=async()=>{bury();await dropBook(delId);$('del').close();home()};
 // ---- 열 선택 화면
 let cf,R0;
 const col=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
@@ -36,9 +42,17 @@ const drawMaps=()=>{const H=R0[cf.head]||[],w=Math.max(0,...R0.slice(cf.head,cf.
  $('maps').innerHTML=F.map(([k,l,d])=>{const c=cf.map[k],ex=c<0?[]:[...new Set(R0.slice(cf.head+1,cf.head+400).map(r=>clean(r[c])).filter(Boolean))].slice(0,3);
  return`<label class="f"><b>${l}</b><select id="m-${k}" data-k="${k}"><option value="-1">사용 안 함</option>${Array.from({length:w},(_,i)=>`<option value="${i}"${i===c?' selected':''}>${col(i)}열 ${esc((H[i]||'').slice(0,30))}</option>`).join('')}</select><small>${c<0?d:'예: '+esc(ex.join(' / ').slice(0,90)||'값 없음')}</small></label>`}).join('')};
 const pickSheet=async i=>{R0=await src.rows(i);const h=guessHead(R0);cf={sheet:i,head:h,map:guess(R0,h)};drawMaps()};
-const setup=async()=>{$('sheet').innerHTML=src.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
- if(bk.cfg&&bk.cfg.sheet<src.names.length){cf=structuredClone(bk.cfg);R0=await src.rows(cf.sheet);drawMaps()}else{let best=0,bs=-1;for(let i=0;i<Math.min(src.names.length,12);i++){const R=await src.rows(i),h=guessHead(R),s=F.filter(f=>(R[h]||[]).some(c=>c.length<30&&hit(c,f[3])>1)).length*1e4+Math.min(R.length,9999);if(s>bs){bs=s;best=i}}await pickSheet(best)}$('sheet').value=cf.sheet;show('setup')};
+const setup=async at=>{$('sheet').innerHTML=src.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+ if(at!==undefined)await pickSheet(at);else if(bk.cfg&&bk.cfg.sheet<src.names.length){cf=structuredClone(bk.cfg);R0=await src.rows(cf.sheet);drawMaps()}else{let best=0,bs=-1;for(let i=0;i<Math.min(src.names.length,12);i++){const R=await src.rows(i),h=guessHead(R),s=F.filter(f=>(R[h]||[]).some(c=>c.length<30&&hit(c,f[3])>1)).length*1e4+Math.min(R.length,9999);if(s>bs){bs=s;best=i}}await pickSheet(best)}$('sheet').value=cf.sheet;show('setup')};
 $('sheet').onchange=e=>pickSheet(+e.target.value).catch(()=>say('시트를 열지 못했습니다'));$('head').onchange=e=>{cf.head=+e.target.value;cf.map=guess(R0,cf.head);drawMaps()};
 $('maps').onchange=e=>{cf.map[e.target.dataset.k]=+e.target.value;const id=e.target.id;drawMaps();$(id).focus()};
 $('cancel').onclick=()=>bk.cfg?start():home();
-$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열을 선택하세요');if(bk.cfg&&bk.cfg.sheet!==cf.sheet){bk.pos=0;bk.cuts={};bk.done=[]}bk.cfg=cf;start()};
+$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열을 선택하세요');if(bk.cfg&&bk.cfg.sheet!==cf.sheet)return toSheet(cf.sheet,cf);bk.cfg=cf;start()};
+// ---- 시트 바꾸기: 읽던 위치, 읽을 열, 나눈 화를 시트마다 따로 둔다
+// mv: 이 시트를 마지막으로 연 뒤에 대본이 새 버전으로 바뀐 횟수. 한 번이면 다음에 열 때 비교해서 옮긴다
+const PER=['cfg','pos','home','cuts','done','split','at2'];
+const toSheet=async(i,cfg)=>{const b=bk,n=src.names[i],now=src.names[bk.cfg.sheet],o=b.per?.[n]||{};let c=cfg||o.cfg;try{if(!c){const R=await src.rows(i),h=guessHead(R);c={sheet:i,head:h,map:guess(R,h)}}}catch{return say('시트를 열지 못했습니다')}if(bk!==b)return;if(c.map.text<0)return setup(i);
+ dry();const k={};for(const p of PER){if(b[p]!==undefined)k[p]=b[p];delete b[p]}b.per={...b.per,[now]:k};delete b.per[n];Object.assign(b,o,{cfg:{...c,sheet:i}});b.pos||=0;delete b.mv; if(o.mv)b.mv=o.mv;await start()};
+const others1=async(b,o,os,ns)=>{const cur=os.names[o.cfg.sheet],P={};b.notes={...o.notes};b.vers={...o.vers};for(const n of new Set([...Object.keys(o.per||{}),...Object.keys(o.notes||{})])){if(n===cur)continue;const p={...o.per?.[n]};p.mv=(p.mv||0)+1;if(p.cfg)try{p.cfg=await adapt(p.cfg,os,ns)}catch{p.cfg=null}if(!p.cfg)delete p.cfg;
+  // 시트 이름만 바뀐 경우
+  const i=os.names.indexOf(n),t=!ns.names.includes(n)&&i>=0&&os.names.length===ns.names.length&&!os.names.includes(ns.names[i])?ns.names[i]:n;if(t!==n&&b.notes[n]){b.notes[t]=b.notes[n];delete b.notes[n];if(b.vers[n])b.vers[t]=b.vers[n];delete b.vers[n]}P[t]=p}b.per=P};

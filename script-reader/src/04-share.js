@@ -1,42 +1,46 @@
 // ---- 의견 나누기. 내 의견의 원본은 bk.notes, 나머지(남의 의견, 모두의 답글·상태, 내가 지운 기록)는 team 저장소에 둔다
-// 사람 P = {by, was:[예전 이름], ops, reps, sts, gone}. 뒤의 넷은 Map 이다(남의 파일에 __proto__ 같은 키가 있어도 안전하다)
+// 사람 P = {by, was:[예전 이름], ops, reps, sts, gone, links}. ops 부터는 Map 이다(남의 파일에 __proto__ 같은 키가 있어도 안전하다)
 // gone 의 to: 같은 줄에 두 기기가 따로 남긴 의견을 하나로 합쳤을 때, 없어진 쪽이 어디로 갔는지
 const Share=(()=>{
- const STS=['','applied','hold','declined'],FAR=4102444800000,SNAP=300,newP=by=>({by,was:[],ops:new Map,reps:new Map,sts:new Map,gone:new Map});
+ const STS=['','applied','hold','declined'],FAR=4102444800000,SNAP=300,newP=by=>({by,was:[],ops:new Map,reps:new Map,sts:new Map,gone:new Map,links:new Map});
  const uid=()=>{const c=globalThis.crypto;if(c?.randomUUID)return c.randomUUID();const a=new Uint8Array(16);c?.getRandomValues?c.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256);return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
  // ---- 검사: 형식이 맞는 값만 남긴다
  const str=(v,n)=>typeof v==='string'?v.replace(/[\0-\x08\x0b-\x1f\x7f]/g,'').slice(0,n):'',num=v=>typeof v==='number'&&v>0?Math.min(Math.floor(v),FAR):0,rid=v=>typeof v==='string'&&/^[\w.-]{6,80}$/.test(v)&&v!=='__proto__'?v:'';
- const name=v=>str(v,200).normalize('NFC').replace(/\s+/g,' ').trim().slice(0,40),key=v=>str(v,300).normalize('NFC').trim(),arr=v=>Array.isArray(v)?v.slice(0,50000):[];
- const cleanOp=o=>{const id=rid(o?.id),book=key(o?.book),sheet=str(o?.sheet,100);if(!id||!book||sheet==='__proto__')return null;const row=num(o.row);
-  return{id,book,sheet,lid:str(o.lid,80),row:row<=1048576?row:0,n:str(o.n,200),t:str(o.t,SNAP),tags:[...new Set(arr(o.tags).slice(0,30).map(t=>str(t,40)).filter(Boolean))],memo:str(o.memo,20000),at:num(o.at),upd:num(o.upd)||num(o.at)}};
- const cleanP=(o,anon)=>{const by=name(o?.by);if(!o||typeof o!=='object'||!by&&!anon)return null;for(const k of['opinions','replies','states','gone'])if(o[k]!==undefined&&!Array.isArray(o[k]))return null;const P=newP(by);P.was=[...new Set(arr(o.was).slice(0,20).map(name).filter(w=>w&&w!==by))];
+ const name=v=>str(v,200).normalize('NFC').replace(/\s+/g,' ').trim().slice(0,40),key=v=>str(v,300).normalize('NFC').trim(),arr=v=>Array.isArray(v)?v.slice(0,50000):[],road=v=>str(v,600).normalize('NFC').replace(/\\/g,'/').replace(/^(\.?\/)+/,'');
+ const cleanOp=o=>{const id=rid(o?.id),book=key(o?.book),sheet=str(o?.sheet,100);if(!id||!book||sheet==='__proto__')return null;const row=num(o.row),path=road(o.path);
+  return{id,book,...(path?{path}:{}),sheet,lid:str(o.lid,80),row:row<=1048576?row:0,n:str(o.n,200),t:str(o.t,SNAP),tags:[...new Set(arr(o.tags).slice(0,30).map(t=>str(t,40)).filter(Boolean))],memo:str(o.memo,20000),at:num(o.at),upd:num(o.upd)||num(o.at)}};
+ const cleanP=(o,anon)=>{const by=name(o?.by);if(!o||typeof o!=='object'||!by&&!anon)return null;for(const k of['opinions','replies','states','gone','links'])if(o[k]!==undefined&&!Array.isArray(o[k]))return null;const P=newP(by);P.was=[...new Set(arr(o.was).slice(0,20).map(name).filter(w=>w&&w!==by))];
   for(const g of arr(o.gone)){const id=rid(g?.id),to=rid(g?.to);if(id)putGone(P.gone,id,{at:num(g.at),...(to&&to!==id?{to}:{})})}
   for(const x of arr(o.opinions)){const c=cleanOp(x);if(c)putNew(P.ops,c.id,c)}
   for(const r of arr(o.replies)){const id=rid(r?.id),on=rid(r?.on),text=str(r?.text,20000);if(id&&on&&text.trim())putNew(P.reps,id,{id,on,text,at:num(r.at),upd:num(r.upd)||num(r.at)})}
   for(const s of arr(o.states)){const on=rid(s?.on);if(on&&STS.includes(s.st))putSt(P.sts,on,{on,st:s.st,at:num(s.at)})}
+  for(const l of arr(o.links)){const book=key(l?.book),to=key(l?.to);if(book&&to)putLink(P.links,{book,path:road(l.path),to,toPath:road(l.toPath),at:num(l.at)})}
   for(const[id,g]of P.gone)if(!g.to){P.ops.delete(id);P.reps.delete(id)}return P};
  // ---- 합치기: 어떤 순서로 몇 번을 합쳐도 결과가 같다
  const newer=(a,b)=>a.upd!==b.upd?a.upd>b.upd:JSON.stringify(a)>JSON.stringify(b);
  const putNew=(M,id,v)=>{const o=M.get(id);if(o&&!newer(v,o))return 0;M.set(id,v);return o?2:1};
  const putSt=(M,on,v)=>{const o=M.get(on);if(o&&(o.at>v.at||o.at===v.at&&o.st>=v.st))return 0;M.set(on,v);return 2};
  const putGone=(M,id,v)=>{const o=M.get(id);if(!o){M.set(id,v);return 1}const to=o.to&&v.to?(o.to<v.to?o.to:v.to):'',at=Math.max(o.at,v.at);if(at===o.at&&to===(o.to||''))return 0;M.set(id,{at,...(to?{to}:{})});return 1};
+ const putLink=(M,l)=>{const k=l.book+'\0'+l.path,o=M.get(k);if(!o||l.at>o.at||l.at===o.at&&l.to+'\0'+l.toPath>o.to+'\0'+o.toPath)M.set(k,l)};
  const goal=(G,id)=>{for(let k=0;k<50;k++){const g=G.get(id);if(!g)return id;if(!g.to)return'';id=g.to}return''};
  // 같은 줄의 두 의견을 하나로. 양쪽 기기에서 따로 합쳐도 같은 결과가 나오게 시각과 순서를 내용으로만 정한다
  const join2=(a,b)=>{const[x,y]=(a.at-b.at||(a.id<b.id?-1:1))<0?[a,b]:[b,a],m=x.memo.trim(),n=y.memo.trim();return{tags:[...new Set([...x.tags,...y.tags])],memo:!n||m.includes(n)?x.memo:n.includes(m)?y.memo:m+' / '+n,at:Math.min(a.at,b.at),upd:Math.max(a.upd,b.upd)+1}};
  const mix=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>15,2246822519)^b;b=Math.imul(b^b>>>13,3266489917)^a;return[a,b].map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};
  // 합친 것은 두 id 로 정해지는 새 id 를 쓴다. 한쪽 id 를 그대로 쓰면 그 의견을 다른 기기에서 나중에 고쳤을 때 합친 내용이 밀려난다
- const both=(a,b)=>({op:{...a,...join2(a,b),id:'m-'+mix([a.id,b.id].sort().join(' '))},dead:[a,b]});
+ const both=(a,b)=>({op:{...(a.id<b.id?a:b),...(a.path||b.path?{path:(a.id<b.id?a:b).path||a.path||b.path}:{}),...join2(a,b),id:'m-'+mix([a.id,b.id].sort().join(' '))},dead:[a,b]});
+ const tab0=()=>({added:0,updated:0,replies:0,states:0});
  // 다른 사람 P 에 새로 받은 Q 를 합친다
- const mergeP=(P,Q)=>{const r={added:0,updated:0};for(const w of Q.was)if(!P.was.includes(w))P.was.push(w);P.was.sort();
-  for(const[id,g]of Q.gone){putGone(P.gone,id,g);if(P.ops.delete(id)|P.reps.delete(id))r.updated++}
-  for(const[M,N]of[[P.ops,Q.ops],[P.reps,Q.reps]])for(const[id,v]of N)if(!P.gone.has(id)){const k=putNew(M,id,v);if(k===1)r.added++;if(k===2)r.updated++}
-  for(const[on,v]of Q.sts)if(putSt(P.sts,on,v))r.updated++;return r};
+ const mergeP=(P,Q)=>{const r=tab0();for(const w of Q.was)if(!P.was.includes(w))P.was.push(w);P.was.sort();
+  for(const[id,g]of Q.gone){putGone(P.gone,id,g);if(P.ops.delete(id))r.updated++;if(P.reps.delete(id))r.replies++}for(const l of Q.links.values())putLink(P.links,l);
+  for(const[id,v]of Q.ops)if(!P.gone.has(id)){const k=putNew(P.ops,id,v);if(k===1)r.added++;if(k===2)r.updated++}for(const[id,v]of Q.reps)if(!P.gone.has(id)&&putNew(P.reps,id,v))r.replies++;
+  for(const[on,v]of Q.sts)if(putSt(P.sts,on,v))r.states++;return r};
  // ---- 파일 모양. 한 기록이 한 줄이고 순서가 늘 같다
  const by3=(...f)=>(a,b)=>{for(const g of f){const x=g(a),y=g(b);if(x!==y)return x<y?-1:1}return 0};
  const fileObj=P=>({app:'script-reader',v:1,by:P.by,...(P.was.length?{was:[...P.was].sort()}:{}),
-  opinions:[...P.ops.values()].filter(o=>!P.gone.has(o.id)).map(({id,book,sheet,lid,row,n,t,tags,memo,at,upd})=>({id,book,sheet,lid,row,n,t,tags,memo,at,upd})).sort(by3(o=>o.book,o=>o.sheet,o=>o.at,o=>o.id)),
+  opinions:[...P.ops.values()].filter(o=>!P.gone.has(o.id)).map(({id,book,path,sheet,lid,row,n,t,tags,memo,at,upd})=>({id,book,...(path?{path}:{}),sheet,lid,row,n,t,tags,memo,at,upd})).sort(by3(o=>o.book,o=>o.path||'',o=>o.sheet,o=>o.at,o=>o.id)),
   replies:[...P.reps.values()].map(({id,on,text,at,upd})=>({id,on,text,at,upd})).sort(by3(r=>r.on,r=>r.at,r=>r.id)),states:[...P.sts.values()].map(({on,st,at})=>({on,st,at})).sort(by3(s=>s.on)),
-  gone:[...P.gone].map(([id,g])=>({id,at:g.at,...(g.to?{to:g.to}:{})})).sort(by3(g=>g.id))});
+  gone:[...P.gone].map(([id,g])=>({id,at:g.at,...(g.to?{to:g.to}:{})})).sort(by3(g=>g.id)),
+  ...(P.links.size?{links:[...P.links.values()].map(({book,path,to,toPath,at})=>({book,...(path?{path}:{}),to,...(toPath?{toPath}:{}),at})).sort(by3(l=>l.book,l=>l.path||''))}:{})});
  const text1=o=>'{'+Object.entries(o).map(([k,v])=>JSON.stringify(k)+':'+(k!=='was'&&Array.isArray(v)?v.length?'[\n'+v.map(x=>JSON.stringify(x)).join(',\n')+'\n]':'[]':JSON.stringify(v))).join(',\n').replace(',\n"v"',',"v"').replace(',\n"by"',',"by"')+'}';
  const readFile=t=>{let o;const bad='의견 파일이 아닙니다';if(typeof t!=='string')throw Error(bad);if(t.length>6e7)throw Error('의견 파일이 너무 큽니다');if(/^(<{7}|>{7}) /m.test(t))throw Error('충돌이 난 의견 파일입니다. git에서 먼저 정리하세요.');
   try{o=JSON.parse(t.replace(/^\ufeff/,''))}catch{throw Error(bad)}if(o?.app!=='script-reader')throw Error(bad);if(o.v!==1)throw Error(o.v>1?'새 버전에서 만든 의견 파일입니다. 앱을 업데이트하세요.':bad);
@@ -51,8 +55,8 @@ const Share=(()=>{
   // ID 가 있는 대본에서 ID 로 못 찾았으면 지워진 줄이다. 흔한 짧은 대사는 멀리 있는 것에 붙이지 않는다
   if(strict||o.lid&&X.id.size&&!X.serial&&!c.length)return-1;const i=e.reduce((a,b)=>Math.abs(X.L[b].row-o.row)<Math.abs(X.L[a].row-o.row)?b:a);return Math.abs(X.L[i].row-o.row)<=100?i:-1};
  // ---- 지금 상태
- let mine=newP(''),others=new Map,cbs=new Set,nt=0,memo=null,joined=null,last=null;
- const ready=load('team').then(()=>{const m=mem.team.get('mine'),n=mine;if(m){mine=m;mergeP(mine,n)}for(const[k,v]of mem.team)if(k.startsWith('p:'))others.set(k.slice(2),v);
+ let mine=newP(''),others=new Map,cbs=new Set,nt=0,memo=null,joined=null,last=null,seats=new Map;
+ const ready=load('team').then(()=>{const m=mem.team.get('mine'),n=mine;if(m){m.links||=new Map;mine=m;mergeP(mine,n)}for(const[k,v]of mem.team)if(k.startsWith('p:')){v.links||=new Map;others.set(k.slice(2),v)}seats=mem.team.get('seats')||seats;
   for(const M of[mine.sts,mine.gone])for(const k of M.keys())if(k.startsWith('sample-'))M.delete(k);for(const[k,r]of mine.reps)if(r.on.startsWith('sample-'))mine.reps.delete(k);if(!opt.me&&mine.by)opt.me=mine.by;tell()});
  const tell=()=>{memo=null;clearTimeout(nt);nt=setTimeout(()=>{for(const f of[...cbs])try{f()}catch(e){console.error(e)}},0)};
  const keep=async(k,v)=>{const ok=await put('team',k,v);if(!ok)say('저장하지 못했습니다. 앱을 닫으면 사라집니다.');return ok};
@@ -64,46 +68,71 @@ const Share=(()=>{
    if(!o.id){o.id=(b.sample?'sample-':'')+uid();ch=true}if(o.upd===undefined){o.at||=Date.now();o.upd=o.at;ch=true}o.r??=o.row??(+k||0);o.lid??='';if('done'in o){if(o.done===true){putSt(mine.sts,o.id,{on:o.id,st:'applied',at:o.at||1});st=true}delete o.done;ch=true}}
   if(ch){keepBook(b);memo=null}if(st)keepMine();return b};
  const books=()=>{const L=[...mem.books.values()];if(bk&&!bk.sample&&!L.includes(bk)){const i=L.findIndex(b=>b.id===bk.id);i<0?L.push(bk):L[i]=bk}L.forEach(tidy);return L};
- const opOf=(b,s,o)=>cleanOp({...o,book:bookKey(b),sheet:s,row:o.r??o.row,tags:o.tags,memo:o.memo||''});
- const noteOf=({id,lid,row,n,t,tags,memo,at,upd})=>({id,lid,r:row,n,t,tags,memo,at,upd}),blank=o=>!o.tags.length&&!o.memo.trim();
+ const opOf=(b,s,o)=>cleanOp({...o,book:o.book||bookKey(b),sheet:s,row:o.r??o.row,tags:o.tags,memo:o.memo||''});
+ // 이름이 다른 대본에서 이어 온 의견은 원래 이름(book)을 노트에 적어 둔다. 이름을 바꿔 내보내면 다른 기기의 것과 어긋난다
+ const noteOf=({id,book,path,lid,row,n,t,tags,memo,at,upd},k)=>({id,lid,r:row,n,t,tags,memo,at,upd,...(path?{path}:{}),...(k&&book!==k?{book}:{})}),fillNote=(o,op,b)=>{delete o.path;delete o.book;return Object.assign(o,noteOf(op,bookKey(b)))},blank=o=>!o.tags.length&&!o.memo.trim();
  // 저장된 모든 대본에서 내 의견의 자리: id -> {b, s, k, o}
  const places=()=>{const M=new Map;for(const b of books())for(const s in b.notes||{})for(const k in b.notes[s])M.set(b.notes[s][k].id,{b,s,k,o:b.notes[s][k]});return M};
  // 내 의견 전부를 파일 모양으로. 아직 안 연 대본의 것(mine.ops)도 들어간다
- const myP=()=>{const P={by:me(),was:mine.was.filter(w=>w!==me()),ops:new Map,reps:new Map,sts:new Map,gone:new Map([...mine.gone].filter(x=>!x[0].startsWith('sample-')))},G=goneAll();for(const[id,o]of mine.ops)if(!mine.gone.has(id))P.ops.set(id,o);
+ const myP=()=>{const P={by:me(),was:mine.was.filter(w=>w!==me()),ops:new Map,reps:new Map,sts:new Map,gone:new Map([...mine.gone].filter(x=>!x[0].startsWith('sample-'))),links:mine.links},G=goneAll();for(const[id,o]of mine.ops)if(!mine.gone.has(id))P.ops.set(id,o);
   for(const{b,s,o}of places().values())if(!b.sample&&!blank(o)&&!mine.gone.has(o.id)){const c=opOf(b,s,o);if(c)putNew(P.ops,c.id,c)}
   const live=on=>!on.startsWith('sample-')&&(!G.has(on)||G.get(on).to);for(const[id,r]of mine.reps)if(live(r.on))P.reps.set(id,r);for(const[on,s]of mine.sts)if(live(on))P.sts.set(on,s);return P};
  const goneAll=()=>{const G=new Map;for(const P of[mine,...others.values()])for(const[id,g]of P.gone)putGone(G,id,g);return G};
  // 내 다른 기기에서 온 것(또는 백업)을 합친다. 자리를 아는 의견은 바로 고치고, 모르는 것은 mine.ops 에 두었다가 대본을 열 때 붙인다
- const mergeMine=Q=>{const r={added:0,updated:0},L=places(),dirty=new Set,stray=[];last=null;
-  for(const[id,g]of Q.gone)putGone(mine.gone,id,g);
-  for(const[id,o]of Q.ops){if(mine.gone.has(id)){stray.push(o);continue}const p=L.get(id);if(p){const cur=opOf(p.b,p.s,p.o);if(cur&&newer(o,cur)){Object.assign(p.o,noteOf(o));dirty.add(p.b);r.updated++}}else{const k=putNew(mine.ops,id,o);if(k===1)r.added++;if(k===2)r.updated++}}
+ const mergeMine=Q=>{const r=tab0(),L=places(),dirty=new Set,stray=[];last=null;
+  for(const[id,g]of Q.gone)putGone(mine.gone,id,g);for(const l of Q.links.values())putLink(mine.links,l);
+  for(const[id,o]of Q.ops){if(mine.gone.has(id)){stray.push(o);continue}const p=L.get(id);if(p){const cur=opOf(p.b,p.s,p.o);if(cur&&newer(o,cur)){fillNote(p.o,o,p.b);dirty.add(p.b);r.updated++}}else{const k=putNew(mine.ops,id,o);if(k===1)r.added++;if(k===2)r.updated++}}
   for(const[id,p]of L)if(mine.gone.has(id)){stray.push(opOf(p.b,p.s,p.o));delete p.b.notes[p.s][p.k];dirty.add(p.b);r.updated++}
   for(const[id,o]of mine.ops)if(mine.gone.has(id)){stray.push(o);mine.ops.delete(id);r.updated++}
   // 합쳐져 없어진 의견을 다른 기기에서 그 뒤에 고쳤으면, 고친 내용을 합쳐진 쪽에 더한다
   for(const o of stray){const g=o&&mine.gone.get(o.id);if(!g?.to||o.upd<=g.at)continue;const to=goal(mine.gone,o.id),p=L.get(to),q=mine.ops.get(to),c=p?opOf(p.b,p.s,p.o):q;if(!c)continue;const j=join2(c,o);if(p){Object.assign(p.o,j);dirty.add(p.b)}else mine.ops.set(to,{...q,...j});mine.gone.set(o.id,{...g,at:o.upd});r.updated++}
-  for(const[id,v]of Q.reps)if(!mine.gone.has(id)){const k=putNew(mine.reps,id,v);if(k===1)r.added++;if(k===2)r.updated++}for(const id of mine.gone.keys())if(mine.reps.delete(id))r.updated++;
-  for(const[on,v]of Q.sts)if(putSt(mine.sts,on,v))r.updated++;
+  for(const[id,v]of Q.reps)if(!mine.gone.has(id)){if(putNew(mine.reps,id,v))r.replies++}for(const id of mine.gone.keys())if(mine.reps.delete(id))r.replies++;
+  for(const[on,v]of Q.sts)if(putSt(mine.sts,on,v))r.states++;
   const w=new Set([...mine.was,...Q.was]);w.delete(me());mine.was=[...w].sort();if(joined?.bk===bk&&joined?.items===items)join();return Promise.all([...[...dirty].map(keepBook),keepMine()]).then(()=>r)};
- const sheetOf=()=>src.names[bk.cfg.sheet],ours=o=>o.book===bookKey(bk)&&(o.sheet===sheetOf()||!src.names.includes(o.sheet));
+ const sheetOf=()=>src.names[bk.cfg.sheet],inSheet=o=>o.sheet===sheetOf()||!src.names.includes(o.sheet);
+ // ---- 어느 대본의 의견인가. 이름(key)으로 맞추고, 같은 이름이 여럿이면 폴더 경로(path)와 대사 글로 가린다
+ // files 는 20-team.js 의 폴더 목록(PC 에만 있다)
+ const disk=()=>typeof files==='undefined'||!files?[]:files.map(f=>road(f.path)),pathOf=b=>road(b.path),stemOf=p=>key(p.split('/').pop().replace(/\.\w+$/,''));
+ const moved=(b,D)=>b!==bk&&!!b.path&&D.length>0&&!D.includes(pathOf(b));
+ const scene=()=>{const D=disk(),docs=[],paths=new Map,put=(k,p)=>{if(p)(paths.get(k)||paths.set(k,new Set).get(k)).add(p)};for(const b of books())if(!moved(b,D))docs.push({key:bookKey(b),path:pathOf(b),b});for(const p of D)if(!docs.some(d=>d.path===p))docs.push({key:stemOf(p),path:p});
+  for(const P of[mine,...others.values()])for(const o of P.ops.values())put(o.book,o.path);const links=new Map;for(const P of others.values())for(const l of P.links.values())putLink(links,l);
+  // 가는 길에 남이 이어 준 것이 끼면 own=false
+  const walk=(k,p)=>{let own=true,hop=0;const seen=[];for(;;){const id=k+'\0'+p;const c=seen.findIndex(s=>s.id===id);if(c>=0){const m=seen.slice(c).sort(by3(s=>s.id))[0];return{k:m.k,p:m.p,own,hop}}seen.push({id,k,p});const a=mine.links.get(id),l=a||links.get(id);if(!l||hop>50)return{k,p,own,hop};if(!a)own=false;k=l.to;p=l.toPath;hop++}};
+  const byK=new Map;for(const d of docs)(byK.get(d.key)||byK.set(d.key,[]).get(d.key)).push(d);const has=(k,p)=>!!byK.get(k)?.some(d=>d.path===p),amb=k=>{const L=byK.get(k)||[];return L.length>1||!L.some(d=>d.path)&&(paths.get(k)?.size||0)>1};
+  const base=(k,p,dk,dp)=>k!==dk?0:p&&p===dp?2:p&&has(k,p)?0:p&&dp?1:amb(k)?1:2;
+  // 2: 이 대본의 것, 1: 글이 맞으면 이 대본의 것, 0: 아니다
+  const level=(o,d)=>{const l=base(o.book,o.path||'',d.key,d.path);if(l>1||!mine.links.size&&!links.size)return l;const a=walk(o.book,o.path||''),b=walk(d.key,d.path);if(!a.hop&&!b.hop)return l;const m=base(a.k,a.p,b.k,b.p);return Math.max(l,m&&a.own&&b.own?m:Math.min(m,1))};
+  return{docs,level,D}};
+ const docOf=b=>({key:bookKey(b),path:pathOf(b),b});
+ const sure=(o,X)=>{const i=o.t?locate(o,X,true):-1;return i<0||o.t.length<6&&o.lid&&X.id.size&&!X.id.has(o.lid)||snapOf(X.L[i])!==o.t?-1:i};
+ // 열린 시트에 놓을 의견만 고른다. 경로가 다른 묶음은 절반 넘게 글이 맞으면 폴더를 옮긴 같은 대본으로 본다
+ const mineOf=(L,X,C)=>{const d=docOf(bk),out=[],G=new Map;for(const o of L){if(!inSheet(o))continue;const l=C.level(o,d);if(!l)continue;if(l>1||seats.get(o.id)===bk.id){out.push(o);continue}const g=G.get(o.book+'\0'+(o.path||''))||{p:o.path,L:[],hit:new Set};G.set(o.book+'\0'+(o.path||''),g);g.L.push(o);if(sure(o,X)>=0)g.hit.add(o)}
+  for(const g of G.values())out.push(...(g.p&&g.hit.size*2>=g.L.length?g.L:g.hit));return out};
+ // 시트마다 어느 파일에서 자리를 확인했는지 적어 둔다. 파일이 바뀌었으면 행 번호를 믿지 않는다
+ const stamps=new WeakMap,stampOf=b=>{const f=mem.files.get(b.id)||b.buf;if(!f)return'';if(!stamps.has(f)){const u=new Uint8Array(f.buffer||f);stamps.set(f,u.length+'-'+Backup.crc(u))}return stamps.get(f)},mark=(b,s)=>{const v=stampOf(b);if((b.vers||={})[s]===v)return false;b.vers[s]=v;return true};
  // 열린 대본에 보관하던 내 의견을 붙이고, 없어진 줄의 의견은 다시 찾아본다
- const join=all=>{if(!bk?.cfg||!src||!items.length)return;tidy(bk);const X=index(items),N=(bk.notes||={})[sheetOf()]||={};let ch=false,mv=false;
-  const seat=(o,strict,old)=>{const i=locate(o,X,strict),k=i<0?'':items[i].row;if(i<0){if(old)return false;N[`x${o.row}-${o.id}`]={...noteOf(o),gone:true,row:o.row};return true}
-   if(!N[k]){N[k]=noteOf(o);return true}const d=both(opOf(bk,sheetOf(),N[k]),o);Object.assign(N[k],noteOf(d.op));for(const x of d.dead)mine.gone.set(x.id,{at:x.upd,to:d.op.id});mv=true;return true};
-  if(all){const O=Object.entries(N);for(const k in N)delete N[k];for(const[,v]of O){const o=opOf(bk,sheetOf(),v);if(o)seat(o,v.gone)}ch=true}
-  else for(const k in N)if(N[k].gone){const o=opOf(bk,sheetOf(),N[k]),v=N[k];delete N[k];if(o&&seat(o,true,true))ch=true;else N[k]=v}
+ const join=all=>{if(!bk?.cfg||!src||!items.length)return;tidy(bk);const X=index(items),s0=sheetOf(),N=(bk.notes||={})[s0]||={},C=scene();let ch=false,mv=false;
+  const v0=bk.vers?.[s0],safe=!all&&(bk.sample||(v0!==undefined?v0===stampOf(bk):!bk.prev||src.names[bk.prev.cfg?.sheet]===s0));
+  // 폴더에서 사라진 같은 이름 대본(옮긴 것)에 있던 내 의견을 가져온다
+  for(const b of books())if(!b.sample&&moved(b,C.D)&&bookKey(b)===bookKey(bk)&&Object.values(b.notes||{}).some(M=>Object.keys(M).length)){for(const s in b.notes)for(const o of Object.values(b.notes[s])){const c=opOf(b,s,o);if(c&&!blank(o))putNew(mine.ops,c.id,c)}b.notes={};keepBook(b);mv=true}
+  const seat=(o,strict,old)=>{const i=locate(o,X,strict),k=i<0?'':items[i].row;if(i<0){if(old)return false;N[`x${o.row}-${o.id}`]={...noteOf(o,bookKey(bk)),gone:true,row:o.row};return true}
+   if(!N[k]){N[k]=noteOf(o,bookKey(bk));return true}const d=both(opOf(bk,s0,N[k]),o);fillNote(N[k],d.op,bk);for(const x of d.dead)mine.gone.set(x.id,{at:x.upd,to:d.op.id});mv=true;return true};
+  if(!safe){const O=Object.entries(N).filter(x=>!x[1].gone);for(const[k]of O)delete N[k];for(const[k,v]of O){const o=opOf(bk,s0,v);if(o)seat({...o,row:+k||o.row})}ch=ch||O.length>0}
+  const d0=docOf(bk);for(const k in N)if(N[k].gone){const o=opOf(bk,s0,N[k]),v=N[k];delete N[k];if(o&&seat(o,true,true))ch=true;else if(o&&!bk.sample&&C.level(o,d0)<2){mine.ops.set(o.id,o);ch=mv=true}else N[k]=v}
   // 대본 목록을 다 읽기 전에 가져온 것은 이미 붙어 있는 의견과 같은 것일 수 있다
   const own=new Map(Object.values(N).map(o=>[o.id,o]));
-  for(const[id,o]of[...mine.ops])if(ours(o)){mine.ops.delete(id);const c=own.get(id);if(c){if(newer(o,opOf(bk,sheetOf(),c)))Object.assign(c,noteOf(o))}else if(!mine.gone.has(id))seat(o);ch=mv=true}
+  for(const o of bk.sample?[]:mineOf([...mine.ops.values()],X,C)){const id=o.id;mine.ops.delete(id);const c=own.get(id);if(c){if(newer(o,opOf(bk,s0,c)))fillNote(c,o,bk)}else if(!mine.gone.has(id))seat(o);ch=mv=true}
   for(const k in N)if(mine.gone.has(N[k].id)){delete N[k];ch=true}
-  for(const k in N){const o=N[k],x=!o.gone&&items[X.row.get(+k)];if(x&&x.id&&!o.lid&&o.t===lineTx(x)){o.lid=x.id;o.upd++;ch=true}}
+  for(const k in N){const o=N[k],x=!o.gone&&items[X.row.get(+k)];let up=false;if(x&&!o.t&&!o.lid){o.n=x.n;o.t=lineTx(x);o.lid=x.id;up=true}if(x&&x.id&&!o.lid&&str(o.t,SNAP)===snapOf(x)){o.lid=x.id;up=true}if(bk.path&&!o.gone&&!o.path&&!o.book){o.path=pathOf(bk);up=true}if(up){o.upd++;ch=true}}
+  if(mark(bk,s0))ch=true;
   if(ch){keepBook(bk);memo=null;tell()}if(mv)keepMine()};
  // 대본을 연 뒤(새 버전이면 migrate 다음에) 부른다. 그 전에는 items 가 앞 대본의 것일 수 있어 붙이지 않는다.
  // 비교에 실패해 pend 가 남아 있으면 의견마다 ID 와 글로 자리를 다시 찾는다
  const shareOpen=async()=>{await ready;if(!bk?.cfg)return;const p=bk.pend;if(p)bk.pend=false;joined={bk,items};join(p);if(p)keepBook(bk);memo=null};
  // ---- 화면에서 쓰는 것
- const view=()=>{if(!bk?.cfg||!src)return{L:[],M:new Map};if(memo&&memo.items===items&&memo.bk===bk)return memo;tidy(bk);const X=index(items),G=goneAll(),me1=me(),O=new Map,N=bk.notes?.[sheetOf()]||{};
+ const view=()=>{if(!bk?.cfg||!src)return{L:[],M:new Map};if(memo&&memo.items===items&&memo.bk===bk)return memo;tidy(bk);const X=index(items),G=goneAll(),me1=me(),O=new Map,N=bk.notes?.[sheetOf()]||{},C=scene();let sat=false;
   for(const k in N){const o=N[k];if(!blank(o))O.set(o.id,{o,k,p:mine,i:o.gone?-1:X.row.get(+k)??-1})}
-  for(const p of others.values())for(const o of p.ops.values())if(ours(o)&&!G.has(o.id)&&!blank(o)){const q=O.get(o.id);if(q&&(q.p===mine||(o.upd===q.o.upd?!p.was.includes(q.p.by):o.upd<q.o.upd)))continue;O.set(o.id,{o,p})}
+  for(const p of bk.sample?[]:others.values()){const L=[...p.ops.values()].filter(o=>!G.has(o.id)&&!blank(o)&&inSheet(o)),A=new Set(mineOf(L,X,C));for(const o of L){if(A.has(o)){if(seats.get(o.id)!==bk.id){seats.set(o.id,bk.id);sat=true}}else if(seats.get(o.id)===bk.id){seats.delete(o.id);sat=true}}for(const o of A){const q=O.get(o.id);if(q&&(q.p===mine||(o.upd===q.o.upd?!p.was.includes(q.p.by):o.upd<q.o.upd)))continue;O.set(o.id,{o,p})}}if(sat)put('team','seats',seats);
   const R=new Map,T=new Map,seen=new Set,who=p=>p===mine?me1:p.by;
   for(const p of[mine,...others.values()]){for(const r of p.reps.values())if(!seen.has(r.id)&&!G.has(r.id)){seen.add(r.id);const on=goal(G,r.on);if(on)(R.get(on)||R.set(on,[]).get(on)).push({id:r.id,by:who(p),mine:p===mine,text:r.text,at:r.at})}
    for(const s of p.sts.values()){const on=goal(G,s.on),q=on&&T.get(on);if(on&&(!q||s.at>q.at||s.at===q.at&&(s.st>q.st)))T.set(on,{...s,by:who(p)})}}
@@ -117,7 +146,7 @@ const Share=(()=>{
  const touch=(o,x)=>{if(mine.gone.has(o.id))delete o.id;
   // 분류를 바꾸느라 잠깐 비워 지워진 의견은, 아직 내보내기 전이면 같은 의견으로 잇는다(답글이 떨어지지 않게)
   if(!o.id&&last&&x&&last.bk===bk?.id&&last.sheet===sheetOf()&&last.row===x.row){o.id=last.id;o.at=last.at;mine.gone.delete(o.id);keepMine()}last=null;
-  o.id||=(bk?.sample?'sample-':'')+uid();o.tags||=[];o.memo||='';o.at||=Date.now();o.upd=Math.max(Date.now(),(o.upd||0)+1);delete o.done;if(x){o.lid=x.id||'';o.n=x.n;o.t=lineTx(x);o.r=x.row}else{o.lid??='';o.r??=o.row??0}tell();return o};
+  o.id||=(bk?.sample?'sample-':'')+uid();o.tags||=[];o.memo||='';o.at||=Date.now();o.upd=Math.max(Date.now(),(o.upd||0)+1);delete o.done;if(x){o.lid=x.id||'';o.n=x.n;o.t=lineTx(x);o.r=x.row;if(bk?.path&&!o.book)o.path=pathOf(bk)}else{o.lid??='';o.r??=o.row??0}tell();return o};
  const dropNote=(sheet,row)=>{const N=bk?.notes?.[sheet],o=N?.[row];if(!o)return Promise.resolve();delete N[row];tell();const W=[keepBook(bk)];if(o.id){mine.ops.delete(o.id);mine.gone.set(o.id,{at:Date.now()});last={bk:bk.id,sheet,row:+row,id:o.id,at:o.at};if(!bk.sample)W.push(keepMine())}return Promise.all(W)};
  const addReply=async(on,text)=>{text=str(text,20000).trim();if(!text||!rid(on))return;await ready;const at=Math.max(Date.now(),...(threads().find(t=>t.id===on)?.replies||[]).map(r=>r.at+1)),id=uid();mine.reps.set(id,{id,on,text,at,upd:at});tell();await keepMine();return id};
  const delReply=async id=>{await ready;if(!mine.reps.delete(id))return;mine.gone.set(id,{at:Date.now()});tell();await keepMine()};
@@ -128,12 +157,21 @@ const Share=(()=>{
  const need=()=>{if(!me())throw Error('이름을 먼저 정하세요')};
  const exportMine=()=>{need();last=null;return text1(fileObj(myP()))+'\n'};
  const exportAll=()=>{need();last=null;return'{"app":"script-reader","v":1,"all":[\n'+[myP(),...others.values()].sort(by3(p=>p.by)).map(p=>text1(fileObj(p))).join(',\n')+'\n]}\n'};
- const take=async L=>{const r={people:[],added:0,updated:0};for(const Q of L){let a;if(me()&&Q.by===me())a=await mergeMine(Q);else{const P=others.get(Q.by)||newP(Q.by);a=mergeP(P,Q);others.set(Q.by,P);await keep('p:'+Q.by,P)}if(!r.people.includes(Q.by))r.people.push(Q.by);r.added+=a.added;r.updated+=a.updated}tell();return r};
+ const take=async L=>{const r={people:[],...tab0()};for(const Q of L){let a;if(me()&&Q.by===me())a=await mergeMine(Q);else{const P=others.get(Q.by)||newP(Q.by);a=mergeP(P,Q);others.set(Q.by,P);await keep('p:'+Q.by,P)}if(!r.people.includes(Q.by))r.people.push(Q.by);for(const k in a)r[k]+=a[k]}tell();return r};
  const importText=async t=>{const L=readFile(t);await ready;return take(L)};
  // 대본을 지울 때: 기본은 의견을 보관해 내 의견 파일에서 빠지지 않게 한다. forever 면 팀에서도 지운다
  const dropBook=async(id,forever)=>{await ready;const b=mem.books.get(id);if(!b)return;tidy(b);for(const s in b.notes||{})for(const o of Object.values(b.notes[s])){const c=opOf(b,s,o);if(!c)continue;if(forever)mine.gone.set(c.id,{at:Date.now()});else if(!blank(o)&&!mine.gone.has(c.id))putNew(mine.ops,c.id,c)}
-  if(forever)for(const[i,o]of mine.ops)if(o.book===bookKey(b)){mine.ops.delete(i);mine.gone.set(i,{at:Date.now()})}await keepMine();await rm('books',id);await rm('files',id);await rm('files',id+'|prev');tell()};
+  if(forever)for(const[i,o]of[...mine.ops])if(scene().level(o,docOf(b))>1){mine.ops.delete(i);mine.gone.set(i,{at:Date.now()})}await keepMine();await rm('books',id);await rm('files',id);await rm('files',id+'|prev');tell()};
+ // 이 대본의 다른 시트에 있는 의견과, 이 기기의 어느 대본에도 맞지 않는 의견
+ const everyOp=()=>{const G=goneAll(),M=new Map;for(const P of[myP(),...others.values()])for(const o of P.ops.values())if(!G.has(o.id)&&!blank(o)){const q=M.get(o.id);if(!q||newer(o,q.o))M.set(o.id,{o,by:P.by})}return[...M.values()]};
+ const elsewhere=()=>{const C=scene(),S=new Map,O=new Map,open=bk?.cfg&&src&&!bk.sample,d=open&&docOf(bk),now=new Set(open?threads().map(t=>t.id):[]),at=new Map([...places()].map(([id,p])=>[id,p.b]));
+  for(const{o,by}of everyOp()){const own=at.get(o.id);if(open&&!inSheet(o)&&(own?own===bk:C.level(o,d)>1))S.set(o.sheet,(S.get(o.sheet)||0)+1);
+   if(own||now.has(o.id)||C.docs.some(d=>{const l=C.level(o,d);return l>1||l&&(!d.b||seats.get(o.id)===d.b.id)}))continue;const k=o.book+'\0'+(o.path||''),g=O.get(k)||{key:o.book,path:o.path||'',count:0,names:[]};O.set(k,g);g.count++;if(!g.names.includes(by))g.names.push(by)}
+  return{sheets:open?src.names.filter(n=>S.has(n)).map(name=>({name,count:S.get(name)})):[],others:[...O.values()].map(g=>({...g,names:g.names.sort()})).sort(by3(g=>g.key,g=>g.path))}};
+ // 대본마다 그 대본의 것으로 확인된 의견들(지운 것, 빈 것 제외). 서재에서 수를 셀 때 쓴다
+ const opsByBook=()=>{const C=scene(),M=new Map(books().map(b=>[b,[]])),D=books().map(docOf),at=new Map([...places()].map(([id,p])=>[id,p.b]));for(const{o}of everyOp()){const own=at.get(o.id);if(own){M.get(own)?.push(o);continue}for(const d of D){const l=C.level(o,d);if(l>1||l&&seats.get(o.id)===d.b.id)M.get(d.b).push(o)}}return M};
+ const linkBook=async(k,p)=>{await ready;k=key(k);p=road(p||'');if(!k||!bk?.cfg||bk.sample)return;const to=bookKey(bk),toPath=pathOf(bk);if(k===to&&p===toPath)return;const old=mine.links.get(k+'\0'+p);putLink(mine.links,{book:k,path:p,to,toPath,at:Math.max(Date.now(),(old?.at||0)+1)});if(joined?.bk===bk&&joined.items===items)join();tell();await keepMine()};
  const onShareChange=f=>{cbs.add(f);return()=>cbs.delete(f)};
- return{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,ready,
-  core:{newP,cleanP,mergeP,readFile,index,locate,both,join2,fileObj,text1,tidy,cleanOp,noteOf,myP,mergeMine,take,bookKey,books,str,num,key,blank,others:()=>others,mine:()=>mine}}})();
-const{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook}=Share;
+ return{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,elsewhere,linkBook,ready,
+  core:{newP,cleanP,mergeP,readFile,index,locate,both,join2,fileObj,text1,tidy,cleanOp,noteOf,opsByBook,mark,road,myP,mergeMine,take,bookKey,books,str,num,key,blank,others:()=>others,mine:()=>mine}}})();
+const{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,elsewhere,linkBook}=Share;

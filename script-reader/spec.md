@@ -61,7 +61,7 @@ addReply(opId,text)  delReply(replyId)  setState(opId,st)   모두 저장까지 
 people() -> [{name, count, at}]        나를 포함한 의견 낸 사람(지금 대본 기준)
 exportMine() -> 문자열                 내 의견 파일(내 모든 대본)
 exportAll() -> 문자열                  모두의 의견을 한 파일로(PC에서 폰으로 보낼 때)
-importText(text) -> Promise<{people:[이름], added, updated}>   파일 형식이 아니면 한국어 메시지로 throw
+importText(text) -> Promise<{people:[이름], added, updated, replies, states}>   added·updated 는 의견만, replies·states 는 바뀐 답글·처리 수.   파일 형식이 아니면 한국어 메시지로 throw
 makeBackup() -> Promise<Blob>          restoreBackup(file) -> Promise<{books,notes,faces}>
 elsewhere() -> {sheets:[{name,count}], others:[{key,path,count,names:[이름]}]}
                                        지금 대본의 다른 시트에 있는 의견 수, 이 기기의 어느 대본에도 맞지 않는 의견(처리 전 기준 아님, 모두)
@@ -73,15 +73,19 @@ onShareChange(cb)                      의견·답글·상태가 바뀌거나 �
 
 ```
 {"app":"script-reader","v":1,"by":"이름",
- "opinions":[{"id","book","sheet","lid","row","n","t","tags","memo","at","upd"}],
+ "opinions":[{"id","book","path"?,"sheet","lid","row","n","t","tags","memo","at","upd"}],
  "replies":[{"id","on","text","at","upd"}],
  "states":[{"on","st","at"}],
- "gone":[{"id","at","to"?}],"was":["예전 이름"]?}   ?는 있을 때만. to 는 한 줄에 두 기기가 남긴 의견을 합쳤을 때 합쳐진 쪽. was 는 by 다음에 온다
+ "gone":[{"id","at","to"?}],"was":["예전 이름"]?,
+ "links":[{"book","path"?,"to","toPath"?,"at"}]?}   ?는 있을 때만. to 는 한 줄에 두 기기가 남긴 의견을 합쳤을 때 합쳐진 쪽. was 는 by 다음에 온다
 묶음 파일은 {"app":"script-reader","v":1,"all":[사람 파일, ...]}
 ```
 
 - 합치기: 기록마다 `id`로 맞추고 `upd`가 늦은 것이 이긴다. `gone`에 있으면 나중에 고쳤더라도 지운다. 상태는 모두의 `states` 중 `at`이 가장 늦은 것.
 - `by`가 내 이름이면 내 의견(`bk.notes`)에 합친다. 그 대본이 아직 이 기기에 없으면 보관했다가 대본을 열 때 합친다.
+- `path`는 PC에서 남기거나 PC의 대본에 붙은 의견에만 생긴다. 이름(`book`)이 같은 대본이 여럿이면 `path`가 같은 쪽, `path`가 없거나 모르는 경로면 대사 글이 똑같은 쪽에만 붙인다. 경로가 다른 묶음의 절반 넘게 글이 맞으면 폴더를 옮긴 같은 대본으로 본다.
+- `links`는 이름이 다른 대본을 이은 별칭이다. 의견의 `book`은 바꾸지 않는다. 내가 이은 것은 모두 보이고, 남이 이은 것은 글이 맞는 의견만 보인다.
+- 시트마다 자리를 확인한 파일의 표식을 `bk.vers[시트]`에 둔다. 표식이 지금 파일과 다르면 행 번호를 믿지 않고 내 의견도 다시 찾는다.
 - 대사 찾기: `lid` → 같은 행이고 글이 같음 → 글과 화자가 같음 → 못 찾으면 lost.
 - 남의 파일 내용은 믿지 않는다: 형식을 검사하고, 화면은 항상 `esc()`를 거친다.
 

@@ -2,7 +2,8 @@
 const clean=s=>String(s??'').replace(/\\n|<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^<>]*>/gi,'').replace(/\{([가-힣 ]+)\}/g,'$1').trim();
 const NAR=/^(나레이션|내레이션|해설|지문|narration|narrator|system|시스템|-)$/i;
 // 예전에 저장한 열 설정에는 id 가 없다. 제목 줄에서 찾아 채운다
-const build=(R,c)=>{c.map.id??=guessId(R,c.head,c.map);const out=[];let sc='';for(let i=c.head+1;i<R.length;i++){const g=k=>c.map[k]>=0?clean(R[i][c.map[k]]):'';const t=g('text'),d=g('dir'),s=g('scene');let n=g('name').replace(/\s+/g,' ');const ns=s&&s!==sc?s:'';if(!t&&!d&&!ns)continue;if(ns)sc=s;if(NAR.test(n))n='';out.push({row:i+1,id:g('id').slice(0,80),t,d,n,e:g('expr'),s:ns})}return out};
+// 세로로 병합된 화자·장면·지문·표정은 대사가 있는 아래 줄에도 적용한다. 대사까지 병합된 줄은 채우지 않아 같은 대사가 되풀이되지 않는다
+const build=(R,c)=>{c.map.id??=guessId(R,c.head,c.map);const out=[];let sc='';for(let i=c.head+1;i<R.length;i++){const own=k=>c.map[k]>=0?clean(R[i][c.map[k]]):'',t=own('text'),g=k=>{const v=own(k),f=!v&&t&&k!=='id'&&c.map[k]>=0?R.merged?.get(i+','+c.map[k]):undefined;return f>c.head?clean(R[f][c.map[k]]):v};const d=g('dir'),s=g('scene');let n=g('name').replace(/\s+/g,' ');const ns=s&&s!==sc?s:'';if(!t&&!d&&!ns)continue;if(ns)sc=s;if(NAR.test(n))n='';out.push({row:i+1,id:g('id').slice(0,80),t,d,n,e:g('expr'),s:ns})}return out};
 // ---- 버전 비교
 const sig=x=>[x.n,x.t,x.d,x.s].join('\u0001');
 const grams=s=>{const m=new Map,t=s.replace(/\s/g,'');for(let i=0;i<Math.max(1,t.length-1);i++){const g=t.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}return m};
@@ -36,7 +37,7 @@ const compare=(A,B)=>{const pair=new Map,mod=[],P=pairId(A,B),ua=P.length?uniqId
 // 새 버전에서 밀린 행에 맞춰 의견, 위치, 나눈 화를 옮긴다
 // 찾는 단서(글, ID)가 바뀌었으면 새 줄의 것으로 고친다. 시각을 지금으로 하면 다른 기기에서 나중에 고친 메모를 덮으므로 1만 올린다
 const follow=(v,x)=>{if(!v.id||!x)return v;const t=lineTx(x);return v.n===x.n&&v.t===t&&(x.id?v.lid===x.id:v.r===x.row)?v:{...v,n:x.n,t,lid:x.id||v.lid||'',r:x.row,upd:(v.upd||0)+1}};
-const migrate=(D,from,to)=>{Share.core.tidy(bk);const at=new Map(D.B.map(x=>[x.row,x]));const o=(bk.notes||{})[from]||{},n={};for(const k in o){const v=o[k];if(v.gone||!D.rows.has(+k))n[v.gone?k:`x${k}-${Date.now()}`]={...v,gone:true,row:v.row??+k};else n[D.rows.get(+k)]=follow(v,at.get(D.rows.get(+k)))}bk.notes={...bk.notes};delete bk.notes[from];bk.notes[to]=n;
+const migrate=(D,from,to)=>{Share.core.tidy(bk);const at=new Map(D.B.map(x=>[x.row,x]));const o=(bk.notes||{})[from]||{},n={};for(const k in o){const v=o[k];if(v.gone||!D.rows.has(+k))n[v.gone?k:`x${k}-${Date.now()}`]={...v,gone:true,row:v.row??+k};else n[D.rows.get(+k)]=follow(v,at.get(D.rows.get(+k)))}bk.notes={...bk.notes};delete bk.notes[from];for(const[k,v]of Object.entries(bk.notes[to]||{}))n[v.gone?k:`x${k}-${v.id}`]={...v,gone:true,row:v.row??+k};bk.notes[to]=n;Share.core.mark(bk,to);
  const c={};for(const k in bk.cuts||{})if(D.rows.has(+k))c[D.rows.get(+k)]=bk.cuts[k];bk.cuts=c;bk.done=(bk.done||[]).map(k=>D.rows.get(k)).filter(Boolean);let p=Math.min(bk.pos||0,D.A.length-1);while(p>0&&!D.pair.has(p))p--;bk.pos=D.pair.get(p)??0;bk.pend=false};
 const mid=(a,b)=>{const x=[...a],y=[...b];let i=0,j=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;while(j<x.length-i&&j<y.length-i&&x[x.length-1-j]===y[y.length-1-j])j++;const f=(z,t)=>{const m=z.slice(i,z.length-j).join('');return esc(z.slice(0,i).join(''))+(m?`<${t}>${esc(m)}</${t}>`:'')+esc(z.slice(z.length-j).join(''))};return[f(x,'del'),f(y,'ins')]};
 const was=(o,x)=>[o.n!==x.n?`이전 화자: ${esc(o.n||'없음')}`:'',o.t!==x.t?`이전: ${mid(o.t,x.t)[0]||'(없음)'}`:'',o.d!==x.d?`이전 지문: ${mid(o.d,x.d)[0]||'(없음)'}`:'',o.s!==x.s?`이전 장면: ${esc(o.s||'없음')}`:''].filter(Boolean).join('<br>');

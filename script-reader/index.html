@@ -89,7 +89,7 @@ dialog::backdrop{background:#0008}dialog header{display:flex;align-items:center;
 .pp{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.pp span{flex:1}.pp button:not(.av){padding-inline:12px;font-size:14px}
 .op{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.op div{display:flex;gap:8px}
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--ink)}
-#msg{pointer-events:none;position:fixed;inset:12px 12px auto;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:16px 16px;border-radius:10px;z-index:9}
+#msg{pointer-events:none;position:fixed;inset:auto 12px 24px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:16px 16px;border-radius:10px;z-index:9}
 b{font-weight:500}.r .pen{text-decoration:underline 2px var(--link);text-underline-offset:.32em;text-decoration-skip-ink:none}.r .pen.ok{text-decoration-color:var(--line)}
 button{transition:background-color 140ms,color 140ms,transform 140ms cubic-bezier(.22,1,.36,1)}button:active{transform:scale(.98)}
 @media(hover:hover){button:not(.main,.li,.er,.av,[data-o],[aria-pressed=true]):hover{background:var(--line)}#eye button:hover,.tabs button:hover,.srt button:hover,#open:hover{background:none!important}}
@@ -129,6 +129,10 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
 #books{align-items:start}#deskL{margin-top:40px}#fl{margin-top:12px}#fl summary{justify-content:flex-start;gap:8px;border-bottom:1px solid var(--line)}#fl summary b{color:var(--ink);font-weight:700}#fl summary::after{margin-left:auto}
 .fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;padding:8px 0}.fr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{flex:none}.fr .dt{width:88px;text-align:right}
 @media(hover:hover){.fr:hover span{text-decoration:underline;text-underline-offset:4px}.fr:hover,#wC:hover{background:none!important}}
+#other{position:fixed;inset:0;z-index:20;max-width:none;background:var(--bg);overflow:auto;padding-block:24vh 48px}#other>*{display:block;width:min(360px,100%);margin-inline:auto}#other>button{width:auto;margin-left:max(0px,calc(50% - 180px))}#other h1{font:700 24px/1.4 var(--read)}#other p{margin-block:8px 24px;color:var(--dim)}
+#shF{display:flex;align-items:center;gap:12px;padding-top:12px}#shF select{width:auto;max-width:60%;font-size:14px}#shF small{flex:1}
+.lk{padding:16px 0;border-bottom:1px solid var(--line)}.lk>b{display:block}.lk .two button{flex:none}#tLink small{color:var(--ink)}#ask p{font-size:14px}
+.gs .bare{font-size:13px;padding:4px 8px;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
 /* ---- PC 폭 세 칸 */
 #sideL,#sideR{display:none}
 @media(min-width:1100px){
@@ -143,20 +147,21 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
  #noteL .nt{margin-inline:-20px;padding:16px 20px;cursor:pointer}#noteL .nt.now{background:var(--soft);box-shadow:inset 3px 0 var(--link);cursor:auto}.now button:not(.q,.bare),.now [data-rf] textarea{background:var(--bg)}
  #row{position:absolute;inset:0;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;padding:4px 20px 20px;animation:none;overflow:auto}#rowL{max-height:none;overflow:visible;flex:none;margin-inline:-20px;padding-inline:20px}#row.has .chips{flex-wrap:wrap;margin-inline:0;padding-inline:0}
  #walk{left:var(--sl);right:var(--sr);max-width:520px;border:1px solid var(--line);border-radius:12px;bottom:16px;padding:4px 12px}
- #read:not([hidden])~#msg{inset:auto var(--sr) 88px var(--sl)}
+ #read:not([hidden])~#msg{left:var(--sl);right:var(--sr)}#row footer button,#noteL footer button{white-space:nowrap;padding-inline:4px}
  .now{position:relative}.now .q{padding-right:0}.now .xl{position:absolute;top:4px;right:12px;font-size:13px;background:none!important;color:var(--dim);text-decoration:underline;text-underline-offset:4px}.now .xl:hover{color:var(--ink)}#sideR .full footer button{flex:1}
  dialog{margin:auto;border-radius:16px}
 }
 @media(max-width:359px){.seg{gap:10px}.nh{gap:4px}}
 </style></head><body>
 <input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden><input type="file" id="opin" accept=".json,.txt,application/json,text/plain" multiple hidden><input type="file" id="bak" hidden>
+<main id="other" class="w" hidden><h1>다른 창에서 열려 있습니다</h1><p>여기서 사용하면 다른 창은 잠깁니다. 남긴 의견은 그대로 이어집니다.</p><button class="main" id="otherY">여기서 사용하기</button></main>
 <main id="home"><div class="w"><header class="top"><h1>내 대본</h1><span class="gb" id="deskB" hidden><button data-g="pull" hidden>새로 받기</button><button data-g="push" hidden>의견 올리기</button></span><button id="open"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>대본 추가</button><button class="bare" data-team aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></header><p class="gs" role="status" hidden></p>
  <div id="deskE" hidden><h2>대본 폴더를 정하세요</h2><p>대본 엑셀이 들어 있는 폴더를 고르면 여기에 목록이 나옵니다.</p><button class="main" id="deskP">폴더 선택</button></div>
  <div id="books"></div>
  <section id="deskL" aria-label="대본 폴더" hidden><input type="search" id="fq" placeholder="파일, 폴더 이름 검색" aria-label="파일, 폴더 이름 검색"><div id="fl"></div></section><p class="note">캐릭터 이미지 © Smilegate</p></div></main>
 <main id="book" hidden><div id="eye"><img id="eyeI" alt=""><button id="bHome" aria-label="내 대본으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="bMore" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button><div><h1 id="bT"></h1><p id="bS"></p></div></div>
  <div class="w"><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button><div class="tabs"><span role="tablist" style="display:flex"><button role="tab" id="tE" aria-controls="pE">회차</button><button role="tab" id="tC" aria-controls="cast">등장인물</button></span><button class="sp" id="bN2"></button><button id="bC2"></button></div>
- <section id="pE"><div class="srt"><span id="eH"></span><button id="eF">1화부터</button><button id="eO">최신 화부터</button></div><div id="eps"></div></section>
+ <section id="pE"><div id="shF" hidden><select id="shS" aria-label="시트"></select><small id="shN"></small></div><div class="srt"><span id="eH"></span><button id="eF">1화부터</button><button id="eO">최신 화부터</button></div><div id="eps"></div></section>
  <div id="cast" role="tabpanel" hidden></div></div><div class="cta"><button class="main" id="bGo"></button></div></main>
 <main id="setup" class="w" hidden><h1>읽을 열 선택</h1><p><small>예시에 나온 내용이 맞는지 확인하세요</small></p>
  <label class="f"><b>시트</b><select id="sheet"></select></label>
@@ -198,14 +203,37 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
 <dialog id="team"><header><h2 id="teamH">의견 공유</h2><button data-x>닫기</button></header>
  <h3>팀 의견</h3><button class="li go" id="tSend">의견 보내기</button><button class="li go" id="tGet">의견 받기</button><button class="li go" id="tAll">폰으로 가져갈 의견 파일</button><button class="li go" id="tName"><span>내 이름</span><small></small></button>
  <details><summary>붙여 넣어 받기</summary><textarea id="pasteT" rows="3" aria-label="받은 의견 내용" placeholder="받은 내용을 붙여 넣으세요"></textarea><button id="pasteY">받기</button></details>
+ <button class="li go" id="tLink" hidden><span>연결되지 않은 의견</span><small></small></button>
  <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
  <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
  <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section></dialog>
+<dialog id="link"><header><h2>의견을 대본에 연결</h2><button data-x>닫기</button></header><p><small>파일 이름이 다르면 의견이 저절로 붙지 않습니다. 어느 대본의 의견인지 골라 주세요.</small></p><div id="linkL"></div></dialog>
+<dialog id="ask"><header><h2>의견을 지울까요?</h2></header><p id="askN"></p><div class="acts"><button data-x>취소</button><button class="main" id="askY">지우기</button></div></dialog>
 <dialog id="up"><header><h2>의견을 올릴까요?</h2></header><dl><dt>올릴 곳</dt><dd id="upB"></dd><dt>내용</dt><dd id="upC"></dd></dl><p><small>내 의견 파일만 올라갑니다. 대본은 바뀌지 않습니다.</small></p><div class="acts"><button data-x>취소</button><button class="main" id="upY">올리기</button></div></dialog>
 <dialog id="del"><header><h2>대본을 삭제할까요?</h2></header><p id="delN"></p><div class="acts"><button data-x>취소</button><button class="main" id="delY">삭제</button></div></dialog>
 <dialog id="who"><header><h2>내 이름</h2></header><p>폰과 PC에서 같은 이름을 쓰세요. 이름이 같아야 한 사람의 의견으로 합쳐집니다.</p><input type="text" id="whoN" maxlength="20" autocomplete="name" aria-label="내 이름" placeholder="팀에서 쓰는 이름"><p id="whoW" role="alert" hidden></p><div class="acts"><button type="button" data-x>취소</button><button class="main" id="whoY">확인</button></div></dialog>
 <dialog id="same"><header><h2>새 버전인가요?</h2></header><p id="sameN"></p><div class="acts"><button id="sameO">따로 추가</button><button class="main" id="sameY">새 버전으로 열기</button></div></dialog>
-<script>{
+<script>(async()=>{
+// ---- 한 번에 한 창만 쓴다. 두 창이 같은 저장소에 쓰면 나중에 저장한 쪽이 앞의 의견을 덮는다.
+// 아래 앱 코드는 차례를 얻은 뒤에 실행되므로 저장소도 그때 처음 읽는다
+const Gate=(()=>{const N='script-reader',id=Math.random().toString(36).slice(2),K=navigator.locks,$=i=>document.getElementById(i);let st='none',free=()=>{},ran=false,busy=false,go=()=>{},chan=null;
+ const G={leave:null,mine:()=>{if(st==='none')return true;if(st!=='held')return false;try{return localStorage.getItem('sr-own')===id}catch{return true}}};
+ const block=()=>{document.querySelectorAll('dialog[open]').forEach(d=>d.close());$('other').hidden=false;for(const e of document.body.children)if(e.id!=='other')e.inert=true;$('otherY').disabled=false;$('otherY').focus()};
+ const grab=o=>new Promise((ok,no)=>{let cut=false;o.signal?.addEventListener('abort',()=>cut=true);
+  K.request(N,o,()=>{st='held';try{localStorage.setItem('sr-own',id)}catch{}ok(true);return new Promise(r=>free=r)}).catch(e=>{if(st==='held'){st='lost';block()}else cut?ok(false):no(e)})});
+ const wait=ms=>{const c=new AbortController,t=setTimeout(()=>c.abort(),ms);return grab({signal:c.signal}).finally(()=>clearTimeout(t))};
+ const got=()=>{if(ran)return location.reload();for(const e of document.body.children)e.inert=false;$('other').hidden=true;go()};
+ // 앞 창이 저장을 마치고 놓기를 기다린다. 멈춰 있어 답이 없으면 가져온다
+ const take=async()=>{if(busy)return;busy=true;$('otherY').disabled=true;try{chan?.postMessage({take:id});if(await wait(3000)||await grab({steal:true}))got()}catch{$('otherY').disabled=false}busy=false};
+ const peek=async()=>{if(busy||$('other').hidden||document.hidden||!document.hasFocus())return;busy=true;try{if(await wait(300))got()}catch{}busy=false};
+ G.enter=async()=>{if(!K?.request)return ran=true;try{chan=new BroadcastChannel(N);chan.onmessage=async e=>{if(!e.data?.take||st!=='held')return;const f=free;block();try{await Promise.race([G.leave?.(),new Promise(r=>setTimeout(r,2000))])}catch{}if(st==='held')st='lost';f()}}catch{}
+  $('otherY').onclick=take;addEventListener('focus',peek);document.addEventListener('visibilitychange',peek);
+  // 뒤로 가기로 되살아난 화면은 내용이 옛것일 수 있어 다시 연다
+  addEventListener('pagehide',e=>{if(e.persisted&&st==='held'){G.leave?.();st='lost';free()}});addEventListener('pageshow',e=>{if(e.persisted&&st==='lost')location.reload()});
+  // 새로고침하면 앞 화면이 아직 놓지 않았을 수 있어 잠깐 기다려 본다. 잠금을 못 쓰는 곳에서는 그냥 연다
+  let ok=false;try{ok=await wait(1500)}catch{ok=true}if(!ok){block();await new Promise(r=>go=r)}ran=true};
+ return G})();
+await Gate.enter();
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 let mt;const say=s=>{$('msg').textContent=s;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,5000)};
 // ---- 저장소: IndexedDB, 막혀 있으면 메모리. 이미 쓰는 DB의 이름과 버전은 바꾸지 않는다(team 은 팀 의견용으로 따로 둔 것)
@@ -226,8 +254,9 @@ const unzip=async buf=>{const v=new DataView(buf),u=new Uint8Array(buf),td=new T
 const els=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
 const rich=n=>els(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('').replace(/_x000D_/g,'').replace(/\r\n?/g,'\n');
 const csv=t=>{const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=h}else if(h==='"'&&!c)q=true;else if(h===','){r.push(c);c=''}else if(h==='\n'){r.push(c);R.push(r);r=[];c=''}else if(h!=='\r')c+=h}r.push(c);R.push(r);return R};
+// rows 의 merged: 세로 병합으로 비어 있는 칸 '행,열' -> 값이 있는 첫 행(모두 0부터)
 // 결과: {names, rows(i)->[[셀...]...]} rows 의 인덱스 + 1 = 엑셀 행 번호
-const parse=async buf=>{const h=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
+const parse=async buf=>{if(!buf?.byteLength)throw Error('빈 파일입니다');const h=new Uint8Array(buf,0,Math.min(4,buf.byteLength));
  if(h[0]===0xD0&&h[1]===0xCF)throw Error('암호나 문서보안이 걸린 파일, 옛 .xls 파일은 열 수 없습니다');
  if(h[0]!==0x50||h[1]!==0x4B){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch{t=new TextDecoder('euc-kr').decode(buf)}if(t.slice(0,2000).includes('\0')||/[\x01-\x08]/.test(t.slice(0,2000)))throw Error('열 수 없는 파일입니다. 문서보안이 걸려 있는지 확인하세요.');const R=csv(t.replace(/^\ufeff/,''));return{names:['CSV'],rows:async()=>R}}
  const get=await unzip(buf),wb=await get('xl/workbook.xml'),rl=await get('xl/_rels/workbook.xml.rels');if(!wb||!rl)throw Error('엑셀 파일이 아닙니다');
@@ -235,7 +264,8 @@ const parse=async buf=>{const h=new Uint8Array(buf,0,Math.min(4,buf.byteLength))
  const sh=els(wb,'sheet').map(s=>({n:s.getAttribute('name'),t:rel[[...s.attributes].find(a=>a.localName==='id'&&a.name!=='id')?.value]||''})).filter(s=>/worksheets/.test(s.t)),cache={};
  return{names:sh.map(s=>s.n),rows:async i=>{if(cache[i])return cache[i];const t=sh[i].t,x=await get(t[0]==='/'?t.slice(1):'xl/'+t),R=[];let rn=0;
   for(const r of els(x,'row')){rn=+r.getAttribute('r')||rn+1;const a=[];let cn=-1;for(const c of r.children){const ref=(c.getAttribute('r')||'').match(/^[A-Z]+/);cn=ref?[...ref[0]].reduce((s,h)=>s*26+h.charCodeAt()-64,0)-1:cn+1;const ty=c.getAttribute('t');const v=els(c,'v')[0]?.textContent??'';a[cn]=ty==='s'?ss[+v]??'':ty==='inlineStr'?rich(c):ty==='e'?'':v}R[rn-1]=a}
-  return cache[i]=Array.from(R,r=>Array.from(r||[],c=>c??''))}}};
+  const Q=Array.from(R,r=>Array.from(r||[],c=>c??'')),cn=s=>[...s].reduce((a,h)=>a*26+h.charCodeAt()-64,0)-1;Q.merged=new Map;for(const m of els(x,'mergeCell')){const a=(m.getAttribute('ref')||'').match(/^([A-Z]+)(\d+):[A-Z]+(\d+)$/);if(a)for(let r=+a[2];r<Math.min(+a[3],Q.length);r++)Q.merged.set(r+','+cn(a[1]),a[2]-1)}
+  return cache[i]=Q}}};
 // ---- 열 추측
 const F=[['text','대사','읽을 본문',/대사|텍스트|본문|text|dialog|script|한국어|korean|^kr$|^ko|내용/i],['name','화자','화자가 없는 줄은 지문으로 표시됩니다',/화자|발화|캐릭터|이름|인물|speaker|character|^name|actor/i],['dir','지문·연출','없으면 선택하지 않아도 됩니다',/지문|연출|상황|디렉|direction|비고|메모|note/i],['scene','장면 구분','장면이 바뀌는 곳에서 화를 나눌 때 사용합니다',/씬|장면|scene|챕터|chapter|에피소드|episode|스테이지|막/i],['expr','표정','표정별 이미지를 쓸 때만 선택하세요',/표정|감정|emotion|face|expression/i],['id','대사 ID','있으면 대본이 수정되어도 의견이 같은 대사에 남습니다',/^(대사|텍스트|라인|고유|text|line|string|dialog(ue)?|unique)?[\s_-]*(u?id|guid|key|키|아이디|고유\s*(번호|코드|값|키))$/i]];
 const hit=(h,re)=>re.test(h)?(/(id|key|코드|번호|파일|사운드|voice)$/i.test(h.trim())?1:h.trim().length<8?3:2):0;
@@ -245,7 +275,8 @@ const serial=L=>{const N=L.filter(([v])=>/^\d{1,15}(\.0+)?$/.test(v));if(N.lengt
 // 대사 ID 열: 제목이 맞는 열 중 거의 채워지고 겹치지 않는 것. 제목으로 못 찾으면 값만 보고 고르되 순번은 뺀다
 const guessId=(R,h,m)=>{const H=R[h]||[],B=R.slice(h+1).map((r,i)=>[r,h+i+2]).filter(([r])=>m.text<0||clean(r[m.text])),used=new Set(Object.entries(m).filter(([k,v])=>k!=='id'&&v>=0).map(x=>x[1])),w=Math.max(0,...R.slice(h,h+300).map(r=>r.length)),named=F.find(f=>f[0]==='id')[3];if(!B.length)return-1;let b=-1,bs=0;
  for(let i=0;i<w;i++){if(used.has(i))continue;const t=clean(H[i]),V=B.map(([r,n])=>[clean(r[i]),n]).filter(x=>x[0]),s=named.test(t)?3:/(^|[\s_-])(id|key)$|[a-z가-힣](ID|Id|Key|KEY|키)$|고유/.test(t)?2:1;
-  if(s<=bs||V.length<B.length*.9||new Set(V.map(x=>x[0])).size<V.length*.98||V.some(x=>x[0].length>80))continue;
+  // 제목이 분명하면 빈 칸과 겹침이 조금 있어도 쓴다. 겹친 번호는 쓰는 쪽(uniqId, locate)에서 하나씩 거른다
+  const q=s===3?.9:.98;if(s<=bs||V.length<B.length*.9-(s===3)||new Set(V.map(x=>x[0])).size<V.length*q-(s===3)||V.some(x=>x[0].length>80))continue;
   if(s===1&&(V.length<5||V.length<B.length*.98||/번호|순번|순서|^no\.?$|^#$|index|order|시간|날짜|time|date/i.test(t)||V.some(x=>!/^[\w.:/#-]{2,40}$/.test(x[0]))||!V.every(x=>/\d/.test(x[0]))||serial(V)))continue;b=i;bs=s}return b};
 const guess=(R,h)=>{const H=R[h]||[],m={},used=new Set,body=R.slice(h+1,h+300),w=Math.max(0,...R.slice(h,h+300).map(r=>r.length)),fill=i=>body.some(r=>r[i]);
  for(const[k,,,re]of F){if(k==='id')continue;let b=-1,bs=0;for(let i=0;i<w;i++){const s=used.has(i)?0:hit(H[i]||'',re)+(fill(i)?.5:-1);if(s>bs&&hit(H[i]||'',re)){bs=s;b=i}}
@@ -255,7 +286,8 @@ const guess=(R,h)=>{const H=R[h]||[],m={},used=new Set,body=R.slice(h+1,h+300),w
 const clean=s=>String(s??'').replace(/\\n|<br\s*\/?>/gi,'\n').replace(/<\/?[a-z][^<>]*>/gi,'').replace(/\{([가-힣 ]+)\}/g,'$1').trim();
 const NAR=/^(나레이션|내레이션|해설|지문|narration|narrator|system|시스템|-)$/i;
 // 예전에 저장한 열 설정에는 id 가 없다. 제목 줄에서 찾아 채운다
-const build=(R,c)=>{c.map.id??=guessId(R,c.head,c.map);const out=[];let sc='';for(let i=c.head+1;i<R.length;i++){const g=k=>c.map[k]>=0?clean(R[i][c.map[k]]):'';const t=g('text'),d=g('dir'),s=g('scene');let n=g('name').replace(/\s+/g,' ');const ns=s&&s!==sc?s:'';if(!t&&!d&&!ns)continue;if(ns)sc=s;if(NAR.test(n))n='';out.push({row:i+1,id:g('id').slice(0,80),t,d,n,e:g('expr'),s:ns})}return out};
+// 세로로 병합된 화자·장면·지문·표정은 대사가 있는 아래 줄에도 적용한다. 대사까지 병합된 줄은 채우지 않아 같은 대사가 되풀이되지 않는다
+const build=(R,c)=>{c.map.id??=guessId(R,c.head,c.map);const out=[];let sc='';for(let i=c.head+1;i<R.length;i++){const own=k=>c.map[k]>=0?clean(R[i][c.map[k]]):'',t=own('text'),g=k=>{const v=own(k),f=!v&&t&&k!=='id'&&c.map[k]>=0?R.merged?.get(i+','+c.map[k]):undefined;return f>c.head?clean(R[f][c.map[k]]):v};const d=g('dir'),s=g('scene');let n=g('name').replace(/\s+/g,' ');const ns=s&&s!==sc?s:'';if(!t&&!d&&!ns)continue;if(ns)sc=s;if(NAR.test(n))n='';out.push({row:i+1,id:g('id').slice(0,80),t,d,n,e:g('expr'),s:ns})}return out};
 // ---- 버전 비교
 const sig=x=>[x.n,x.t,x.d,x.s].join('\u0001');
 const grams=s=>{const m=new Map,t=s.replace(/\s/g,'');for(let i=0;i<Math.max(1,t.length-1);i++){const g=t.slice(i,i+2);m.set(g,(m.get(g)||0)+1)}return m};
@@ -289,7 +321,7 @@ const compare=(A,B)=>{const pair=new Map,mod=[],P=pairId(A,B),ua=P.length?uniqId
 // 새 버전에서 밀린 행에 맞춰 의견, 위치, 나눈 화를 옮긴다
 // 찾는 단서(글, ID)가 바뀌었으면 새 줄의 것으로 고친다. 시각을 지금으로 하면 다른 기기에서 나중에 고친 메모를 덮으므로 1만 올린다
 const follow=(v,x)=>{if(!v.id||!x)return v;const t=lineTx(x);return v.n===x.n&&v.t===t&&(x.id?v.lid===x.id:v.r===x.row)?v:{...v,n:x.n,t,lid:x.id||v.lid||'',r:x.row,upd:(v.upd||0)+1}};
-const migrate=(D,from,to)=>{Share.core.tidy(bk);const at=new Map(D.B.map(x=>[x.row,x]));const o=(bk.notes||{})[from]||{},n={};for(const k in o){const v=o[k];if(v.gone||!D.rows.has(+k))n[v.gone?k:`x${k}-${Date.now()}`]={...v,gone:true,row:v.row??+k};else n[D.rows.get(+k)]=follow(v,at.get(D.rows.get(+k)))}bk.notes={...bk.notes};delete bk.notes[from];bk.notes[to]=n;
+const migrate=(D,from,to)=>{Share.core.tidy(bk);const at=new Map(D.B.map(x=>[x.row,x]));const o=(bk.notes||{})[from]||{},n={};for(const k in o){const v=o[k];if(v.gone||!D.rows.has(+k))n[v.gone?k:`x${k}-${Date.now()}`]={...v,gone:true,row:v.row??+k};else n[D.rows.get(+k)]=follow(v,at.get(D.rows.get(+k)))}bk.notes={...bk.notes};delete bk.notes[from];for(const[k,v]of Object.entries(bk.notes[to]||{}))n[v.gone?k:`x${k}-${v.id}`]={...v,gone:true,row:v.row??+k};bk.notes[to]=n;Share.core.mark(bk,to);
  const c={};for(const k in bk.cuts||{})if(D.rows.has(+k))c[D.rows.get(+k)]=bk.cuts[k];bk.cuts=c;bk.done=(bk.done||[]).map(k=>D.rows.get(k)).filter(Boolean);let p=Math.min(bk.pos||0,D.A.length-1);while(p>0&&!D.pair.has(p))p--;bk.pos=D.pair.get(p)??0;bk.pend=false};
 const mid=(a,b)=>{const x=[...a],y=[...b];let i=0,j=0;while(i<x.length&&i<y.length&&x[i]===y[i])i++;while(j<x.length-i&&j<y.length-i&&x[x.length-1-j]===y[y.length-1-j])j++;const f=(z,t)=>{const m=z.slice(i,z.length-j).join('');return esc(z.slice(0,i).join(''))+(m?`<${t}>${esc(m)}</${t}>`:'')+esc(z.slice(z.length-j).join(''))};return[f(x,'del'),f(y,'ins')]};
 const was=(o,x)=>[o.n!==x.n?`이전 화자: ${esc(o.n||'없음')}`:'',o.t!==x.t?`이전: ${mid(o.t,x.t)[0]||'(없음)'}`:'',o.d!==x.d?`이전 지문: ${mid(o.d,x.d)[0]||'(없음)'}`:'',o.s!==x.s?`이전 장면: ${esc(o.s||'없음')}`:''].filter(Boolean).join('<br>');
@@ -297,44 +329,48 @@ const was=(o,x)=>[o.n!==x.n?`이전 화자: ${esc(o.n||'없음')}`:'',o.t!==x.t?
 const S=[['장면','화자','표정','대사','지문'],['1장. 막차','','','비가 그친 승강장에는 아무도 없었다. 전광판만 혼자 깜빡였다.',''],['','서윤','','…막차, 간 거 아니지?','우산을 털며 계단을 내려온다'],['','도하','','안 갔어. 아직은.',''],['','서윤','놀람','깜짝이야! 언제부터 거기 있었어?',''],['','도하','','네가 전광판한테 말 걸 때부터.',''],['','','','멀리서 선로가 낮게 울리기 시작했다.',''],['','서윤','','저거, 우리가 탈 열차 맞아?',''],['','도하','','글쎄. 시간표에는 없는 열차인데.','전광판의 글자가 하나씩 꺼진다'],['2장. 빈 객차','','','문이 열렸다. 안쪽은 이상할 만큼 따뜻했다.',''],['','역무원','','표는 내릴 때 받겠습니다.','모자를 깊이 눌러쓴 채'],['','서윤','','어디서 내리는데요?',''],['','역무원','','그건 손님이 정하시는 거지요.','']];
 const sample={id:'sample',name:'막차',sample:true};
 // ---- 의견 나누기. 내 의견의 원본은 bk.notes, 나머지(남의 의견, 모두의 답글·상태, 내가 지운 기록)는 team 저장소에 둔다
-// 사람 P = {by, was:[예전 이름], ops, reps, sts, gone}. 뒤의 넷은 Map 이다(남의 파일에 __proto__ 같은 키가 있어도 안전하다)
+// 사람 P = {by, was:[예전 이름], ops, reps, sts, gone, links}. ops 부터는 Map 이다(남의 파일에 __proto__ 같은 키가 있어도 안전하다)
 // gone 의 to: 같은 줄에 두 기기가 따로 남긴 의견을 하나로 합쳤을 때, 없어진 쪽이 어디로 갔는지
 const Share=(()=>{
- const STS=['','applied','hold','declined'],FAR=4102444800000,SNAP=300,newP=by=>({by,was:[],ops:new Map,reps:new Map,sts:new Map,gone:new Map});
+ const STS=['','applied','hold','declined'],FAR=4102444800000,SNAP=300,newP=by=>({by,was:[],ops:new Map,reps:new Map,sts:new Map,gone:new Map,links:new Map});
  const uid=()=>{const c=globalThis.crypto;if(c?.randomUUID)return c.randomUUID();const a=new Uint8Array(16);c?.getRandomValues?c.getRandomValues(a):a.forEach((_,i)=>a[i]=Math.random()*256);return[...a].map(x=>x.toString(16).padStart(2,'0')).join('')};
  // ---- 검사: 형식이 맞는 값만 남긴다
  const str=(v,n)=>typeof v==='string'?v.replace(/[\0-\x08\x0b-\x1f\x7f]/g,'').slice(0,n):'',num=v=>typeof v==='number'&&v>0?Math.min(Math.floor(v),FAR):0,rid=v=>typeof v==='string'&&/^[\w.-]{6,80}$/.test(v)&&v!=='__proto__'?v:'';
- const name=v=>str(v,200).normalize('NFC').replace(/\s+/g,' ').trim().slice(0,40),key=v=>str(v,300).normalize('NFC').trim(),arr=v=>Array.isArray(v)?v.slice(0,50000):[];
- const cleanOp=o=>{const id=rid(o?.id),book=key(o?.book),sheet=str(o?.sheet,100);if(!id||!book||sheet==='__proto__')return null;const row=num(o.row);
-  return{id,book,sheet,lid:str(o.lid,80),row:row<=1048576?row:0,n:str(o.n,200),t:str(o.t,SNAP),tags:[...new Set(arr(o.tags).slice(0,30).map(t=>str(t,40)).filter(Boolean))],memo:str(o.memo,20000),at:num(o.at),upd:num(o.upd)||num(o.at)}};
- const cleanP=(o,anon)=>{const by=name(o?.by);if(!o||typeof o!=='object'||!by&&!anon)return null;for(const k of['opinions','replies','states','gone'])if(o[k]!==undefined&&!Array.isArray(o[k]))return null;const P=newP(by);P.was=[...new Set(arr(o.was).slice(0,20).map(name).filter(w=>w&&w!==by))];
+ const name=v=>str(v,200).normalize('NFC').replace(/\s+/g,' ').trim().slice(0,40),key=v=>str(v,300).normalize('NFC').trim(),arr=v=>Array.isArray(v)?v.slice(0,50000):[],road=v=>str(v,600).normalize('NFC').replace(/\\/g,'/').replace(/^(\.?\/)+/,'');
+ const cleanOp=o=>{const id=rid(o?.id),book=key(o?.book),sheet=str(o?.sheet,100);if(!id||!book||sheet==='__proto__')return null;const row=num(o.row),path=road(o.path);
+  return{id,book,...(path?{path}:{}),sheet,lid:str(o.lid,80),row:row<=1048576?row:0,n:str(o.n,200),t:str(o.t,SNAP),tags:[...new Set(arr(o.tags).slice(0,30).map(t=>str(t,40)).filter(Boolean))],memo:str(o.memo,20000),at:num(o.at),upd:num(o.upd)||num(o.at)}};
+ const cleanP=(o,anon)=>{const by=name(o?.by);if(!o||typeof o!=='object'||!by&&!anon)return null;for(const k of['opinions','replies','states','gone','links'])if(o[k]!==undefined&&!Array.isArray(o[k]))return null;const P=newP(by);P.was=[...new Set(arr(o.was).slice(0,20).map(name).filter(w=>w&&w!==by))];
   for(const g of arr(o.gone)){const id=rid(g?.id),to=rid(g?.to);if(id)putGone(P.gone,id,{at:num(g.at),...(to&&to!==id?{to}:{})})}
   for(const x of arr(o.opinions)){const c=cleanOp(x);if(c)putNew(P.ops,c.id,c)}
   for(const r of arr(o.replies)){const id=rid(r?.id),on=rid(r?.on),text=str(r?.text,20000);if(id&&on&&text.trim())putNew(P.reps,id,{id,on,text,at:num(r.at),upd:num(r.upd)||num(r.at)})}
   for(const s of arr(o.states)){const on=rid(s?.on);if(on&&STS.includes(s.st))putSt(P.sts,on,{on,st:s.st,at:num(s.at)})}
+  for(const l of arr(o.links)){const book=key(l?.book),to=key(l?.to);if(book&&to)putLink(P.links,{book,path:road(l.path),to,toPath:road(l.toPath),at:num(l.at)})}
   for(const[id,g]of P.gone)if(!g.to){P.ops.delete(id);P.reps.delete(id)}return P};
  // ---- 합치기: 어떤 순서로 몇 번을 합쳐도 결과가 같다
  const newer=(a,b)=>a.upd!==b.upd?a.upd>b.upd:JSON.stringify(a)>JSON.stringify(b);
  const putNew=(M,id,v)=>{const o=M.get(id);if(o&&!newer(v,o))return 0;M.set(id,v);return o?2:1};
  const putSt=(M,on,v)=>{const o=M.get(on);if(o&&(o.at>v.at||o.at===v.at&&o.st>=v.st))return 0;M.set(on,v);return 2};
  const putGone=(M,id,v)=>{const o=M.get(id);if(!o){M.set(id,v);return 1}const to=o.to&&v.to?(o.to<v.to?o.to:v.to):'',at=Math.max(o.at,v.at);if(at===o.at&&to===(o.to||''))return 0;M.set(id,{at,...(to?{to}:{})});return 1};
+ const putLink=(M,l)=>{const k=l.book+'\0'+l.path,o=M.get(k);if(!o||l.at>o.at||l.at===o.at&&l.to+'\0'+l.toPath>o.to+'\0'+o.toPath)M.set(k,l)};
  const goal=(G,id)=>{for(let k=0;k<50;k++){const g=G.get(id);if(!g)return id;if(!g.to)return'';id=g.to}return''};
  // 같은 줄의 두 의견을 하나로. 양쪽 기기에서 따로 합쳐도 같은 결과가 나오게 시각과 순서를 내용으로만 정한다
  const join2=(a,b)=>{const[x,y]=(a.at-b.at||(a.id<b.id?-1:1))<0?[a,b]:[b,a],m=x.memo.trim(),n=y.memo.trim();return{tags:[...new Set([...x.tags,...y.tags])],memo:!n||m.includes(n)?x.memo:n.includes(m)?y.memo:m+' / '+n,at:Math.min(a.at,b.at),upd:Math.max(a.upd,b.upd)+1}};
  const mix=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>15,2246822519)^b;b=Math.imul(b^b>>>13,3266489917)^a;return[a,b].map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};
  // 합친 것은 두 id 로 정해지는 새 id 를 쓴다. 한쪽 id 를 그대로 쓰면 그 의견을 다른 기기에서 나중에 고쳤을 때 합친 내용이 밀려난다
- const both=(a,b)=>({op:{...a,...join2(a,b),id:'m-'+mix([a.id,b.id].sort().join(' '))},dead:[a,b]});
+ const both=(a,b)=>({op:{...(a.id<b.id?a:b),...(a.path||b.path?{path:(a.id<b.id?a:b).path||a.path||b.path}:{}),...join2(a,b),id:'m-'+mix([a.id,b.id].sort().join(' '))},dead:[a,b]});
+ const tab0=()=>({added:0,updated:0,replies:0,states:0});
  // 다른 사람 P 에 새로 받은 Q 를 합친다
- const mergeP=(P,Q)=>{const r={added:0,updated:0};for(const w of Q.was)if(!P.was.includes(w))P.was.push(w);P.was.sort();
-  for(const[id,g]of Q.gone){putGone(P.gone,id,g);if(P.ops.delete(id)|P.reps.delete(id))r.updated++}
-  for(const[M,N]of[[P.ops,Q.ops],[P.reps,Q.reps]])for(const[id,v]of N)if(!P.gone.has(id)){const k=putNew(M,id,v);if(k===1)r.added++;if(k===2)r.updated++}
-  for(const[on,v]of Q.sts)if(putSt(P.sts,on,v))r.updated++;return r};
+ const mergeP=(P,Q)=>{const r=tab0();for(const w of Q.was)if(!P.was.includes(w))P.was.push(w);P.was.sort();
+  for(const[id,g]of Q.gone){putGone(P.gone,id,g);if(P.ops.delete(id))r.updated++;if(P.reps.delete(id))r.replies++}for(const l of Q.links.values())putLink(P.links,l);
+  for(const[id,v]of Q.ops)if(!P.gone.has(id)){const k=putNew(P.ops,id,v);if(k===1)r.added++;if(k===2)r.updated++}for(const[id,v]of Q.reps)if(!P.gone.has(id)&&putNew(P.reps,id,v))r.replies++;
+  for(const[on,v]of Q.sts)if(putSt(P.sts,on,v))r.states++;return r};
  // ---- 파일 모양. 한 기록이 한 줄이고 순서가 늘 같다
  const by3=(...f)=>(a,b)=>{for(const g of f){const x=g(a),y=g(b);if(x!==y)return x<y?-1:1}return 0};
  const fileObj=P=>({app:'script-reader',v:1,by:P.by,...(P.was.length?{was:[...P.was].sort()}:{}),
-  opinions:[...P.ops.values()].filter(o=>!P.gone.has(o.id)).map(({id,book,sheet,lid,row,n,t,tags,memo,at,upd})=>({id,book,sheet,lid,row,n,t,tags,memo,at,upd})).sort(by3(o=>o.book,o=>o.sheet,o=>o.at,o=>o.id)),
+  opinions:[...P.ops.values()].filter(o=>!P.gone.has(o.id)).map(({id,book,path,sheet,lid,row,n,t,tags,memo,at,upd})=>({id,book,...(path?{path}:{}),sheet,lid,row,n,t,tags,memo,at,upd})).sort(by3(o=>o.book,o=>o.path||'',o=>o.sheet,o=>o.at,o=>o.id)),
   replies:[...P.reps.values()].map(({id,on,text,at,upd})=>({id,on,text,at,upd})).sort(by3(r=>r.on,r=>r.at,r=>r.id)),states:[...P.sts.values()].map(({on,st,at})=>({on,st,at})).sort(by3(s=>s.on)),
-  gone:[...P.gone].map(([id,g])=>({id,at:g.at,...(g.to?{to:g.to}:{})})).sort(by3(g=>g.id))});
+  gone:[...P.gone].map(([id,g])=>({id,at:g.at,...(g.to?{to:g.to}:{})})).sort(by3(g=>g.id)),
+  ...(P.links.size?{links:[...P.links.values()].map(({book,path,to,toPath,at})=>({book,...(path?{path}:{}),to,...(toPath?{toPath}:{}),at})).sort(by3(l=>l.book,l=>l.path||''))}:{})});
  const text1=o=>'{'+Object.entries(o).map(([k,v])=>JSON.stringify(k)+':'+(k!=='was'&&Array.isArray(v)?v.length?'[\n'+v.map(x=>JSON.stringify(x)).join(',\n')+'\n]':'[]':JSON.stringify(v))).join(',\n').replace(',\n"v"',',"v"').replace(',\n"by"',',"by"')+'}';
  const readFile=t=>{let o;const bad='의견 파일이 아닙니다';if(typeof t!=='string')throw Error(bad);if(t.length>6e7)throw Error('의견 파일이 너무 큽니다');if(/^(<{7}|>{7}) /m.test(t))throw Error('충돌이 난 의견 파일입니다. git에서 먼저 정리하세요.');
   try{o=JSON.parse(t.replace(/^\ufeff/,''))}catch{throw Error(bad)}if(o?.app!=='script-reader')throw Error(bad);if(o.v!==1)throw Error(o.v>1?'새 버전에서 만든 의견 파일입니다. 앱을 업데이트하세요.':bad);
@@ -349,8 +385,8 @@ const Share=(()=>{
   // ID 가 있는 대본에서 ID 로 못 찾았으면 지워진 줄이다. 흔한 짧은 대사는 멀리 있는 것에 붙이지 않는다
   if(strict||o.lid&&X.id.size&&!X.serial&&!c.length)return-1;const i=e.reduce((a,b)=>Math.abs(X.L[b].row-o.row)<Math.abs(X.L[a].row-o.row)?b:a);return Math.abs(X.L[i].row-o.row)<=100?i:-1};
  // ---- 지금 상태
- let mine=newP(''),others=new Map,cbs=new Set,nt=0,memo=null,joined=null,last=null;
- const ready=load('team').then(()=>{const m=mem.team.get('mine'),n=mine;if(m){mine=m;mergeP(mine,n)}for(const[k,v]of mem.team)if(k.startsWith('p:'))others.set(k.slice(2),v);
+ let mine=newP(''),others=new Map,cbs=new Set,nt=0,memo=null,joined=null,last=null,seats=new Map;
+ const ready=load('team').then(()=>{const m=mem.team.get('mine'),n=mine;if(m){m.links||=new Map;mine=m;mergeP(mine,n)}for(const[k,v]of mem.team)if(k.startsWith('p:')){v.links||=new Map;others.set(k.slice(2),v)}seats=mem.team.get('seats')||seats;
   for(const M of[mine.sts,mine.gone])for(const k of M.keys())if(k.startsWith('sample-'))M.delete(k);for(const[k,r]of mine.reps)if(r.on.startsWith('sample-'))mine.reps.delete(k);if(!opt.me&&mine.by)opt.me=mine.by;tell()});
  const tell=()=>{memo=null;clearTimeout(nt);nt=setTimeout(()=>{for(const f of[...cbs])try{f()}catch(e){console.error(e)}},0)};
  const keep=async(k,v)=>{const ok=await put('team',k,v);if(!ok)say('저장하지 못했습니다. 앱을 닫으면 사라집니다.');return ok};
@@ -362,46 +398,71 @@ const Share=(()=>{
    if(!o.id){o.id=(b.sample?'sample-':'')+uid();ch=true}if(o.upd===undefined){o.at||=Date.now();o.upd=o.at;ch=true}o.r??=o.row??(+k||0);o.lid??='';if('done'in o){if(o.done===true){putSt(mine.sts,o.id,{on:o.id,st:'applied',at:o.at||1});st=true}delete o.done;ch=true}}
   if(ch){keepBook(b);memo=null}if(st)keepMine();return b};
  const books=()=>{const L=[...mem.books.values()];if(bk&&!bk.sample&&!L.includes(bk)){const i=L.findIndex(b=>b.id===bk.id);i<0?L.push(bk):L[i]=bk}L.forEach(tidy);return L};
- const opOf=(b,s,o)=>cleanOp({...o,book:bookKey(b),sheet:s,row:o.r??o.row,tags:o.tags,memo:o.memo||''});
- const noteOf=({id,lid,row,n,t,tags,memo,at,upd})=>({id,lid,r:row,n,t,tags,memo,at,upd}),blank=o=>!o.tags.length&&!o.memo.trim();
+ const opOf=(b,s,o)=>cleanOp({...o,book:o.book||bookKey(b),sheet:s,row:o.r??o.row,tags:o.tags,memo:o.memo||''});
+ // 이름이 다른 대본에서 이어 온 의견은 원래 이름(book)을 노트에 적어 둔다. 이름을 바꿔 내보내면 다른 기기의 것과 어긋난다
+ const noteOf=({id,book,path,lid,row,n,t,tags,memo,at,upd},k)=>({id,lid,r:row,n,t,tags,memo,at,upd,...(path?{path}:{}),...(k&&book!==k?{book}:{})}),fillNote=(o,op,b)=>{delete o.path;delete o.book;return Object.assign(o,noteOf(op,bookKey(b)))},blank=o=>!o.tags.length&&!o.memo.trim();
  // 저장된 모든 대본에서 내 의견의 자리: id -> {b, s, k, o}
  const places=()=>{const M=new Map;for(const b of books())for(const s in b.notes||{})for(const k in b.notes[s])M.set(b.notes[s][k].id,{b,s,k,o:b.notes[s][k]});return M};
  // 내 의견 전부를 파일 모양으로. 아직 안 연 대본의 것(mine.ops)도 들어간다
- const myP=()=>{const P={by:me(),was:mine.was.filter(w=>w!==me()),ops:new Map,reps:new Map,sts:new Map,gone:new Map([...mine.gone].filter(x=>!x[0].startsWith('sample-')))},G=goneAll();for(const[id,o]of mine.ops)if(!mine.gone.has(id))P.ops.set(id,o);
+ const myP=()=>{const P={by:me(),was:mine.was.filter(w=>w!==me()),ops:new Map,reps:new Map,sts:new Map,gone:new Map([...mine.gone].filter(x=>!x[0].startsWith('sample-'))),links:mine.links},G=goneAll();for(const[id,o]of mine.ops)if(!mine.gone.has(id))P.ops.set(id,o);
   for(const{b,s,o}of places().values())if(!b.sample&&!blank(o)&&!mine.gone.has(o.id)){const c=opOf(b,s,o);if(c)putNew(P.ops,c.id,c)}
   const live=on=>!on.startsWith('sample-')&&(!G.has(on)||G.get(on).to);for(const[id,r]of mine.reps)if(live(r.on))P.reps.set(id,r);for(const[on,s]of mine.sts)if(live(on))P.sts.set(on,s);return P};
  const goneAll=()=>{const G=new Map;for(const P of[mine,...others.values()])for(const[id,g]of P.gone)putGone(G,id,g);return G};
  // 내 다른 기기에서 온 것(또는 백업)을 합친다. 자리를 아는 의견은 바로 고치고, 모르는 것은 mine.ops 에 두었다가 대본을 열 때 붙인다
- const mergeMine=Q=>{const r={added:0,updated:0},L=places(),dirty=new Set,stray=[];last=null;
-  for(const[id,g]of Q.gone)putGone(mine.gone,id,g);
-  for(const[id,o]of Q.ops){if(mine.gone.has(id)){stray.push(o);continue}const p=L.get(id);if(p){const cur=opOf(p.b,p.s,p.o);if(cur&&newer(o,cur)){Object.assign(p.o,noteOf(o));dirty.add(p.b);r.updated++}}else{const k=putNew(mine.ops,id,o);if(k===1)r.added++;if(k===2)r.updated++}}
+ const mergeMine=Q=>{const r=tab0(),L=places(),dirty=new Set,stray=[];last=null;
+  for(const[id,g]of Q.gone)putGone(mine.gone,id,g);for(const l of Q.links.values())putLink(mine.links,l);
+  for(const[id,o]of Q.ops){if(mine.gone.has(id)){stray.push(o);continue}const p=L.get(id);if(p){const cur=opOf(p.b,p.s,p.o);if(cur&&newer(o,cur)){fillNote(p.o,o,p.b);dirty.add(p.b);r.updated++}}else{const k=putNew(mine.ops,id,o);if(k===1)r.added++;if(k===2)r.updated++}}
   for(const[id,p]of L)if(mine.gone.has(id)){stray.push(opOf(p.b,p.s,p.o));delete p.b.notes[p.s][p.k];dirty.add(p.b);r.updated++}
   for(const[id,o]of mine.ops)if(mine.gone.has(id)){stray.push(o);mine.ops.delete(id);r.updated++}
   // 합쳐져 없어진 의견을 다른 기기에서 그 뒤에 고쳤으면, 고친 내용을 합쳐진 쪽에 더한다
   for(const o of stray){const g=o&&mine.gone.get(o.id);if(!g?.to||o.upd<=g.at)continue;const to=goal(mine.gone,o.id),p=L.get(to),q=mine.ops.get(to),c=p?opOf(p.b,p.s,p.o):q;if(!c)continue;const j=join2(c,o);if(p){Object.assign(p.o,j);dirty.add(p.b)}else mine.ops.set(to,{...q,...j});mine.gone.set(o.id,{...g,at:o.upd});r.updated++}
-  for(const[id,v]of Q.reps)if(!mine.gone.has(id)){const k=putNew(mine.reps,id,v);if(k===1)r.added++;if(k===2)r.updated++}for(const id of mine.gone.keys())if(mine.reps.delete(id))r.updated++;
-  for(const[on,v]of Q.sts)if(putSt(mine.sts,on,v))r.updated++;
+  for(const[id,v]of Q.reps)if(!mine.gone.has(id)){if(putNew(mine.reps,id,v))r.replies++}for(const id of mine.gone.keys())if(mine.reps.delete(id))r.replies++;
+  for(const[on,v]of Q.sts)if(putSt(mine.sts,on,v))r.states++;
   const w=new Set([...mine.was,...Q.was]);w.delete(me());mine.was=[...w].sort();if(joined?.bk===bk&&joined?.items===items)join();return Promise.all([...[...dirty].map(keepBook),keepMine()]).then(()=>r)};
- const sheetOf=()=>src.names[bk.cfg.sheet],ours=o=>o.book===bookKey(bk)&&(o.sheet===sheetOf()||!src.names.includes(o.sheet));
+ const sheetOf=()=>src.names[bk.cfg.sheet],inSheet=o=>o.sheet===sheetOf()||!src.names.includes(o.sheet);
+ // ---- 어느 대본의 의견인가. 이름(key)으로 맞추고, 같은 이름이 여럿이면 폴더 경로(path)와 대사 글로 가린다
+ // files 는 20-team.js 의 폴더 목록(PC 에만 있다)
+ const disk=()=>typeof files==='undefined'||!files?[]:files.map(f=>road(f.path)),pathOf=b=>road(b.path),stemOf=p=>key(p.split('/').pop().replace(/\.\w+$/,''));
+ const moved=(b,D)=>b!==bk&&!!b.path&&D.length>0&&!D.includes(pathOf(b));
+ const scene=()=>{const D=disk(),docs=[],paths=new Map,put=(k,p)=>{if(p)(paths.get(k)||paths.set(k,new Set).get(k)).add(p)};for(const b of books())if(!moved(b,D))docs.push({key:bookKey(b),path:pathOf(b),b});for(const p of D)if(!docs.some(d=>d.path===p))docs.push({key:stemOf(p),path:p});
+  for(const P of[mine,...others.values()])for(const o of P.ops.values())put(o.book,o.path);const links=new Map;for(const P of others.values())for(const l of P.links.values())putLink(links,l);
+  // 가는 길에 남이 이어 준 것이 끼면 own=false
+  const walk=(k,p)=>{let own=true,hop=0;const seen=[];for(;;){const id=k+'\0'+p;const c=seen.findIndex(s=>s.id===id);if(c>=0){const m=seen.slice(c).sort(by3(s=>s.id))[0];return{k:m.k,p:m.p,own,hop}}seen.push({id,k,p});const a=mine.links.get(id),l=a||links.get(id);if(!l||hop>50)return{k,p,own,hop};if(!a)own=false;k=l.to;p=l.toPath;hop++}};
+  const byK=new Map;for(const d of docs)(byK.get(d.key)||byK.set(d.key,[]).get(d.key)).push(d);const has=(k,p)=>!!byK.get(k)?.some(d=>d.path===p),amb=k=>{const L=byK.get(k)||[];return L.length>1||!L.some(d=>d.path)&&(paths.get(k)?.size||0)>1};
+  const base=(k,p,dk,dp)=>k!==dk?0:p&&p===dp?2:p&&has(k,p)?0:p&&dp?1:amb(k)?1:2;
+  // 2: 이 대본의 것, 1: 글이 맞으면 이 대본의 것, 0: 아니다
+  const level=(o,d)=>{const l=base(o.book,o.path||'',d.key,d.path);if(l>1||!mine.links.size&&!links.size)return l;const a=walk(o.book,o.path||''),b=walk(d.key,d.path);if(!a.hop&&!b.hop)return l;const m=base(a.k,a.p,b.k,b.p);return Math.max(l,m&&a.own&&b.own?m:Math.min(m,1))};
+  return{docs,level,D}};
+ const docOf=b=>({key:bookKey(b),path:pathOf(b),b});
+ const sure=(o,X)=>{const i=o.t?locate(o,X,true):-1;return i<0||o.t.length<6&&o.lid&&X.id.size&&!X.id.has(o.lid)||snapOf(X.L[i])!==o.t?-1:i};
+ // 열린 시트에 놓을 의견만 고른다. 경로가 다른 묶음은 절반 넘게 글이 맞으면 폴더를 옮긴 같은 대본으로 본다
+ const mineOf=(L,X,C)=>{const d=docOf(bk),out=[],G=new Map;for(const o of L){if(!inSheet(o))continue;const l=C.level(o,d);if(!l)continue;if(l>1||seats.get(o.id)===bk.id){out.push(o);continue}const g=G.get(o.book+'\0'+(o.path||''))||{p:o.path,L:[],hit:new Set};G.set(o.book+'\0'+(o.path||''),g);g.L.push(o);if(sure(o,X)>=0)g.hit.add(o)}
+  for(const g of G.values())out.push(...(g.p&&g.hit.size*2>=g.L.length?g.L:g.hit));return out};
+ // 시트마다 어느 파일에서 자리를 확인했는지 적어 둔다. 파일이 바뀌었으면 행 번호를 믿지 않는다
+ const stamps=new WeakMap,stampOf=b=>{const f=mem.files.get(b.id)||b.buf;if(!f)return'';if(!stamps.has(f)){const u=new Uint8Array(f.buffer||f);stamps.set(f,u.length+'-'+Backup.crc(u))}return stamps.get(f)},mark=(b,s)=>{const v=stampOf(b);if((b.vers||={})[s]===v)return false;b.vers[s]=v;return true};
  // 열린 대본에 보관하던 내 의견을 붙이고, 없어진 줄의 의견은 다시 찾아본다
- const join=all=>{if(!bk?.cfg||!src||!items.length)return;tidy(bk);const X=index(items),N=(bk.notes||={})[sheetOf()]||={};let ch=false,mv=false;
-  const seat=(o,strict,old)=>{const i=locate(o,X,strict),k=i<0?'':items[i].row;if(i<0){if(old)return false;N[`x${o.row}-${o.id}`]={...noteOf(o),gone:true,row:o.row};return true}
-   if(!N[k]){N[k]=noteOf(o);return true}const d=both(opOf(bk,sheetOf(),N[k]),o);Object.assign(N[k],noteOf(d.op));for(const x of d.dead)mine.gone.set(x.id,{at:x.upd,to:d.op.id});mv=true;return true};
-  if(all){const O=Object.entries(N);for(const k in N)delete N[k];for(const[,v]of O){const o=opOf(bk,sheetOf(),v);if(o)seat(o,v.gone)}ch=true}
-  else for(const k in N)if(N[k].gone){const o=opOf(bk,sheetOf(),N[k]),v=N[k];delete N[k];if(o&&seat(o,true,true))ch=true;else N[k]=v}
+ const join=all=>{if(!bk?.cfg||!src||!items.length)return;tidy(bk);const X=index(items),s0=sheetOf(),N=(bk.notes||={})[s0]||={},C=scene();let ch=false,mv=false;
+  const v0=bk.vers?.[s0],safe=!all&&(bk.sample||(v0!==undefined?v0===stampOf(bk):!bk.prev||src.names[bk.prev.cfg?.sheet]===s0));
+  // 폴더에서 사라진 같은 이름 대본(옮긴 것)에 있던 내 의견을 가져온다
+  for(const b of books())if(!b.sample&&moved(b,C.D)&&bookKey(b)===bookKey(bk)&&Object.values(b.notes||{}).some(M=>Object.keys(M).length)){for(const s in b.notes)for(const o of Object.values(b.notes[s])){const c=opOf(b,s,o);if(c&&!blank(o))putNew(mine.ops,c.id,c)}b.notes={};keepBook(b);mv=true}
+  const seat=(o,strict,old)=>{const i=locate(o,X,strict),k=i<0?'':items[i].row;if(i<0){if(old)return false;N[`x${o.row}-${o.id}`]={...noteOf(o,bookKey(bk)),gone:true,row:o.row};return true}
+   if(!N[k]){N[k]=noteOf(o,bookKey(bk));return true}const d=both(opOf(bk,s0,N[k]),o);fillNote(N[k],d.op,bk);for(const x of d.dead)mine.gone.set(x.id,{at:x.upd,to:d.op.id});mv=true;return true};
+  if(!safe){const O=Object.entries(N).filter(x=>!x[1].gone);for(const[k]of O)delete N[k];for(const[k,v]of O){const o=opOf(bk,s0,v);if(o)seat({...o,row:+k||o.row})}ch=ch||O.length>0}
+  const d0=docOf(bk);for(const k in N)if(N[k].gone){const o=opOf(bk,s0,N[k]),v=N[k];delete N[k];if(o&&seat(o,true,true))ch=true;else if(o&&!bk.sample&&C.level(o,d0)<2){mine.ops.set(o.id,o);ch=mv=true}else N[k]=v}
   // 대본 목록을 다 읽기 전에 가져온 것은 이미 붙어 있는 의견과 같은 것일 수 있다
   const own=new Map(Object.values(N).map(o=>[o.id,o]));
-  for(const[id,o]of[...mine.ops])if(ours(o)){mine.ops.delete(id);const c=own.get(id);if(c){if(newer(o,opOf(bk,sheetOf(),c)))Object.assign(c,noteOf(o))}else if(!mine.gone.has(id))seat(o);ch=mv=true}
+  for(const o of bk.sample?[]:mineOf([...mine.ops.values()],X,C)){const id=o.id;mine.ops.delete(id);const c=own.get(id);if(c){if(newer(o,opOf(bk,s0,c)))fillNote(c,o,bk)}else if(!mine.gone.has(id))seat(o);ch=mv=true}
   for(const k in N)if(mine.gone.has(N[k].id)){delete N[k];ch=true}
-  for(const k in N){const o=N[k],x=!o.gone&&items[X.row.get(+k)];if(x&&x.id&&!o.lid&&o.t===lineTx(x)){o.lid=x.id;o.upd++;ch=true}}
+  for(const k in N){const o=N[k],x=!o.gone&&items[X.row.get(+k)];let up=false;if(x&&!o.t&&!o.lid){o.n=x.n;o.t=lineTx(x);o.lid=x.id;up=true}if(x&&x.id&&!o.lid&&str(o.t,SNAP)===snapOf(x)){o.lid=x.id;up=true}if(bk.path&&!o.gone&&!o.path&&!o.book){o.path=pathOf(bk);up=true}if(up){o.upd++;ch=true}}
+  if(mark(bk,s0))ch=true;
   if(ch){keepBook(bk);memo=null;tell()}if(mv)keepMine()};
  // 대본을 연 뒤(새 버전이면 migrate 다음에) 부른다. 그 전에는 items 가 앞 대본의 것일 수 있어 붙이지 않는다.
  // 비교에 실패해 pend 가 남아 있으면 의견마다 ID 와 글로 자리를 다시 찾는다
  const shareOpen=async()=>{await ready;if(!bk?.cfg)return;const p=bk.pend;if(p)bk.pend=false;joined={bk,items};join(p);if(p)keepBook(bk);memo=null};
  // ---- 화면에서 쓰는 것
- const view=()=>{if(!bk?.cfg||!src)return{L:[],M:new Map};if(memo&&memo.items===items&&memo.bk===bk)return memo;tidy(bk);const X=index(items),G=goneAll(),me1=me(),O=new Map,N=bk.notes?.[sheetOf()]||{};
+ const view=()=>{if(!bk?.cfg||!src)return{L:[],M:new Map};if(memo&&memo.items===items&&memo.bk===bk)return memo;tidy(bk);const X=index(items),G=goneAll(),me1=me(),O=new Map,N=bk.notes?.[sheetOf()]||{},C=scene();let sat=false;
   for(const k in N){const o=N[k];if(!blank(o))O.set(o.id,{o,k,p:mine,i:o.gone?-1:X.row.get(+k)??-1})}
-  for(const p of others.values())for(const o of p.ops.values())if(ours(o)&&!G.has(o.id)&&!blank(o)){const q=O.get(o.id);if(q&&(q.p===mine||(o.upd===q.o.upd?!p.was.includes(q.p.by):o.upd<q.o.upd)))continue;O.set(o.id,{o,p})}
+  for(const p of bk.sample?[]:others.values()){const L=[...p.ops.values()].filter(o=>!G.has(o.id)&&!blank(o)&&inSheet(o)),A=new Set(mineOf(L,X,C));for(const o of L){if(A.has(o)){if(seats.get(o.id)!==bk.id){seats.set(o.id,bk.id);sat=true}}else if(seats.get(o.id)===bk.id){seats.delete(o.id);sat=true}}for(const o of A){const q=O.get(o.id);if(q&&(q.p===mine||(o.upd===q.o.upd?!p.was.includes(q.p.by):o.upd<q.o.upd)))continue;O.set(o.id,{o,p})}}if(sat)put('team','seats',seats);
   const R=new Map,T=new Map,seen=new Set,who=p=>p===mine?me1:p.by;
   for(const p of[mine,...others.values()]){for(const r of p.reps.values())if(!seen.has(r.id)&&!G.has(r.id)){seen.add(r.id);const on=goal(G,r.on);if(on)(R.get(on)||R.set(on,[]).get(on)).push({id:r.id,by:who(p),mine:p===mine,text:r.text,at:r.at})}
    for(const s of p.sts.values()){const on=goal(G,s.on),q=on&&T.get(on);if(on&&(!q||s.at>q.at||s.at===q.at&&(s.st>q.st)))T.set(on,{...s,by:who(p)})}}
@@ -415,7 +476,7 @@ const Share=(()=>{
  const touch=(o,x)=>{if(mine.gone.has(o.id))delete o.id;
   // 분류를 바꾸느라 잠깐 비워 지워진 의견은, 아직 내보내기 전이면 같은 의견으로 잇는다(답글이 떨어지지 않게)
   if(!o.id&&last&&x&&last.bk===bk?.id&&last.sheet===sheetOf()&&last.row===x.row){o.id=last.id;o.at=last.at;mine.gone.delete(o.id);keepMine()}last=null;
-  o.id||=(bk?.sample?'sample-':'')+uid();o.tags||=[];o.memo||='';o.at||=Date.now();o.upd=Math.max(Date.now(),(o.upd||0)+1);delete o.done;if(x){o.lid=x.id||'';o.n=x.n;o.t=lineTx(x);o.r=x.row}else{o.lid??='';o.r??=o.row??0}tell();return o};
+  o.id||=(bk?.sample?'sample-':'')+uid();o.tags||=[];o.memo||='';o.at||=Date.now();o.upd=Math.max(Date.now(),(o.upd||0)+1);delete o.done;if(x){o.lid=x.id||'';o.n=x.n;o.t=lineTx(x);o.r=x.row;if(bk?.path&&!o.book)o.path=pathOf(bk)}else{o.lid??='';o.r??=o.row??0}tell();return o};
  const dropNote=(sheet,row)=>{const N=bk?.notes?.[sheet],o=N?.[row];if(!o)return Promise.resolve();delete N[row];tell();const W=[keepBook(bk)];if(o.id){mine.ops.delete(o.id);mine.gone.set(o.id,{at:Date.now()});last={bk:bk.id,sheet,row:+row,id:o.id,at:o.at};if(!bk.sample)W.push(keepMine())}return Promise.all(W)};
  const addReply=async(on,text)=>{text=str(text,20000).trim();if(!text||!rid(on))return;await ready;const at=Math.max(Date.now(),...(threads().find(t=>t.id===on)?.replies||[]).map(r=>r.at+1)),id=uid();mine.reps.set(id,{id,on,text,at,upd:at});tell();await keepMine();return id};
  const delReply=async id=>{await ready;if(!mine.reps.delete(id))return;mine.gone.set(id,{at:Date.now()});tell();await keepMine()};
@@ -426,15 +487,24 @@ const Share=(()=>{
  const need=()=>{if(!me())throw Error('이름을 먼저 정하세요')};
  const exportMine=()=>{need();last=null;return text1(fileObj(myP()))+'\n'};
  const exportAll=()=>{need();last=null;return'{"app":"script-reader","v":1,"all":[\n'+[myP(),...others.values()].sort(by3(p=>p.by)).map(p=>text1(fileObj(p))).join(',\n')+'\n]}\n'};
- const take=async L=>{const r={people:[],added:0,updated:0};for(const Q of L){let a;if(me()&&Q.by===me())a=await mergeMine(Q);else{const P=others.get(Q.by)||newP(Q.by);a=mergeP(P,Q);others.set(Q.by,P);await keep('p:'+Q.by,P)}if(!r.people.includes(Q.by))r.people.push(Q.by);r.added+=a.added;r.updated+=a.updated}tell();return r};
+ const take=async L=>{const r={people:[],...tab0()};for(const Q of L){let a;if(me()&&Q.by===me())a=await mergeMine(Q);else{const P=others.get(Q.by)||newP(Q.by);a=mergeP(P,Q);others.set(Q.by,P);await keep('p:'+Q.by,P)}if(!r.people.includes(Q.by))r.people.push(Q.by);for(const k in a)r[k]+=a[k]}tell();return r};
  const importText=async t=>{const L=readFile(t);await ready;return take(L)};
  // 대본을 지울 때: 기본은 의견을 보관해 내 의견 파일에서 빠지지 않게 한다. forever 면 팀에서도 지운다
  const dropBook=async(id,forever)=>{await ready;const b=mem.books.get(id);if(!b)return;tidy(b);for(const s in b.notes||{})for(const o of Object.values(b.notes[s])){const c=opOf(b,s,o);if(!c)continue;if(forever)mine.gone.set(c.id,{at:Date.now()});else if(!blank(o)&&!mine.gone.has(c.id))putNew(mine.ops,c.id,c)}
-  if(forever)for(const[i,o]of mine.ops)if(o.book===bookKey(b)){mine.ops.delete(i);mine.gone.set(i,{at:Date.now()})}await keepMine();await rm('books',id);await rm('files',id);await rm('files',id+'|prev');tell()};
+  if(forever)for(const[i,o]of[...mine.ops])if(scene().level(o,docOf(b))>1){mine.ops.delete(i);mine.gone.set(i,{at:Date.now()})}await keepMine();await rm('books',id);await rm('files',id);await rm('files',id+'|prev');tell()};
+ // 이 대본의 다른 시트에 있는 의견과, 이 기기의 어느 대본에도 맞지 않는 의견
+ const everyOp=()=>{const G=goneAll(),M=new Map;for(const P of[myP(),...others.values()])for(const o of P.ops.values())if(!G.has(o.id)&&!blank(o)){const q=M.get(o.id);if(!q||newer(o,q.o))M.set(o.id,{o,by:P.by})}return[...M.values()]};
+ const elsewhere=()=>{const C=scene(),S=new Map,O=new Map,open=bk?.cfg&&src&&!bk.sample,d=open&&docOf(bk),now=new Set(open?threads().map(t=>t.id):[]),at=new Map([...places()].map(([id,p])=>[id,p.b]));
+  for(const{o,by}of everyOp()){const own=at.get(o.id);if(open&&!inSheet(o)&&(own?own===bk:C.level(o,d)>1))S.set(o.sheet,(S.get(o.sheet)||0)+1);
+   if(own||now.has(o.id)||C.docs.some(d=>{const l=C.level(o,d);return l>1||l&&(!d.b||seats.get(o.id)===d.b.id)}))continue;const k=o.book+'\0'+(o.path||''),g=O.get(k)||{key:o.book,path:o.path||'',count:0,names:[]};O.set(k,g);g.count++;if(!g.names.includes(by))g.names.push(by)}
+  return{sheets:open?src.names.filter(n=>S.has(n)).map(name=>({name,count:S.get(name)})):[],others:[...O.values()].map(g=>({...g,names:g.names.sort()})).sort(by3(g=>g.key,g=>g.path))}};
+ // 대본마다 그 대본의 것으로 확인된 의견들(지운 것, 빈 것 제외). 서재에서 수를 셀 때 쓴다
+ const opsByBook=()=>{const C=scene(),M=new Map(books().map(b=>[b,[]])),D=books().map(docOf),at=new Map([...places()].map(([id,p])=>[id,p.b]));for(const{o}of everyOp()){const own=at.get(o.id);if(own){M.get(own)?.push(o);continue}for(const d of D){const l=C.level(o,d);if(l>1||l&&seats.get(o.id)===d.b.id)M.get(d.b).push(o)}}return M};
+ const linkBook=async(k,p)=>{await ready;k=key(k);p=road(p||'');if(!k||!bk?.cfg||bk.sample)return;const to=bookKey(bk),toPath=pathOf(bk);if(k===to&&p===toPath)return;const old=mine.links.get(k+'\0'+p);putLink(mine.links,{book:k,path:p,to,toPath,at:Math.max(Date.now(),(old?.at||0)+1)});if(joined?.bk===bk&&joined.items===items)join();tell();await keepMine()};
  const onShareChange=f=>{cbs.add(f);return()=>cbs.delete(f)};
- return{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,ready,
-  core:{newP,cleanP,mergeP,readFile,index,locate,both,join2,fileObj,text1,tidy,cleanOp,noteOf,myP,mergeMine,take,bookKey,books,str,num,key,blank,others:()=>others,mine:()=>mine}}})();
-const{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook}=Share;
+ return{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,elsewhere,linkBook,ready,
+  core:{newP,cleanP,mergeP,readFile,index,locate,both,join2,fileObj,text1,tidy,cleanOp,noteOf,opsByBook,mark,road,myP,mergeMine,take,bookKey,books,str,num,key,blank,others:()=>others,mine:()=>mine}}})();
+const{me,setMe,names,touch,dropNote,threads,threadsAt,addReply,delReply,setState,people,exportMine,exportAll,importText,onShareChange,shareOpen,dropBook,elsewhere,linkBook}=Share;
 // ---- 백업. 파일 = 표식 8바이트, 머리말 길이 4, 머리말 CRC 4, 머리말(JSON), 이어서 원본 파일과 이미지들
 // zip 이 아니라 자체 형식인 이유: 아이폰과 맥은 zip 을 저절로 풀어 버린다
 const Backup=(()=>{
@@ -448,10 +518,13 @@ const Backup=(()=>{
   H.set(new TextEncoder().encode(MAGIC));v.setUint32(8,h.length,true);v.setUint32(12,crc(h),true);return new Blob([H,h,...parts],{type:'application/octet-stream'})};
  // ---- 읽기: 전부 검사한 뒤에만 돌려준다
  const cfg=c=>{if(!isO(c)||!isO(c.map))return null;const m={};for(const[k]of F)if(k!=='id'||c.map.id!==undefined)m[k]=int(c.map[k],-1,16383,-1);return m.text<0?null:{sheet:int(c.sheet,0,9999,0),head:int(c.head,0,1e6,0),map:m}};
- const book=b=>{if(!isO(b)||typeof b.id!=='string'||!b.id||b.id.length>600||b.id==='__proto__'||b.id==='sample'||typeof b.name!=='string')return null;const r={id:b.id,name:C.str(b.name,300),at:C.num(b.at),notes:{},cuts:{},done:(Array.isArray(b.done)?b.done:[]).filter(x=>int(x,1,1048576,0))};if(b.key)r.key=C.key(b.key);for(const k of['path','at2','split','sheetName'])if(typeof b[k]==='string')r[k]=C.str(b[k],600);
+ const book=b=>{if(!isO(b)||typeof b.id!=='string'||!b.id||b.id.length>600||b.id==='__proto__'||b.id==='sample'||typeof b.name!=='string')return null;const r={id:b.id,name:C.str(b.name,300),at:C.num(b.at),notes:{},cuts:{},done:(Array.isArray(b.done)?b.done:[]).filter(x=>int(x,1,1048576,0))};if(b.key)r.key=C.key(b.key);if(isO(b.vers))r.vers=Object.fromEntries(Object.entries(b.vers).filter(([k,v])=>k!=='__proto__'&&typeof v==='string'&&v.length<40));for(const k of['path','at2','split','sheetName'])if(typeof b[k]==='string')r[k]=C.str(b[k],600);
   for(const k of['pos','home','total','chars'])if(int(b[k],0,1e9,-1)>=0)r[k]=b[k];if(Array.isArray(b.cast))r.cast=b.cast.filter(x=>typeof x==='string'&&x).slice(0,12).map(x=>C.str(x,200));if(b.pend===true)r.pend=true;const c=cfg(b.cfg),p=isO(b.prev)&&cfg(b.prev.cfg);if(c)r.cfg=c;if(p)r.prev={cfg:p,name:C.str(b.prev.name,300),at:C.num(b.prev.at)};
   for(const[k,v]of Object.entries(isO(b.cuts)?b.cuts:{}))if(/^\d{1,7}$/.test(k)&&(v===0||v===1))r.cuts[k]=v;C.bookKey(r);
-  for(const[s,N]of Object.entries(isO(b.notes)?b.notes:{}))if(isO(N)&&s!=='__proto__')for(const[k,o]of Object.entries(N)){if(!isO(o)||!/^(\d{1,7}|x[\w.-]{1,120})$/.test(k))continue;const op=C.cleanOp({...o,book:r.key,sheet:s,row:o.r??o.row??+k});if(op)(r.notes[s]||={})[k]={...C.noteOf(op),...(o.gone||k[0]==='x'?{gone:true,row:int(o.row,0,1048576,op.row)}:{})}}return r};
+  for(const[s,N]of Object.entries(isO(b.notes)?b.notes:{}))if(isO(N)&&s!=='__proto__')for(const[k,o]of Object.entries(N)){if(!isO(o)||!/^(\d{1,7}|x[\w.-]{1,120})$/.test(k))continue;const op=C.cleanOp({...o,book:o.book||r.key,sheet:s,row:o.r??o.row??+k});if(op)(r.notes[s]||={})[k]={...C.noteOf(op,r.key),...(o.gone||k[0]==='x'?{gone:true,row:int(o.row,0,1048576,op.row)}:{})}}
+  // 시트마다 따로 둔 읽던 위치와 열 설정
+  if(Array.isArray(b.sheets))r.sheets=b.sheets.filter(x=>typeof x==='string');if(int(b.mv,0,1e6,-1)>=0)r.mv=b.mv;
+  if(isO(b.per))for(const[s,x]of Object.entries(b.per))if(isO(x)&&s!=='__proto__'){const q=book({id:'x',name:'x',...Object.fromEntries(['cfg','pos','home','cuts','done','split','at2','mv'].filter(k=>x[k]!==undefined).map(k=>[k,x[k]]))}),o={};for(const k of['cfg','pos','home','cuts','done','split','at2','mv'])if(x[k]!==undefined&&q[k]!==undefined)o[k]=q[k];(r.per||={})[s]=o}return r};
  const check=async f=>{const bad=()=>Error('백업 파일이 아니거나 손상된 파일입니다');try{
    if(f.size<16)throw 0;const H=new Uint8Array(await f.slice(0,16).arrayBuffer()),v=new DataView(H.buffer);if(new TextDecoder().decode(H.subarray(0,8))!==MAGIC)throw 0;const n=v.getUint32(8,true);if(16+n>f.size||n>5e8)throw 0;
    const h=new Uint8Array(await f.slice(16,16+n).arrayBuffer());if(crc(h)!==v.getUint32(12,true))throw 0;const o=JSON.parse(new TextDecoder().decode(h));if(o.app!=='script-reader'||o.backup!==1||!Array.isArray(o.books)||!Array.isArray(o.bin)||!Array.isArray(o.team))throw 0;
@@ -462,9 +535,9 @@ const Backup=(()=>{
  const restoreBackup=async f=>{const B=await check(f);await Share.ready;await Promise.all(['books','files','faces'].filter(s=>!mem[s].size).map(load));const r={books:0,notes:0,faces:0};let ok=true;const save=async(s,k,v)=>{ok=await put(s,k,v)&&ok},buf=b=>f.slice(b.at,b.at+b.n).arrayBuffer(),bin=new Map(B.o.bin.map(b=>[b.s+'\0'+b.k,b]));
   if(!me()&&B.me)await setMe(B.me);const mineToo=!B.me||me()===B.me||C.mine().was.includes(B.me),Q=mineToo?B.mine:C.newP(B.me),same=(u,v)=>u.length===v.length&&u.every((x,i)=>x===v[i]);if(!mineToo)C.mergeP(Q,B.mine);
   const count=()=>new Set([C.myP(),...C.others().values()].flatMap(p=>[...p.ops.keys()])).size,n0=count(),known=new Set(C.myP().ops.keys()),gone=C.mine().gone;
-  for(const b of B.books){const old=mem.books.get(b.id),x=bin.get('files\0'+b.id);const ops=Object.entries(b.notes).flatMap(([s,N])=>Object.values(N).map(o=>C.cleanOp({...o,book:old?C.bookKey(old):b.key,sheet:s,row:o.r??o.row}))).filter(o=>o&&!C.blank(o));
+  for(const b of B.books){const old=mem.books.get(b.id),x=bin.get('files\0'+b.id);const ops=Object.entries(b.notes).flatMap(([s,N])=>Object.values(N).map(o=>C.cleanOp({...o,book:o.book||(old?C.bookKey(old):b.key),sheet:s,row:o.r??o.row}))).filter(o=>o&&!C.blank(o));
    if(old||!mineToo)for(const o of ops)Q.ops.set(o.id,o);
-   if(!old){if(!x)continue;if(!mineToo)b.notes={};else for(const s in b.notes)for(const k in b.notes[s]){const o=b.notes[s][k];if(gone.has(o.id)||known.has(o.id)){Q.ops.set(o.id,C.cleanOp({...o,book:b.key,sheet:s,row:o.r}));delete b.notes[s][k]}}
+   if(!old){if(!x)continue;if(!mineToo)b.notes={};else for(const s in b.notes)for(const k in b.notes[s]){const o=b.notes[s][k];if(gone.has(o.id)||known.has(o.id)){Q.ops.set(o.id,C.cleanOp({...o,book:o.book||b.key,sheet:s,row:o.r}));delete b.notes[s][k]}}
     await save('files',b.id,await buf(x));const p=bin.get('files\0'+b.id+'|prev');if(p)await save('files',b.id+'|prev',await buf(p));await save('books',b.id,b);r.books++;continue}
    const cur=mem.files.get(b.id)||old.buf;if(!cur){if(x){await save('files',b.id,await buf(x));r.books++}continue}
    if(x&&x.n===cur.byteLength&&same(new Uint8Array(await buf(x)),new Uint8Array(cur))&&(!old.cfg||b.cfg&&old.cfg.sheet===b.cfg.sheet)){if(!old.cfg&&b.cfg)old.cfg=b.cfg;old.cuts={...b.cuts,...old.cuts};old.done=[...new Set([...(old.done||[]),...b.done])];if((b.home??b.pos??0)>(old.home??old.pos??0)){old.pos=b.home??b.pos;delete old.home;if(b.at2)old.at2=b.at2;if(b.total)old.total=b.total}await save('books',b.id,old)}}
@@ -482,10 +555,16 @@ const cnt=b=>Object.values(b.notes||{}).reduce((s,o)=>s+Object.keys(o).length,0)
 const pct=b=>b.total?Math.round((b.home??b.pos??0)/b.total*100):0;
 const drawHome=()=>{const all=[...mem.books.values()].sort((a,b)=>b.at-a.at),dup=b=>all.some(x=>x!==b&&x.name===b.name),D=!!window.desk,W=waiting(),L=D&&root?shelf(all,W):all,few=!D&&L.length<3;$('open').hidden=few||D&&!!root;$('books').className=few?'few':'';
  $('books').innerHTML=(L.length||D?L:[sample]).map(b=>`<button data-o="${esc(b.id)}">${cover(b)}<b>${esc(nice(b.name))}</b>${b.path&&dup(b)?`<small>${esc(dirOf(b.path)||'대본 폴더')}</small>`:''}<small>${b.sample?'예시':b.pos&&b.at2?esc(b.at2.split('. ')[0])+' 읽는 중':b.cfg?'읽기 전':'열 선택 전'}</small>${W.get(b)?`<small>처리할 의견 ${W.get(b)}</small>`:''}</button>`).join('')+(D&&root?recent(L):'')+(few?`<button data-add aria-label="대본 추가"><div class="slot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div><b>대본 추가</b><small>엑셀 파일</small></button>`:'');drawDesk()};
-const home=()=>{sweep();bk=null;TH=null;cur='';drawHome();show('home')};
-$('home').onclick=e=>{if(e.target.closest('[data-add]'))return pickFile(null);const n=e.target.closest('[data-n]');if(n)return openFile(files.find(f=>f.path===n.dataset.n));const o=e.target.closest('[data-o]');if(!o)return;if(o.dataset.o==='sample')return openBook(sample);const b=mem.books.get(o.dataset.o),f=window.desk&&b.path&&files?.find(f=>f.path===b.path);f?openFile(f):openBook(b)};
+const home=()=>{sweep();bk=null;join=null;TH=null;cur='';drawHome();show('home')};
+$('home').onclick=e=>{if(e.target.closest('[data-add]'))return pickFile(null);const n=e.target.closest('[data-n]');if(n)return openFile(files.find(f=>f.path===n.dataset.n));const o=e.target.closest('[data-o]');if(!o)return;if(o.dataset.o==='sample')return openBook(sample);const b=mem.books.get(o.dataset.o),f=window.desk&&fileOf(b);f?openFile(f):openBook(b)};
 const openBook=async b=>{try{bk=b;src=b.sample?{names:['예시'],rows:async()=>S}:await parse(mem.files.get(b.id)||b.buf);if(b.sample&&!b.cfg)b.cfg={sheet:0,head:0,map:guess(S,0)};if(b.cfg&&b.cfg.sheet<src.names.length)await start();else await setup()}catch(e){say(e.message||'파일을 열지 못했습니다');home()}};
-const save=()=>bk&&!bk.sample?put('books',bk.id,bk):Promise.resolve(true);
+const save=()=>{wet=0;clearTimeout(wtt);if(!bk||bk.sample||!Gate.mine())return Promise.resolve(true);const v=jv,all=Object.values(jot).every(j=>j.b===bk.id);return put('books',bk.id,bk).then(ok=>{if(ok&&all&&v===jv&&v){jot={};jv=0;try{localStorage.removeItem('sr-edit')}catch{}}return ok})};
+// 메모는 타자를 쉬면 0.3초, 계속 치면 늦어도 1초마다 저장한다
+let wet=0,wtt;const saveSoon=()=>{wet||=Date.now();clearTimeout(wtt);wtt=setTimeout(save,Math.max(0,Math.min(300,wet+900-Date.now())))},dry=()=>{if(wet)save()};
+// 저장이 끝나기 전에 화면이 닫혀도 남도록 방금 고친 의견을 따로 적어 두었다가, 다음에 열 때 옮긴다
+let jot={},jv=0;const jotDown=(s,r,o)=>{if(bk.sample)return;jv++;jot[o.id]={b:bk.id,s,r,o};try{localStorage.setItem('sr-edit',JSON.stringify(jot))}catch{}};
+const replay=()=>{let J;try{J=JSON.parse(localStorage.getItem('sr-edit')||'{}')}catch{J={}}const D=new Set;for(const{b,s,r,o}of Object.values(J||{})){const B=mem.books.get(b);if(!B||!o?.id||Share.core.mine().gone.has(o.id))continue;const p=spot(B,o.id);if(p){if(o.upd>(p.o.upd||0)){delete p.o.old;Object.assign(p.o,o);D.add(B)}}else if(!B.notes?.[s]?.[r]){((B.notes||={})[s]||={})[r]=o;D.add(B)}}
+ return Promise.all([...D].map(B=>put('books',B.id,B))).then(R=>{if(R.every(Boolean))try{localStorage.removeItem('sr-edit')}catch{}})};
 const same=(a,b)=>{if(a.byteLength!==b.byteLength)return false;const x=new Uint8Array(a),y=new Uint8Array(b);return x.every((v,i)=>v===y[i])};
 // 열 설정을 다른 버전의 파일에 옮긴다. 제목 줄의 이름으로 열을 찾고, 못 찾으면 null
 const adapt=async(c,from,to)=>{const H=(await from.rows(c.sheet))[c.head]||[];let i=to.names.indexOf(from.names[c.sheet]);if(i<0&&to.names.length===from.names.length)i=c.sheet;if(i<0)return null;
@@ -494,16 +573,16 @@ const adapt=async(c,from,to)=>{const H=(await from.rows(c.sheet))[c.head]||[];le
 let upId=null;
 const pickFile=id=>{upId=id;$('file').click()};
 // 엑셀 한 개를 서재에 넣고 연다. 이미 있던 대본이면 이전 버전으로 남겨 비교한다
-const ingest=async(buf,fn,id,ex)=>{let ns;try{ns=await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했습니다')}
+const ingest=async(buf,fn,id,ex)=>{bury();let ns;try{ns=await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했습니다')}
  const o=mem.books.get(id),ob=o&&(mem.files.get(id)||o.buf),nm=fn.replace(/\.\w+$/,'');let b={...(o||{}),id,name:nm,at:Date.now(),...ex},ok=true;
  if(ob&&same(ob,buf)){if(!ex)say('바뀐 내용이 없는 파일입니다')}
- else{if(ob&&o.cfg){let c=null;try{c=await adapt(o.cfg,await parse(ob),ns)}catch{}b.prev={cfg:o.cfg,name:o.name,at:Date.now()};b.pend=true;if(c)b.cfg=c;else delete b.cfg;ok=await put('files',id+'|prev',ob)}ok=await put('files',id,buf)&&ok}
+ else{if(ob&&o.cfg){let c=null,os=null;try{os=await parse(ob);c=await adapt(o.cfg,os,ns)}catch{}if(os)await others1(b,o,os,ns);b.prev={cfg:o.cfg,name:o.name,at:Date.now()};b.pend=true;if(c)b.cfg=c;else delete b.cfg;ok=await put('files',id+'|prev',ob)}ok=await put('files',id,buf)&&ok}
  if(mem.files.has(id))delete b.buf;if(!await put('books',id,b)||!ok)say('저장하지 못했습니다. 앱을 닫으면 사라집니다.');try{navigator.storage?.persist?.().catch(()=>{})}catch{}await openBook(b)};
 $('file').onchange=async e=>{const f=e.target.files[0],up=upId;e.target.value='';upId=null;if(!f)return;let buf;try{buf=await f.arrayBuffer()}catch{return say('파일을 열지 못했습니다')}const fn=f.name.normalize('NFC'),st=fn.replace(/\.\w+$/,''),b0=st.replace(/\s*\(\d+\)$/,'');let id=up||fn;
  if(!up&&b0!==st&&!mem.books.has(fn)){const o=[...mem.books.values()].find(b=>Share.core.bookKey(b)===b0);if(o){const a=await askSame(o);if(!a)return;if(a==='up')id=o.id}}await ingest(buf,fn,id)};
 $('open').onclick=()=>pickFile(null);
 $('bDel').onclick=()=>{$('set').close();if(bk.sample)return say('예시 대본은 삭제할 수 없습니다');delId=bk.id;$('delN').textContent=`'${bk.name}'을 내 대본에서 지웁니다. 남긴 의견은 보관되어 같은 대본을 다시 열면 돌아옵니다. 원본 엑셀 파일은 지워지지 않습니다.`;$('del').showModal()};
-$('delY').onclick=async()=>{await dropBook(delId);$('del').close();home()};
+$('delY').onclick=async()=>{bury();await dropBook(delId);$('del').close();home()};
 // ---- 열 선택 화면
 let cf,R0;
 const col=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
@@ -512,12 +591,20 @@ const drawMaps=()=>{const H=R0[cf.head]||[],w=Math.max(0,...R0.slice(cf.head,cf.
  $('maps').innerHTML=F.map(([k,l,d])=>{const c=cf.map[k],ex=c<0?[]:[...new Set(R0.slice(cf.head+1,cf.head+400).map(r=>clean(r[c])).filter(Boolean))].slice(0,3);
  return`<label class="f"><b>${l}</b><select id="m-${k}" data-k="${k}"><option value="-1">사용 안 함</option>${Array.from({length:w},(_,i)=>`<option value="${i}"${i===c?' selected':''}>${col(i)}열 ${esc((H[i]||'').slice(0,30))}</option>`).join('')}</select><small>${c<0?d:'예: '+esc(ex.join(' / ').slice(0,90)||'값 없음')}</small></label>`}).join('')};
 const pickSheet=async i=>{R0=await src.rows(i);const h=guessHead(R0);cf={sheet:i,head:h,map:guess(R0,h)};drawMaps()};
-const setup=async()=>{$('sheet').innerHTML=src.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
- if(bk.cfg&&bk.cfg.sheet<src.names.length){cf=structuredClone(bk.cfg);R0=await src.rows(cf.sheet);drawMaps()}else{let best=0,bs=-1;for(let i=0;i<Math.min(src.names.length,12);i++){const R=await src.rows(i),h=guessHead(R),s=F.filter(f=>(R[h]||[]).some(c=>c.length<30&&hit(c,f[3])>1)).length*1e4+Math.min(R.length,9999);if(s>bs){bs=s;best=i}}await pickSheet(best)}$('sheet').value=cf.sheet;show('setup')};
+const setup=async at=>{$('sheet').innerHTML=src.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
+ if(at!==undefined)await pickSheet(at);else if(bk.cfg&&bk.cfg.sheet<src.names.length){cf=structuredClone(bk.cfg);R0=await src.rows(cf.sheet);drawMaps()}else{let best=0,bs=-1;for(let i=0;i<Math.min(src.names.length,12);i++){const R=await src.rows(i),h=guessHead(R),s=F.filter(f=>(R[h]||[]).some(c=>c.length<30&&hit(c,f[3])>1)).length*1e4+Math.min(R.length,9999);if(s>bs){bs=s;best=i}}await pickSheet(best)}$('sheet').value=cf.sheet;show('setup')};
 $('sheet').onchange=e=>pickSheet(+e.target.value).catch(()=>say('시트를 열지 못했습니다'));$('head').onchange=e=>{cf.head=+e.target.value;cf.map=guess(R0,cf.head);drawMaps()};
 $('maps').onchange=e=>{cf.map[e.target.dataset.k]=+e.target.value;const id=e.target.id;drawMaps();$(id).focus()};
 $('cancel').onclick=()=>bk.cfg?start():home();
-$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열을 선택하세요');if(bk.cfg&&bk.cfg.sheet!==cf.sheet){bk.pos=0;bk.cuts={};bk.done=[]}bk.cfg=cf;start()};
+$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열을 선택하세요');if(bk.cfg&&bk.cfg.sheet!==cf.sheet)return toSheet(cf.sheet,cf);bk.cfg=cf;start()};
+// ---- 시트 바꾸기: 읽던 위치, 읽을 열, 나눈 화를 시트마다 따로 둔다
+// mv: 이 시트를 마지막으로 연 뒤에 대본이 새 버전으로 바뀐 횟수. 한 번이면 다음에 열 때 비교해서 옮긴다
+const PER=['cfg','pos','home','cuts','done','split','at2'];
+const toSheet=async(i,cfg)=>{const b=bk,n=src.names[i],now=src.names[bk.cfg.sheet],o=b.per?.[n]||{};let c=cfg||o.cfg;try{if(!c){const R=await src.rows(i),h=guessHead(R);c={sheet:i,head:h,map:guess(R,h)}}}catch{return say('시트를 열지 못했습니다')}if(bk!==b)return;if(c.map.text<0)return setup(i);
+ dry();const k={};for(const p of PER){if(b[p]!==undefined)k[p]=b[p];delete b[p]}b.per={...b.per,[now]:k};delete b.per[n];Object.assign(b,o,{cfg:{...c,sheet:i}});b.pos||=0;delete b.mv; if(o.mv)b.mv=o.mv;await start()};
+const others1=async(b,o,os,ns)=>{const cur=os.names[o.cfg.sheet],P={};b.notes={...o.notes};b.vers={...o.vers};for(const n of new Set([...Object.keys(o.per||{}),...Object.keys(o.notes||{})])){if(n===cur)continue;const p={...o.per?.[n]};p.mv=(p.mv||0)+1;if(p.cfg)try{p.cfg=await adapt(p.cfg,os,ns)}catch{p.cfg=null}if(!p.cfg)delete p.cfg;
+  // 시트 이름만 바뀐 경우
+  const i=os.names.indexOf(n),t=!ns.names.includes(n)&&i>=0&&os.names.length===ns.names.length&&!os.names.includes(ns.names[i])?ns.names[i]:n;if(t!==n&&b.notes[n]){b.notes[t]=b.notes[n];delete b.notes[n];if(b.vers[n])b.vers[t]=b.vers[n];delete b.vers[n]}P[t]=p}b.per=P};
 // ---- 읽기 화면
 // 공식 팬 키트 캐릭터 -> img/face, cover, eye 의 파일 번호 (build_fankit.py 가 만든다)
 const KIT={"에테아":386,"하루":201,"휴고":200,"트리사":199,"칼리페":198,"카일론":197,"카시우스":196,"오웬":195,"오를레아":194,"아미르":193,"셀레나":192,"베릴":191,"베로니카":190,"미카":189,"메이린":188,"마리벨":187,"마그나":186,"린":185,"루크":184,"루카스":183,"레이":182,"레노아":181,"니아":180,"달리아":344,"블레이즈벨":336,"로스바이세":218,"아니카":217,"올가":216,"아라벨라":215,"힐데":214,"페이":213,"테네브리아":212,"아델하이트":211,"하이데마리":210,"디아나":209,"리타":208,"티페라":207,"나인":206,"나르쟈":205,"세레니엘":204,"치즈루":203,"유키":202};
@@ -581,7 +668,7 @@ $('wOk').onclick=()=>{const T=byId(walk.L[walk.k].id);if(T)judge(T.id,T.st?'':'a
 $('wL').onclick=()=>{const a=walk.L[walk.k];if(walk.t==='note'){openNotes();$('noteL').querySelector(`[data-id="${CSS.escape(a.id)}"]`)?.scrollIntoView({block:'center'})}else{changes();$('chgL').querySelector(`[data-j="${a.i}"]`)?.scrollIntoView({block:'center'})}};
 const markDone=()=>{const r=items[eps[ce].s].row;bk.done||=[];if(!bk.done.includes(r))bk.done.push(r)};
 const resplit=()=>{split();ce=epOf(bk.pos||0);draw();jump(bk.pos||0);save()};
-const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('시트를 열지 못했습니다');return home()}if(bk.home!==undefined){bk.pos=bk.home;delete bk.home}back=walk=null;paintWalk();let fresh=false;dif=null;const pb=bk.prev&&mem.files.get(bk.id+'|prev');if(pb)try{const ps=await parse(pb),pc=await adapt(bk.cfg,src,ps)||bk.prev.cfg;dif=compare(build(await ps.rows(pc.sheet),pc),items);if(bk.pend){migrate(dif,ps.names[bk.prev.cfg.sheet],src.names[bk.cfg.sheet]);fresh=true}}catch(e){dif=null;say('이전 버전과 비교하지 못했습니다')}await shareOpen();bk.total=items.length;bk.chars=len(items);bk.sheetName=src.names[bk.cfg.sheet];bk.sheets=src.names;bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));split();ce=epOf(pos);bk.pos=pos;$('text').innerHTML='';const w={};items.forEach(x=>{if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1});TH=null;cur='';bk.cast=Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);tab='E';nf=np='';nst='todo';$('q').value='';book();save();if(fresh)changes()}
+const start=async()=>{try{items=build(await src.rows(bk.cfg.sheet),bk.cfg)}catch{say('시트를 열지 못했습니다');return home()}if(bk.home!==undefined){bk.pos=bk.home;delete bk.home}back=walk=null;paintWalk();let fresh=false,mv=bk.mv||0;delete bk.mv;dif=null;const pb=bk.prev&&mem.files.get(bk.id+'|prev');if(pb)try{const ps=await parse(pb),pc=await adapt(bk.cfg,src,ps)||bk.prev.cfg;dif=compare(build(await ps.rows(pc.sheet),pc),items);if(bk.pend){migrate(dif,ps.names[bk.prev.cfg.sheet],src.names[bk.cfg.sheet]);fresh=true;mv=0}else if(mv===1){migrate(dif,src.names[bk.cfg.sheet],src.names[bk.cfg.sheet]);mv=0}}catch(e){dif=null;say('이전 버전과 비교하지 못했습니다')}if(mv){bk.cuts={};bk.done=[]}await shareOpen();await linkNow();bk.total=items.length;bk.chars=len(items);bk.sheetName=src.names[bk.cfg.sheet];bk.sheets=src.names;bk.at=Date.now();const pos=Math.min(bk.pos||0,Math.max(0,items.length-1));split();ce=epOf(pos);bk.pos=pos;$('text').innerHTML='';const w={};items.forEach(x=>{if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1});TH=null;cur='';bk.cast=Object.entries(w).sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]);tab='E';nf=np='';nst='todo';$('q').value='';book();save();if(fresh)changes()}
 // ---- 작품 페이지: 소개, 등장인물, 화 목록
 let rev=false,tab='E';
 const title=E=>E.l+(E.t?'. '+E.t:'');
@@ -590,12 +677,16 @@ const book=()=>{const p=bk.home??bk.pos??0,c=epOf(p),nn=th().length,td=todo(),nc
  paintUpd();$('bT').textContent=nice(bk.name);$('bS').textContent=`${num(len(items))}${p?` · ${pct(bk)}% 읽음`:''}`;$('bGo').hidden=!E;if(E)$('bGo').textContent=p?`${E.l} 이어보기`:'첫 화 보기';
  $('tE').setAttribute('aria-selected',tab==='E');$('tC').setAttribute('aria-selected',tab==='C');$('pE').hidden=tab!=='E';$('cast').hidden=tab!=='C';
  $('cast').innerHTML=bk.cast.map(n=>`<div>${av(n)}${esc(n)}</div>`).join('')||'<p>등장인물이 없습니다</p>';$('bN2').hidden=!nn;$('bN2').textContent=td?`처리할 의견 ${td}`:`의견 ${nn}`;$('bC2').hidden=!dif;$('bC2').textContent=`변경 ${nc}`;$('bC2').className=nn?'':'sp';
- $('eH').textContent=`총 ${eps.length}화`;$('eF').setAttribute('aria-pressed',!rev);$('eO').setAttribute('aria-pressed',rev);let last='';
+ drawSheets(nn);$('eH').textContent=`총 ${eps.length}화`;$('eF').setAttribute('aria-pressed',!rev);$('eO').setAttribute('aria-pressed',rev);let last='';
  const R=eps.map((E,k)=>{const w={};let n=0,v=0;for(let i=E.s;i<E.e;i++){const x=items[i];if(x.n&&x.t)w[fk(x.n)]=(w[fk(x.n)]||0)+1;n+=at(i).length;if(dif?.chg.has(i))v++;v+=dif?.del.get(i)?.length||0}
   // 썸네일: 그 화에서 대사가 많은 인물. 앞 화와 같은 그림이 이어지면 다음으로 많은 인물을 쓴다
   const W=Object.entries(w).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),K=W.filter(kit),m=K.find(x=>x!==last)||K[0]||W.find(x=>x!==last)||W[0]||'';last=m;const f=kit(m),u=f?`img/eye/${f}.webp`:url(m),ok=bk.done?.includes(items[E.s].row),cur=k===c&&p>0;
   return`<button class="er${cur?' cur':ok?' ok':''}" data-k="${k}"><span class="th" style="background:${m?`hsl(${hue(m)} 22% 34%)`:'#4a4046'}">${esc([...m][0]||'')}${u?`<img src="${u}" alt="" loading="lazy">`:''}</span><span><b>${esc(title(E))}</b><small>${num(len(items.slice(E.s,E.e)))}${n?` · 의견 ${n}`:''}${v?` · 변경 ${v}`:''}</small></span><em>${cur?'읽는 중':ok?'읽음':''}</em></button>`});
  $('eps').innerHTML=(rev?R.reverse():R).join('')||'<p>표시할 대사가 없습니다. 더보기에서 읽을 열을 바꿔 보세요.</p>';bk.at2=E?title(E):'';show('book')};
+// 시트가 여럿이면 여기서 바꾼다. 다른 시트에 의견이 있으면 수를 보여 준다
+const drawSheets=nn=>{const L=src.names,now=bk.cfg.sheet;$('shF').hidden=L.length<2;if(L.length<2)return;const M=new Map(far().sheets.map(s=>[s.name,s.count])),o=L.reduce((s,n,i)=>s+(i===now?0:M.get(n)||0),0);
+ $('shS').innerHTML=L.map((n,i)=>{const c=i===now?nn:M.get(n)||0;return`<option value="${i}"${i===now?' selected':''}>${esc(n)}${c?` · 의견 ${c}`:''}</option>`}).join('');$('shN').textContent=o?`다른 시트에 의견 ${o}개`:''};
+$('shS').onchange=async e=>{await toSheet(+e.target.value);if(bk&&!$('book').hidden)book()};
 const toBook=()=>{clearTimeout(sv);walk=back=null;cur='';book();save();const c=$('eps').querySelector('.cur');if(c&&c.getBoundingClientRect().top>innerHeight-120)c.scrollIntoView({block:'center'})};
 $('eps').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const E=eps[+b.dataset.k],p=bk.home??bk.pos??0;delete bk.home;jump(p>=E.s&&p<E.e?p:E.s)};
 $('bGo').onclick=()=>{const p=bk.home??bk.pos??0;delete bk.home;jump(p)};$('bHome').onclick=()=>{save();home()};$('bMore').onclick=()=>$('bSet').click();$('bN2').onclick=()=>openNotes();$('bC2').onclick=()=>changes();
@@ -603,10 +694,23 @@ const stay=f=>()=>{const y=scrollY;f();book();scrollTo(0,y)};$('eO').onclick=sta
 const again=()=>{if($('read').hidden){const y=scrollY;$('text').innerHTML='';book();scrollTo(0,y)}else{const p=bk.pos||0;draw();jump(p)}};
 const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;$('prog').style.width=(m>0?Math.min(1,scrollY/m)*100:100)+'%'};
 let st,sv;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk||!$('nav'))return;prog();const r=[...$('text').querySelectorAll('.r')].findLast(e=>e.getBoundingClientRect().top<=90);let i=r?+r.dataset.i:eps[ce].s;if($('nav').getBoundingClientRect().top<innerHeight){markDone();if(ce===eps.length-1)i=items.length-1}bk.pos=i;if(back!==null&&!walk&&Math.abs(i-hopAt)>40)settle();if(eps[ce]&&back===null)bk.at2=title(eps[ce]);clearTimeout(sv);sv=setTimeout(save,600)},150)},{passive:true});
-document.addEventListener('visibilitychange',()=>document.hidden&&save());
+document.addEventListener('visibilitychange',()=>document.hidden&&save());addEventListener('pagehide',()=>save());
 $('back').onclick=toBook;
-// 분류와 메모를 모두 비운 의견은 입력 창을 닫을 때 지운다. 고치는 중에 지우면 달린 답글이 떨어진다
-let empty=null;const sweep=()=>{const e=empty;empty=null;if(!e||e.b!==bk||!bk)return;const o=bk.notes?.[e.s]?.[e.r];if(o&&!o.tags.length&&!o.memo.trim()){dropNote(e.s,e.r);TH=null;changed()}};
+// 분류와 메모를 모두 비운 의견은 입력 창을 닫을 때 지운다. 지운 기록은 되돌릴 수 없으므로,
+// 알림이 떠 있는 동안은 빈 채로 두었다가 그 뒤에 지운다. 그동안 되돌리면 답글도 그대로 있다
+let empty=null,dead=null,was0=null;const isBlank=o=>!o.tags?.length&&!o.memo?.trim(),snap0=o=>o&&!isBlank(o)?{tags:[...o.tags],memo:o.memo}:null;
+const inBook=(b,f)=>{const p=bk;bk=b;try{return f()}finally{bk=p}};
+const spot=(b,id)=>{for(const s in b.notes||{})for(const k in b.notes[s])if(b.notes[s][k]?.id===id)return{s,k,o:b.notes[s][k]}};
+// 이 의견에 남이 단 답글 수
+const repsOn=id=>{const C=Share.core,P=[C.mine(),...C.others().values()],to=new Map;for(const p of P)for(const[k,g]of p.gone)if(g.to)to.set(k,g.to);let n=0;for(const p of P.slice(1))for(const r of p.reps.values()){let k=r.on;for(let i=0;i<50&&to.has(k);i++)k=to.get(k);if(k===id)n++}return n};
+const sweep=()=>{dry();const e=empty;empty=null;if(!e||e.b!==bk||!bk)return;const o=bk.notes?.[e.s]?.[e.r];if(!o||!isBlank(o))return;if(o.old)return erase(o.id,o.old);dropNote(e.s,e.r);TH=null;changed()};
+const erase=(id,old)=>{bury();const d={b:bk,id,old},n=repsOn(id);TH=null;changed();if(!n)return offer(d);$('askN').textContent=`다른 사람이 단 답글 ${n}개도 함께 보이지 않게 됩니다.`;$('ask').returnValue='';$('ask').onclose=()=>$('ask').returnValue==='ok'?offer(d):revive(d);$('ask').showModal()};
+const offer=d=>{dead=d;act('의견을 지웠습니다','되돌리기',()=>revive(d));d.t=setTimeout(()=>dead===d&&bury(),8200)};
+const bury=()=>{const d=dead;dead=null;if(!d)return;clearTimeout(d.t);const p=Gate.mine()&&spot(d.b,d.id);if(p&&isBlank(p.o)){inBook(d.b,()=>dropNote(p.s,p.k));TH=null;changed()}};
+const revive=d=>{if(dead===d){clearTimeout(d.t);dead=null}const p=spot(d.b,d.id);if(!p||!isBlank(p.o))return;Object.assign(p.o,d.old);delete p.o.old;inBook(d.b,()=>{touch(p.o);save()});TH=null;changed()};
+$('askY').onclick=()=>$('ask').close('ok');
+// 알림이 끝나기 전에 앱이 닫혀 빈 채로 남은 것. 남의 답글이 있으면 살려 둔다
+const settleBlank=()=>{for(const b of mem.books.values())for(const s in b.notes||{})for(const[k,o]of Object.entries(b.notes[s]))if(o&&isBlank(o))inBook(b,()=>{if(o.old&&repsOn(o.id)){Object.assign(o,o.old);delete o.old;touch(o);save()}else dropNote(s,k)})};
 const unsel=()=>{sweep();$('text').querySelector('.on')?.classList.remove('on');$('row').hidden=true;$('noteB').inert=false};
 const mineAt=()=>at(sel).find(T=>T.mine);
 const paintTags=()=>{const o=notes()[items[sel].row],T=mineAt();$('tags').innerHTML=[...new Set([...opt.tags,...(o?.tags||[])])].map(t=>`<button data-t="${esc(t)}" aria-pressed="${!!o?.tags.includes(t)}">${esc(t)}</button>`).join('')};
@@ -615,7 +719,7 @@ const drawRow=()=>{const A=at(sel),T=A.find(T=>T.mine),L=A.filter(x=>!x.mine||x.
  $('rowOk').hidden=!T||L.includes(T);$('rowOk').setAttribute('aria-pressed',!!T?.st);$('rowM').setAttribute('aria-label',L.length?'내 의견':'의견');paintTags()};
 $('rowOk').onclick=()=>{const T=mineAt();if(T)judge(T.id,T.st?'':'applied')};
 const seen=el=>{if(wide.matches)return;const o=el.getBoundingClientRect().bottom+16-$('row').getBoundingClientRect().top;if(o>0)scrollBy(0,o);rowY=scrollY};
-const pick=el=>{unsel();sel=+el.dataset.i;el.classList.add('on');if(wide.matches&&walk?.t==='note'){walk=null;cur='';drawNotes();paintWalk()}const x=items[sel],a=eps[ce].s===sel;$('rowT').textContent=`엑셀 ${x.row}행${x.n?' · '+x.n:''}`;$('rowXl').hidden=!canXl();$('memo').value=notes()[x.row]?.memo||'';$('cut').hidden=!sel;$('cut').textContent=a?'앞 화와 합치기':'여기서 새 화';$('rowL').scrollTop=0;drawRow();$('row').hidden=false;$('noteB').inert=wide.matches;grow();seen(el)};
+const pick=el=>{unsel();sel=+el.dataset.i;el.classList.add('on');if(wide.matches&&walk?.t==='note'){walk=null;cur='';drawNotes();paintWalk()}const x=items[sel],a=eps[ce].s===sel;$('rowT').textContent=`엑셀 ${x.row}행${x.n?' · '+x.n:''}`;$('rowXl').hidden=!canXl();was0=snap0(notes()[x.row]);$('memo').value=notes()[x.row]?.memo||'';$('cut').hidden=!sel;$('cut').textContent=a?'앞 화와 합치기':'여기서 새 화';$('rowL').scrollTop=0;drawRow();$('row').hidden=false;$('noteB').inert=wide.matches;grow();seen(el)};
 const grow=()=>{const m=$('memo');m.style.height='auto';m.style.height=Math.min(132,m.scrollHeight+2)+'px'};
 let rowY=0;addEventListener('scroll',()=>{if(!wide.matches&&!$('row').hidden&&document.activeElement.tagName!=='TEXTAREA'&&Math.abs(scrollY-rowY)>60)unsel()},{passive:true});$('memo').onblur=()=>rowY=scrollY;
 $('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();if(d&&back!==null&&!walk)settle();return d?jump(eps[ce+d].s):toBook()}const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;r.classList.contains('on')?unsel():pick(r)};
@@ -623,10 +727,10 @@ $('text').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('r')){e.
 $('row').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeRow()}};
 const closeRow=()=>{const i=sel;unsel();$('text').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})};
 // 의견은 누르는 즉시 저장한다. 분류도 메모도 없으면 지운다. 내용을 고치면 다시 처리할 의견이 된다
-const edit=fn=>{const x=items[sel],N=notes(),had=N[x.row],o=had||{tags:[],memo:'',at:Date.now()},st=mineAt()?.st;fn(o);const full=o.tags.length||o.memo.trim();if(full||had){N[x.row]=o;touch(o,x);if(st&&full)setState(o.id,'')}empty=full?null:{b:bk,s:src.names[bk.cfg.sheet],r:x.row};
- TH=null;repaint();drawRow();const el=$('text').querySelector(`[data-i="${sel}"]`);if(el)seen(el);clearTimeout(sv);sv=setTimeout(save,300);changed()};
+const edit=(fn,soon)=>{const x=items[sel],N=notes(),had=N[x.row],o=had||{tags:[],memo:'',at:Date.now()},st=mineAt()?.st;fn(o);const full=!isBlank(o);if(full)delete o.old;else if(was0)o.old=was0;if(full||had){N[x.row]=o;touch(o,x);jotDown(src.names[bk.cfg.sheet],x.row,o);if(st&&full)setState(o.id,'')}empty=full?null:{b:bk,s:src.names[bk.cfg.sheet],r:x.row};
+ TH=null;repaint();drawRow();const el=$('text').querySelector(`[data-i="${sel}"]`);if(el)seen(el);soon?saveSoon():save();changed()};
 $('tags').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;edit(o=>o.tags=o.tags.includes(t)?o.tags.filter(y=>y!==t):[...o.tags,t]);[...$('tags').children].find(b=>b.dataset.t===t)?.focus({preventScroll:true})};
-$('memo').oninput=e=>{edit(o=>o.memo=e.target.value);grow()};$('memo').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();closeRow()}};
+$('memo').oninput=e=>{edit(o=>o.memo=e.target.value,true);grow()};$('memo').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();closeRow()}};
 $('cut').onclick=()=>{const r=items[sel].row,a=eps[ce].s===sel;bk.cuts={...bk.cuts,[r]:a?0:1};bk.pos=sel;resplit();say(a?'앞 화와 합쳤습니다':`여기부터 ${lab(ce)}입니다`)};
 const copyText=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{$('cpT').value=t;$('cp').showModal();$('cpT').select()}};
 $('rowX').onclick=closeRow;$('copy').onclick=()=>{const x=items[sel];copyText(`[${x.row}행] ${x.n?x.n+': ':''}${x.t||x.d||x.s}`,'복사했습니다');unsel()};$('rowXl').onclick=()=>openXl(items[sel].row);
@@ -697,7 +801,7 @@ $('fsm').onclick=()=>ch('fs',Math.max(14,opt.fs-1));$('fsp').onclick=()=>ch('fs'
 $('goth').onchange=e=>ch('goth',e.target.checked);$('showF').onchange=e=>ch('face',e.target.checked);$('showD').onchange=e=>ch('dir',e.target.checked);
 $('bSet').onclick=()=>{if(!$('read').hidden)unsel();$('set').showModal();$('set').scrollTop=0};$('remap').onclick=()=>{$('set').close();setup()};
 document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d&&e.clientY<d.getBoundingClientRect().top||e.target.closest('[data-x]'))d.close()});
-const depth=()=>(!$('home').hidden?0:$('read').hidden?1:2)+ +!!(document.querySelector('dialog[open]')||!$('row').hidden);
+const depth=()=>(!$('home').hidden?0:$('read').hidden?1:2)+document.querySelectorAll('dialog[open]').length+ +!$('row').hidden;
 let hd=0,going=false,hq;try{history.scrollRestoration='manual';history.replaceState({d:0},'')}catch{}
 const sync=()=>{if(going)return;const d=depth();try{if(d<hd){going=true;const n=d-hd;hd=d;history.go(n);setTimeout(()=>{if(going){going=false;sync()}},400)}else while(hd<d){history.pushState({d:hd+1},'');hd++}}catch{hd=d;going=false}};
 addEventListener('popstate',e=>{const w=e.state?.d||0,mine=going;going=false;hd=w;if(!mine)while(depth()>w){const g=[...document.querySelectorAll('dialog[open]')].at(-1);if(g)g.close();else if(!$('row').hidden)unsel();else if(!$('read').hidden)toBook();else{save();home()}}sync()});
@@ -714,14 +818,12 @@ const HUE=[215,160,28,285,340,95],tone=n=>{const L=names().filter(x=>x!==me()),i
 const face=(n,c='')=>`<i class="pv${c}" style="--h:${tone(n)}" aria-hidden="true">${esc(ini(n||'나'))}</i>`;
 const dots=A=>{const m=new Map;for(const T of A)if(!T.mine)m.set(T.by,(m.get(T.by)??true)&&fin(T));if(!m.size)return'';const L=[...m].sort((a,b)=>a[1]-b[1]),s=L.slice(0,3);return`\u00a0<span class="pvs" role="img" aria-label="${esc(L.map(x=>x[0]).join(', '))}의 의견${L.every(x=>x[1])?', 처리함':''}">${s.map(([n,f])=>face(n,f?' ok':'')).join('')}${L.length>3?`<small>+${L.length-3}</small>`:''}</span>`};
 const day=t=>{const d=new Date(t||0),n=new Date;return t?`${n-d>15e9?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일`:''};
-// 대본마다 처리할 의견 수. 열지 않은 대본도 센다
-const waiting=()=>{const C=Share.core,P=[C.myP(),...C.others().values()],S=new Map,G=new Map,O=new Map,W=new Map;for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
+// 대본마다 처리할 의견 수. 열지 않은 대본도, 다른 시트의 것도 센다
+const waiting=()=>{const C=Share.core,P=[C.mine(),...C.others().values()],S=new Map,G=new Map,W=new Map;for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
  const goal=k=>{for(let n=0;n<50&&G.has(k);n++)k=G.get(k);return k};
- for(const p of P){for(const s of p.sts.values()){const k=goal(s.on),q=S.get(k);if(k&&(!q||s.at>q.at||s.at===q.at&&s.st>q.st))S.set(k,s)}for(const o of p.ops.values()){const q=O.get(o.id);if(!q||o.upd>q.upd)O.set(o.id,o)}}
- const n=new Map,own=new Map;for(const o of O.values())if(!G.has(o.id)&&!C.blank(o)&&!S.get(o.id)?.st)n.has(o.book)?n.get(o.book).push(o):n.set(o.book,[o]);
- // 폴더만 다르고 이름이 같은 대본이 있으면 내 의견은 남긴 대본에서만 센다
- for(const b of mem.books.values())for(const N of Object.values(b.notes||{}))for(const o of Object.values(N))own.set(o.id,b);
- for(const b of mem.books.values())W.set(b,(n.get(C.bookKey(b))||[]).filter(o=>(own.get(o.id)||b)===b&&(!b.sheetName||o.sheet===b.sheetName||b.sheets&&!b.sheets.includes(o.sheet))).length);return W};
+ for(const p of P)for(const s of p.sts.values()){const k=goal(s.on),q=S.get(k);if(k&&(!q||s.at>q.at||s.at===q.at&&s.st>q.st))S.set(k,s)}
+ for(const[b,L]of C.opsByBook())W.set(b,L.filter(o=>!S.get(o.id)?.st).length);return W};
+const far=()=>{try{return elsewhere()}catch{return{sheets:[],others:[]}}};
 const canXl=()=>!!window.desk&&!!bk?.path,memoOf=T=>`${T.tags.map(t=>`<b>${esc(t)}</b>`).join('')}${esc(T.memo)}`;
 const brief=T=>`${face(T.by)}<span>${memoOf(T)}</span>${T.replies.length?`<small>답글 ${T.replies.length}</small>`:''}`;
 const openR=new Set,draft=new Map;
@@ -736,7 +838,10 @@ const card=(T,o)=>{const x=txt(T),R=T.replies,open=openR.has(T.id),more=o.full||
  `<footer><select data-a="sel" aria-label="처리 상태">${[['','처리 전'],...Object.entries(STN)].map(([v,l])=>`<option value="${v}"${v===T.st?' selected':''}>${l}</option>`).join('')}</select><button data-a="rep" aria-expanded="${open}">답글${R.length?' '+R.length:''}</button>${del}</footer>${open?form:''}`}</article>`};
 const act=(s,l,f)=>{say(s);const b=document.createElement('button');b.textContent=l;b.onclick=()=>{$('msg').hidden=true;f()};$('msg').append(b);clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,8000)};
 // 창이 열려 있으면 알림이 그 뒤에 가려지고 눌리지도 않으므로 창 안으로 옮긴다
-const msgTo=()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if(!$('msg').hidden&&$('msg').parentNode!==d)d.append($('msg'))};new MutationObserver(msgTo).observe($('msg'),{attributes:true,attributeFilter:['hidden'],childList:true});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',msgTo));
+const msgTo=()=>{const d=[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if(!$('msg').hidden&&$('msg').parentNode!==d)d.append($('msg'));msgAt()};
+// 알림은 아래에 고정된 단추와 창 바로 위에 띄운다. 위쪽에 두면 그 밑의 단추를 누르려다 되돌리기가 눌린다
+const msgAt=()=>{const m=$('msg');if(m.hidden)return;const d=m.parentNode!==document.body&&m.parentNode,w=wide.matches;let y=innerHeight;for(const e of d?w?[]:[d]:[$('walk'),!w&&$('row'),$('book').querySelector('.cta')])if(e&&e.checkVisibility())y=Math.min(y,e.offsetTop);if(!d&&!$('setup').hidden)y=Math.min(y,$('setup').querySelector('.acts').getBoundingClientRect().top);
+ m.style.bottom=Math.max(8,Math.min(innerHeight-y+12,innerHeight-m.offsetHeight-8))+'px'};new MutationObserver(msgTo).observe($('msg'),{attributes:true,attributeFilter:['hidden'],childList:true});document.querySelectorAll('dialog').forEach(d=>d.addEventListener('close',msgTo));
 const reveal=id=>$('noteL').querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'});
 // PC: 오른쪽 목록에서 고르면 가운데 본문이 그 대사로 간다
 const choose=id=>{unsel();cur=id;const L=shown().filter(T=>T.i>=0).map(T=>({id:T.id,i:T.i})),k=L.findIndex(a=>a.id===id);if(k>=0){walk={t:'note',L,k};hop(L[k].i,true,true)}else{walk=null;paintWalk()}drawNotes();reveal(id)};
@@ -748,7 +853,7 @@ const cards=box=>{box.addEventListener('click',async e=>{if(e.target.closest('#n
   if(a==='send')return send(id);if(a==='st')return judge(id,b.dataset.v);if(a==='xl')return openXl(items[T.i].row);
   if(a==='rep'){openR.has(id)?openR.delete(id):openR.add(id);box===$('rowL')?drawRow():drawNotes();if(openR.has(id))box.querySelector(`[data-id="${CSS.escape(id)}"] textarea`)?.focus();return}
   if(a==='unrep'){await delReply(b.dataset.r);TH=null;return render()}
-  if(a==='drop'){dropNote(T.sheet,T.key);TH=null;save();render();return changed()}
+  if(a==='drop'){const o=bk.notes?.[T.sheet]?.[T.key];if(!o)return;const old=snap0(o);o.tags=[];o.memo='';o.old=old;touch(o);save();return erase(T.id,old)}
   if(a==='go'&&!wide.matches){const L=shown().filter(T=>T.i>=0).map(T=>({id:T.id,i:T.i}));$('note').close();return startWalk('note',L,Math.max(0,L.findIndex(x=>x.id===id)))}
   if(box===$('noteL')&&wide.matches&&cur!==id&&!String(getSelection()))choose(id)});
  box.addEventListener('change',e=>{if(e.target.dataset.a==='sel')judge(e.target.closest('[data-id]').dataset.id,e.target.value)});
@@ -759,13 +864,13 @@ const cards=box=>{box.addEventListener('click',async e=>{if(e.target.closest('#n
 cards($('noteL'));cards($('rowL'));
 // 답글을 쓰는 중에는 입력이 끊기지 않게 다시 그리기를 미룬다
 let late=false,rt;const typing=()=>!!document.activeElement?.closest?.('[data-rf]')&&!!document.activeElement.value;
-const render=()=>{if(typing()){late=true;return}TH=null;if(!bk){if(!$('home').hidden)drawHome();return}if(!items.length||!$('setup').hidden)return;if(!$('book').hidden){const y=scrollY;book();scrollTo(0,y);return}if($('read').hidden)return;repaint();if(wide.matches||$('note').open)drawNotes();if(wide.matches)toc();if(!$('row').hidden)drawRow();paintWalk()};
+const render=()=>{if(typing()){late=true;return}TH=null;if(!bk){if(!$('home').hidden)drawHome();return}if(!items.length||!$('setup').hidden)return;if(!$('book').hidden){const y=scrollY;book();scrollTo(0,y);if($('note').open)drawNotes();return}if($('read').hidden)return;repaint();if(wide.matches||$('note').open)drawNotes();if(wide.matches)toc();if(!$('row').hidden)drawRow();paintWalk()};
 const changed=()=>{clearTimeout(rt);rt=setTimeout(render,80);writeSoon()};
 onShareChange(()=>{TH=null;changed()});
 // ---- 내 이름
 // 이미 있는 이름을 고르면 그 사람의 의견이 내 것으로 합쳐지고 되돌릴 수 없어 한 번 더 묻는다
 const whoV=()=>$('whoN').value.normalize('NFC').trim().replace(/\s+/g,' ');let sure='';const whoAsk=n=>{sure=n;$('whoW').hidden=!n;$('whoW').textContent=n?`'${n}' 이름으로 받은 의견이 이미 있습니다. 본인이 맞나요? 다른 사람의 이름이면 그 사람의 의견이 내 의견으로 합쳐지고 되돌릴 수 없습니다.`:'';$('whoY').textContent=n?'본인입니다':'확인'};
-const askName=again=>new Promise(r=>{if(me()&&!again)return r(me());$('whoN').value=me();$('who').returnValue='';whoAsk('');$('who').showModal();$('whoN').focus();$('who').onclose=async()=>{const n=whoV();if($('who').returnValue!=='ok'||!n)return r('');if(n!==me()){await setMe(n);if(window.desk&&root)await pullPeople()}TH=null;changed();r(n)}});
+const askName=again=>new Promise(r=>{if(me()&&!again)return r(me());$('whoN').value=me();$('who').returnValue='';whoAsk('');$('who').showModal();$('whoN').focus();$('who').onclose=async()=>{const n=whoV();if($('who').returnValue!=='ok'||!n)return r('');if(n!==me()){await setMe(n);if(window.desk&&root)await pullPeople()}paintGit();TH=null;changed();r(n)}});
 $('whoN').oninput=()=>{if(sure)whoAsk('')};// form 전송은 막힌 iframe 에서 동작하지 않아 직접 처리한다
 $('whoY').onclick=()=>{const n=whoV();if(!n)return $('whoN').focus();if(n!==me()&&n!==sure&&names().includes(n))return whoAsk(n);$('who').close('ok')};$('whoN').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('whoY').click()}};
 // ---- 보내기와 받기
@@ -779,27 +884,46 @@ const tally=t=>{let j={};try{j=JSON.parse(t)}catch{}const n=k=>(j[k]||[]).length
 // 폰에서 같은 파일을 다시 받으면 이름 끝에 (1)이 붙는다
 const askSame=b=>new Promise(r=>{$('sameN').textContent=`서재에 있는 '${nice(b.name)}'과 이름이 거의 같습니다. 새 버전으로 열면 의견과 읽던 위치가 이어집니다.`;$('same').returnValue='';$('same').showModal();$('same').onclose=()=>r($('same').returnValue)});
 $('sameY').onclick=()=>$('same').close('up');$('sameO').onclick=()=>$('same').close('new');
-const sendMine=async()=>{const n=await askName();if(!n)return;if(bk)await save();const t=exportMine();if(!tally(t).n)return say('보낼 의견이 없습니다');await deliver(`의견_${n.replace(/[\\/:*?"<>|]/g,'_')}_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
-const take=async L=>{const who=new Set,bad=[];let a=0,u=0;for(const[n,f]of L)try{const r=await importText(await f());r.people.forEach(p=>who.add(p));a+=r.added;u+=r.updated}catch(x){bad.push([n,x.message])}TH=null;changed();
- const o=who.size?(a||u?`${[...who].slice(0,3).join(', ')}${who.size>3?` 외 ${who.size-3}명`:''}의 의견을 받았습니다. ${[a&&`새 의견 ${a}개`,u&&`바뀐 의견 ${u}개`].filter(Boolean).join(', ')}`:'새로 받은 의견이 없습니다'):'';say([o,bad.length&&(L.length>1?`열지 못한 파일: ${bad.map(x=>x[0]).join(', ')}`:bad[0][1]||'의견 파일이 아닙니다')].filter(Boolean).join('. '));return who.size>0};
+// 보낼 것이 없으면 이름을 묻기 전에 알린다
+const canSend=()=>{bury();const P=Share.core.myP(),n=P.ops.size+P.reps.size+P.sts.size+P.gone.size;if(bk?.sample)say('예시 대본의 의견은 보낼 수 없습니다');else if(!n)say('보낼 의견이 없습니다');return!!n&&!bk?.sample};
+const sendMine=async()=>{if(!canSend())return;const n=await askName();if(!n)return;if(bk)await save();const t=exportMine();if(!tally(t).n)return say('보낼 의견이 없습니다');await deliver(`의견_${n.replace(/[\\/:*?"<>|]/g,'_')}_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
+const take=async L=>{const who=new Set,bad=[],C={added:0,updated:0,replies:0,states:0};for(const[n,f]of L)try{const r=await importText(await f());r.people.forEach(p=>who.add(p));for(const k in C)C[k]+=r[k]||0}catch(x){bad.push([n,x.message])}TH=null;changed();
+ const N=[['added','새 의견'],['updated','바뀐 의견'],['replies','답글'],['states','처리']].filter(([k])=>C[k]).map(([k,l])=>`${l} ${C[k]}개`).join(', '),o=who.size?(N?`${[...who].slice(0,3).join(', ')}${who.size>3?` 외 ${who.size-3}명`:''}의 의견을 받았습니다. ${N}`:'새로 받은 의견이 없습니다'):'';const X=who.size?far().others.filter(g=>g.names.some(n=>who.has(n)||n===me())):[],t=X.reduce((s,g)=>s+g.count,0),m=([o,bad.length&&(L.length>1?`열지 못한 파일: ${bad.map(x=>x[0]).join(', ')}`:bad[0][1]||'의견 파일이 아닙니다')].filter(Boolean).join('. '));
+ t?act(`${m}. ${X.length>1?`대본 ${X.length}개`:`'${nice(X[0].key)}' 대본`}의 의견 ${t}개는 아직 연결되지 않았습니다`,'대본 고르기',openLink):say(m);return who.size>0};
+// ---- 맞는 대본이 없는 의견을 잇기. lost 는 파일이 폴더에서 없어진 대본에 남은 의견
+const loose=()=>{const W=window.desk&&files?waiting():new Map;return[...far().others.map(g=>({...g,sub:g.names.map(n=>n||'나').join(', ')})),...[...mem.books.values()].filter(b=>b!==bk&&isLost(b)&&W.get(b)).map(b=>({key:b.key||b.name,path:b.path,count:W.get(b),lost:b,sub:'파일을 찾지 못함'}))]};
+let links=[],join=null;
+const drawLink=()=>{links=loose();const B=[...mem.books.values()].filter(b=>!isLost(b)).sort((a,b)=>(b===bk)-(a===bk)||b.at-a.at),F=(files||[]).filter(f=>!fileBook(f));
+ const O=[...B.map(b=>['b'+b.id,nice(b.name)+(B.some(x=>x!==b&&x.name===b.name)&&b.path?` (${dirOf(b.path)||'대본 폴더'})`:'')]),...F.map(f=>['f'+f.path,nice(stem(f))+(dirOf(f.path)?` (${dirOf(f.path)})`:'')])];
+ $('linkL').innerHTML=links.map((g,i)=>`<section class="lk"><b>${esc(nice(g.key))}</b><small>의견 ${g.count}개 · ${esc(g.sub)}</small>${O.length?`<div class="two"><select aria-label="${esc(nice(g.key))}에 이을 대본"><option value="">대본 선택</option>${O.map(([v,l])=>`<option value="${esc(v)}"${bk&&!bk.sample&&v==='b'+bk.id?' selected':''}>${esc(l)}</option>`).join('')}</select><button data-i="${i}">연결</button></div>`:''}</section>`).join('')+(O.length?'':'<p class="none">먼저 대본을 추가하세요</p>')||'<p class="none">모두 연결되었습니다</p>'};
+const openLink=()=>{drawLink();$('link').showModal();$('link').scrollTop=0};$('tLink').onclick=openLink;
+$('linkL').onclick=async e=>{const b=e.target.closest('[data-i]');if(!b)return;const g=links[+b.dataset.i],v=b.previousSibling.value;if(!v)return b.previousSibling.focus();for(const d of['link','team','note'])if($(d).open)$(d).close();
+ const id=v.slice(1),B=v[0]==='b'?mem.books.get(id):null,f=v[0]==='f'?files.find(f=>f.path===id):B&&fileOf(B);
+ // 파일 이름이나 자리가 바뀐 대본은 읽던 위치까지 새 파일로 잇고, 이미 연 대본이면 의견만 옮긴다
+ if(g.lost){if(!B){g.lost.path=f.path;delete g.lost.mtime;return openFile(f)}await dropBook(g.lost.id)}
+ join={key:g.key,path:g.path,n:g.count,id:B?.id,f:f?.path};if(bk&&bk===B&&items.length){await linkNow();return render()}f?await openFile(f):await openBook(B)};
+// 고른 대본이 열리면 잇는다
+const linkNow=async()=>{const j=join;if(!j||!(j.id?bk.id===j.id:bk.path===j.f))return;join=null;await linkBook(j.key,j.path);TH=null;say(`의견 ${j.n}개를 연결했습니다`)};
 $('opin').onchange=async e=>{const L=[...e.target.files];e.target.value='';if(!L.length)return;if(await take(L.map(f=>[f.name.normalize('NFC'),()=>f.text()])))$('team').close()};
 $('pasteY').onclick=async()=>{const t=$('pasteT').value.trim();if(t&&await take([['붙여 넣은 내용',async()=>t]])){$('pasteT').value='';$('team').close()}};
-const drawTeam=()=>{const D=!!window.desk&&!!root,n=bk&&items.length?shown().length:0;$('teamH').textContent=bk?'의견 공유':'더보기';$('tSend').hidden=D;$('tAll').hidden=!D;$('tGet').firstChild.textContent=D?'폰에서 보낸 의견 받기':'의견 받기';$('tName').querySelector('small').textContent=me()||'정하지 않음';$('tCopy').hidden=!bk||!th().length;$('expo').textContent=`${n}개 복사`;$('expo').disabled=!n;$('fmt').value=opt.fmt;
+const drawTeam=()=>{const D=!!window.desk&&!!root,n=bk&&items.length?shown().length:0;$('teamH').textContent=bk?'의견 공유':'더보기';$('tSend').hidden=D;$('tAll').hidden=!D;$('tGet').firstChild.textContent=D?'폰에서 보낸 의견 받기':'의견 받기';$('tName').querySelector('small').textContent=me()||'정하지 않음';$('tCopy').hidden=!bk||!th().length;$('expo').textContent=`${n}개 복사`;$('expo').disabled=!n;$('fmt').value=opt.fmt;const X=loose().reduce((s,g)=>s+g.count,0);$('tLink').hidden=!X;$('tLink').querySelector('small').textContent=X||'';
  $('tDesk').hidden=!window.desk||!!bk;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=!!bk};
 const openTeam=()=>{drawTeam();$('team').showModal();$('team').scrollTop=0};
 document.querySelectorAll('[data-team]').forEach(b=>b.onclick=openTeam);
 $('tSend').onclick=()=>{$('team').close();sendMine()};$('tGet').onclick=()=>$('opin').click();$('tName').onclick=async()=>{await askName(true);drawTeam()};
-$('tAll').onclick=async()=>{if(!await askName())return;$('team').close();const t=exportAll();deliver(`의견_모두_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
+$('tAll').onclick=async()=>{bury();if(!await askName())return;$('team').close();const t=exportAll();deliver(`의견_모두_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
 $('tFile').onclick=()=>{$('team').close();pickFile(null)};$('tRoot').onclick=()=>{$('team').close();pickRoot()};
 // ---- 백업
 $('tSave').onclick=async()=>{$('team').close();say('백업 파일을 만드는 중입니다');try{const b=await makeBackup();await deliver(`대본리더_백업_${stamp()}.${/zip/.test(b.type)?'zip':/json/.test(b.type)?'json':'srbackup'}`,b)}catch(x){say(x.message||'백업 파일을 만들지 못했습니다')}};
 $('tLoad').onclick=()=>$('bak').click();
-$('bak').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;say('복원하는 중입니다');try{const r=await restoreBackup(f);$('team').close();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();home();say(`대본 ${r.books}개, 의견 ${r.notes}개, 얼굴 ${r.faces}개를 복원했습니다`);writeSoon()}catch(x){say(x.message||'백업 파일이 아닙니다')}};
+$('bak').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;bury();say('복원하는 중입니다');try{const r=await restoreBackup(f);$('team').close();urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();home();say(`대본 ${r.books}개, 의견 ${r.notes}개, 얼굴 ${r.faces}개를 복원했습니다`);writeSoon()}catch(x){say(x.message||'백업 파일이 아닙니다')}};
 // ---- PC: 대본 폴더
 let root=null,files=null,ready=false,wrote='',wq=Promise.resolve(),wt,git=null,busy='',gmsg='';
 const stem=f=>f.name.normalize('NFC').replace(/\.\w+$/,''),dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')):'';
-const fileBook=f=>{const B=[...mem.books.values()];return B.find(b=>b.path===f.path)||(files.filter(x=>stem(x)===stem(f)).length===1?B.find(b=>!b.path&&Share.core.bookKey(b)===stem(f)):null)||null};
-const shelf=(L,W)=>L.filter(b=>b.pos||W.get(b)||!b.path).sort((a,b)=>!!W.get(b)-!!W.get(a)||b.at-a.at).slice(0,8);
+const fileBook=f=>{const B=[...mem.books.values()];return B.find(b=>b.path===f.path)||(files.filter(x=>stem(x)===stem(f)).length===1?B.find(b=>(!b.path||isLost(b))&&Share.core.bookKey(b)===stem(f)):null)||null};
+// 폴더에서 파일이 없어진 대본. 다른 폴더로 옮겼으면 fileOf 가 새 자리를 찾는다
+const isLost=b=>!!window.desk&&!!root&&!!files&&!!b.path&&!files.some(f=>f.path===b.path),fileOf=b=>b.path?files?.find(f=>f.path===b.path)||(isLost(b)?files.find(f=>fileBook(f)===b):null):null;
+const shelf=(L,W)=>L.filter(b=>(b.pos||W.get(b)||!b.path)&&(!isLost(b)||fileOf(b))).sort((a,b)=>!!W.get(b)-!!W.get(a)||b.at-a.at).slice(0,8);
 // 읽던 대본으로 한 줄이 차지 않으면 최근에 바뀐 대본의 표지로 채운다
 const recent=L=>(files||[]).filter(f=>!L.includes(fileBook(f))).sort((a,b)=>b.mtime-a.mtime||a.path.localeCompare(b.path,'ko',{numeric:true})).slice(0,Math.max(0,4-L.length)).map(f=>`<button data-n="${esc(f.path)}">${cover(fileBook(f)||{name:stem(f),fresh:true})}<b>${esc(nice(stem(f)))}</b><small>${esc(dirOf(f.path).normalize('NFC')||'대본 폴더')}</small><small>${day(f.mtime)} 수정</small></button>`).join('');
 const openFile=async f=>{const b=fileBook(f);if(b&&b.path===f.path&&b.mtime===f.mtime&&mem.files.has(b.id))return openBook(b);if(bk)await save();let buf;try{buf=await desk.read(f.path)}catch(x){if(b&&mem.files.has(b.id)){await openBook(b);return say('바뀐 파일을 읽지 못해 지난번 내용을 열었습니다')}return say(x?.message||'파일을 읽지 못했습니다')}await ingest(buf,f.name.normalize('NFC'),b?.id||f.path,{path:f.path,mtime:f.mtime})};
@@ -814,17 +938,17 @@ const listFiles=async()=>{try{files=(await desk.list()).filter(f=>!f.name.starts
 document.querySelectorAll('.upd').forEach(b=>b.onclick=()=>{const f=files.find(f=>f.path===bk.path);if(f){unsel();openFile(f)}});
 // 폴더의 의견 파일을 먼저 합친 뒤에만 내 파일을 쓴다. 내 파일을 못 읽었으면 덮어쓰지 않는다
 const pullPeople=async()=>{let L;try{L=await desk.people()}catch(x){ready=false;return say(x?.message||'의견 폴더를 읽지 못했습니다')}const bad=[];for(const p of L)try{await importText(p.text)}catch{bad.push(p.file)}ready=!bad.some(f=>f.normalize('NFC').replace(/^.*[\\/]/,'').replace(/\.json$/i,'')===me());if(bad.length)say(`읽지 못한 의견 파일이 있습니다: ${bad.join(', ')}`);TH=null;changed()};
-const flush=()=>wq=wq.then(async()=>{clearTimeout(wt);wt=0;const n=me();if(!window.desk||!root||!ready||!n)return false;const t=exportMine();if(n+t===wrote)return true;if(!wrote&&!tally(t).n)return true;try{await desk.writeMine(n,t);wrote=n+t;gitSoon();return true}catch(x){say(x?.message||'의견을 저장하지 못했습니다');return false}});
+const flush=()=>wq=wq.then(async()=>{clearTimeout(wt);wt=0;const n=me();if(!window.desk||!Gate.mine()||!root||!ready||!n)return false;const t=exportMine();if(n+t===wrote)return true;if(!wrote&&!tally(t).n)return true;try{await desk.writeMine(n,t);wrote=n+t;gitSoon();return true}catch(x){say(x?.message||'의견을 저장하지 못했습니다');return false}});
 const writeSoon=()=>{if(!window.desk||!root||!ready||!me())return;clearTimeout(wt);wt=setTimeout(flush,1200)};
 addEventListener('pagehide',()=>{if(wt)flush()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&wt)flush()});
 // ---- PC: 새로 받기, 의견 올리기
 let gt;const gitSoon=()=>{clearTimeout(gt);gt=setTimeout(readGit,500)};
 const readGit=async()=>{if(!window.desk?.git||!root)return git=null;try{git=await desk.git()}catch{git=null}paintGit();return git};
 const paintGit=()=>{const on=!!window.desk&&!!root&&!!git?.ok;document.querySelectorAll('[data-g]').forEach(b=>{const p=b.dataset.g==='pull';b.hidden=!on;b.disabled=!!busy;b.textContent=p?busy==='pull'?'받는 중':'새로 받기':busy==='push'?'올리는 중':'의견 올리기';b.classList.toggle('new',!busy&&(p?git?.behind>0:!!git?.mine))});
- const s=gmsg||(on&&!busy?[git.behind>0&&'새로 받을 내용이 있습니다',git.mine&&'올리지 않은 의견이 있습니다'].filter(Boolean).join(' · '):'');document.querySelectorAll('.gs').forEach(e=>{e.textContent=s;e.hidden=!s})};
+ const s=gmsg||(on&&!busy?[git.behind>0&&'새로 받을 내용이 있습니다',git.mine&&'올리지 않은 의견이 있습니다'].filter(Boolean).join(' · '):'');const nm=!gmsg&&!!window.desk&&!!root&&!me();document.querySelectorAll('.gs').forEach(e=>{e.textContent=nm?'이름을 정하면 팀에 올릴 수 있습니다':s;e.hidden=!s&&!nm;if(nm){const b=document.createElement('button');b.className='bare';b.textContent='이름 정하기';b.onclick=()=>askName();e.append(b)}})};
 const during=async(k,f)=>{if(busy)return;busy=k;gmsg='';paintGit();const t=setTimeout(()=>{gmsg='연결이 느립니다. 끝날 때까지 기다려 주세요';paintGit()},8000);let r;try{r=await f()}catch(x){r={ok:false,message:x?.message}}clearTimeout(t);busy='';gmsg=r?.ok?'':r?.message||'연결하지 못했습니다. 잠시 뒤 다시 시도하세요';await readGit();paintGit();return r};
 const pullNow=async()=>{const r=await during('pull',async()=>{await flush();const r=await desk.pull();await pullPeople();await listFiles();await flush();return r});if(r)say(r.ok?r.message||'새로 받았습니다':gmsg)};
-const pushNow=async()=>{if(busy||!await askName())return;busy='push';paintGit();const ok=await flush();await readGit();busy='';paintGit();if(!ok)return say('의견 파일을 저장하지 못해 올릴 수 없습니다');if(!git?.ok)return say(git?.message||'연결하지 못했습니다');if(!git.mine)return say('새로 올릴 의견이 없습니다');
+const pushNow=async()=>{if(busy)return;if(bk?.sample)return say('예시 대본의 의견은 보낼 수 없습니다');bury();if(!await askName())return;busy='push';paintGit();const ok=await flush();await readGit();busy='';paintGit();if(!ok)return say('의견 파일을 저장하지 못해 올릴 수 없습니다');if(!git?.ok)return say(git?.message||'연결하지 못했습니다');if(!git.mine)return say('새로 올릴 의견이 없습니다');
  $('upB').textContent=git.branch||'';$('upC').textContent=tally(exportMine()).s||'지운 의견';$('up').returnValue='';$('up').showModal()};
 $('upY').onclick=()=>$('up').close('ok');
 $('up').onclose=async()=>{if($('up').returnValue!=='ok')return;const r=await during('push',async()=>{await flush();const was=exportMine();let r=await desk.push();await pullPeople();
@@ -834,7 +958,7 @@ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>b.dataset.g==='pu
 const useRoot=async()=>{files=null;git=null;ready=false;wrote='';if(!bk)drawHome();await pullPeople();await listFiles();if(!bk)drawHome();readGit();writeSoon()};
 const pickRoot=async()=>{let r;try{r=await desk.pickRoot()}catch(x){return say(x?.message||'폴더를 열지 못했습니다')}if(!r)return;root=r;await useRoot();if(!me())askName()};
 $('deskP').onclick=()=>pickRoot();
-const startDesk=async()=>{if(!window.desk)return;try{root=await desk.root()}catch{}drawHome();if(root)await useRoot();let t;desk.onChange(()=>{clearTimeout(t);t=setTimeout(async()=>{if(!root||busy)return;await pullPeople();await listFiles();gitSoon()},300)})};
+const startDesk=async()=>{if(!window.desk)return;try{root=await desk.root()}catch{}drawHome();if(root)await useRoot();let t;desk.onChange(()=>{clearTimeout(t);t=setTimeout(async()=>{if(!root||busy||!Gate.mine())return;await pullPeople();await listFiles();gitSoon()},300)})};
 // ---- PC 폭: 왼쪽 목차, 가운데 본문, 오른쪽 의견. 창에 있던 내용을 옆 칸으로 옮긴다
 const wide=matchMedia('(min-width:1100px)');
 const dock=()=>{const w=wide.matches;for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};
@@ -846,6 +970,9 @@ addEventListener('keydown',e=>{if(!wide.matches||!bk||$('read').hidden||e.ctrlKe
  const A=$('row').hidden?[]:at(sel),T=$('row').hidden?byId(cur):A.length===1?A[0]:null;if(!T)return;const v={Digit1:'applied',Digit2:'hold',Digit3:'declined',Digit0:'',Numpad1:'applied',Numpad2:'hold',Numpad3:'declined',Numpad0:''}[c];
  if(v!==undefined){ok();judge(T.id,v)}else if(c==='KeyR'){const t=($('row').hidden?$('noteL'):$('rowL')).querySelector(`[data-id="${CSS.escape(T.id)}"] textarea`);if(t){ok();t.focus()}}else if(c==='KeyO'&&canXl()&&T.i>=0){ok();openXl(items[T.i].row)}});
 dock();
+{const o=new ResizeObserver(msgAt);[$('msg'),$('walk'),$('row'),...document.querySelectorAll('dialog,main')].forEach(e=>o.observe(e));addEventListener('resize',msgAt)}
 // ---- 시작
-apply();home();Promise.all([load('books'),load('faces'),load('files')]).then(async()=>{for(const b of mem.books.values())if(b.buf&&await put('files',b.id,b.buf)){delete b.buf;put('books',b.id,b)}for(const[k,v]of[...mem.faces])if(fk(k)!==k){if(!mem.faces.has(fk(k)))put('faces',fk(k),v);rm('faces',k)}if(!bk)home();startDesk()});
-}</script></body></html>
+Gate.leave=async()=>{save();await flush()};
+// 저장된 대본을 읽기 전에 예시가 잠깐 보이지 않게 한다. 읽기가 늦어지면 먼저 그린다
+apply();show('home');const late1=setTimeout(()=>bk||home(),1500);Promise.all([load('books'),load('faces'),load('files'),Share.ready]).then(async()=>{await replay();settleBlank();for(const b of mem.books.values())if(b.buf&&await put('files',b.id,b.buf)){delete b.buf;put('books',b.id,b)}for(const[k,v]of[...mem.faces])if(fk(k)!==k){if(!mem.faces.has(fk(k)))put('faces',fk(k),v);rm('faces',k)}clearTimeout(late1);if(!bk)home();startDesk()});
+})()</script></body></html>

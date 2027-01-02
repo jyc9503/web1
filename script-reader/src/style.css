@@ -82,7 +82,7 @@ dialog::backdrop{background:#0008}dialog header{display:flex;align-items:center;
 .pp{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.pp span{flex:1}.pp button:not(.av){padding-inline:12px;font-size:14px}
 .op{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.op div{display:flex;gap:8px}
 input[type=checkbox]{width:26px;height:26px;accent-color:var(--ink)}
-#msg{pointer-events:none;position:fixed;inset:12px 12px auto;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:16px 16px;border-radius:10px;z-index:9}
+#msg{pointer-events:none;position:fixed;inset:auto 12px 24px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);padding:16px 16px;border-radius:10px;z-index:9}
 b{font-weight:500}.r .pen{text-decoration:underline 2px var(--link);text-underline-offset:.32em;text-decoration-skip-ink:none}.r .pen.ok{text-decoration-color:var(--line)}
 button{transition:background-color 140ms,color 140ms,transform 140ms cubic-bezier(.22,1,.36,1)}button:active{transform:scale(.98)}
 @media(hover:hover){button:not(.main,.li,.er,.av,[data-o],[aria-pressed=true]):hover{background:var(--line)}#eye button:hover,.tabs button:hover,.srt button:hover,#open:hover{background:none!important}}
@@ -122,6 +122,10 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
 #books{align-items:start}#deskL{margin-top:40px}#fl{margin-top:12px}#fl summary{justify-content:flex-start;gap:8px;border-bottom:1px solid var(--line)}#fl summary b{color:var(--ink);font-weight:700}#fl summary::after{margin-left:auto}
 .fr{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border-radius:0;padding:8px 0}.fr span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fr small{flex:none}.fr .dt{width:88px;text-align:right}
 @media(hover:hover){.fr:hover span{text-decoration:underline;text-underline-offset:4px}.fr:hover,#wC:hover{background:none!important}}
+#other{position:fixed;inset:0;z-index:20;max-width:none;background:var(--bg);overflow:auto;padding-block:24vh 48px}#other>*{display:block;width:min(360px,100%);margin-inline:auto}#other>button{width:auto;margin-left:max(0px,calc(50% - 180px))}#other h1{font:700 24px/1.4 var(--read)}#other p{margin-block:8px 24px;color:var(--dim)}
+#shF{display:flex;align-items:center;gap:12px;padding-top:12px}#shF select{width:auto;max-width:60%;font-size:14px}#shF small{flex:1}
+.lk{padding:16px 0;border-bottom:1px solid var(--line)}.lk>b{display:block}.lk .two button{flex:none}#tLink small{color:var(--ink)}#ask p{font-size:14px}
+.gs .bare{font-size:13px;padding:4px 8px;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
 /* ---- PC 폭 세 칸 */
 #sideL,#sideR{display:none}
 @media(min-width:1100px){
@@ -136,7 +140,7 @@ textarea,input[type=text]{font:inherit;color:inherit;width:100%;min-height:44px;
  #noteL .nt{margin-inline:-20px;padding:16px 20px;cursor:pointer}#noteL .nt.now{background:var(--soft);box-shadow:inset 3px 0 var(--link);cursor:auto}.now button:not(.q,.bare),.now [data-rf] textarea{background:var(--bg)}
  #row{position:absolute;inset:0;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;padding:4px 20px 20px;animation:none;overflow:auto}#rowL{max-height:none;overflow:visible;flex:none;margin-inline:-20px;padding-inline:20px}#row.has .chips{flex-wrap:wrap;margin-inline:0;padding-inline:0}
  #walk{left:var(--sl);right:var(--sr);max-width:520px;border:1px solid var(--line);border-radius:12px;bottom:16px;padding:4px 12px}
- #read:not([hidden])~#msg{inset:auto var(--sr) 88px var(--sl)}
+ #read:not([hidden])~#msg{left:var(--sl);right:var(--sr)}#row footer button,#noteL footer button{white-space:nowrap;padding-inline:4px}
  .now{position:relative}.now .q{padding-right:0}.now .xl{position:absolute;top:4px;right:12px;font-size:13px;background:none!important;color:var(--dim);text-decoration:underline;text-underline-offset:4px}.now .xl:hover{color:var(--ink)}#sideR .full footer button{flex:1}
  dialog{margin:auto;border-radius:16px}
 }
