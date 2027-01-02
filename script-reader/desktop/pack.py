@@ -2,10 +2,14 @@
 """회사 PC로 옮길 zip 하나를 만든다. img/ 가 있으면 함께 넣는다.
   python3 script-reader/desktop/pack.py"""
 import os
+import re
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-APP, OUT, TOP = os.path.dirname(HERE), os.path.join(HERE, 'dist', '대본리더.zip'), '대본리더/'
+APP, TOP = os.path.dirname(HERE), '대본리더/'
+with open(os.path.join(APP, 'index.html'), encoding='utf-8') as f:
+    VER = re.search(r'대본 리더 (\d+(?:\.\d+)+)', f.read()).group(1)
+OUT = os.path.join(HERE, 'dist', '대본리더_v%s.zip' % VER)
 
 
 def main():

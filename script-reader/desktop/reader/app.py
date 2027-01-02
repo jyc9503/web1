@@ -8,9 +8,10 @@ import time
 
 from . import browser, files
 from .desk import Desk
-from .server import PORT, Server, sign
+from .server import PORT, Server, build, sign
 
 BUSY = '다른 프로그램이 대본 리더의 자리(포트 %d)를 쓰고 있습니다.\nPC를 다시 켠 뒤 실행하세요. 계속되면 담당자에게 이 문구를 보여 주세요.'
+OTHER = '다른 버전의 대본 리더가 켜져 있습니다.\n열려 있는 대본 리더 창을 닫고 다시 실행하세요.'
 
 
 def home_dir():
@@ -27,7 +28,7 @@ def ask_running(home, port):
             token = json.load(f)['token']
         n = secrets.token_urlsafe(24)
         c = http.client.HTTPConnection('127.0.0.1', port, timeout=5)
-        c.request('POST', '/open', headers={'X-Nonce': n, 'X-Sign': sign(token, 'open' + n)})
+        c.request('POST', '/open', headers={'X-Nonce': n, 'X-Build': build(), 'X-Sign': sign(token, 'open' + n)})
         r = json.loads(c.getresponse().read(10000))
         c.close()
         return r if secrets.compare_digest(r['sign'], sign(token, 'ok' + n)) else None
@@ -38,19 +39,26 @@ def ask_running(home, port):
 def main(alert, home=None, port=PORT, show=browser.show, **stay):
     home = home or home_dir()
     desk = Desk(home)
-    for _ in range(4):   # 막 꺼지거나 막 켜지는 중일 수 있다
+    old, miss = False, 0
+    for _ in range(28):   # 막 꺼지거나 막 켜지는 중일 수 있다. 1.1 까지는 창을 닫고도 20초쯤 남아 있다
         try:
             server = Server(desk, port)
             break
         except OSError:
             r = ask_running(home, port)
-            if r:
+            miss = 0 if r else miss + 1
+            old = bool(r) and r.get('build') != build()   # 1.1 까지는 build 를 보내지 않는다
+            if old and r['live']:
+                return alert(OTHER)
+            if r and not old:
                 if not (r['live'] and browser.focus()):
                     show(r['url'], home, desk)
                 return
+            if miss > 3:
+                return alert(BUSY % port)
             time.sleep(1)
     else:
-        return alert(BUSY % port)
+        return alert(OTHER)
     run = os.path.join(home, 'run.json')
     files.replace(run, json.dumps({'token': server.token}).encode())
     if os.name != 'nt':
@@ -61,5 +69,5 @@ def main(alert, home=None, port=PORT, show=browser.show, **stay):
     desk.stay(**stay)
     with desk.git().lock if desk.repo else threading.Lock():   # 받거나 올리는 중이면 끝날 때까지 기다린다
         server.shutdown()
+        os.unlink(run)   # 자리를 내준 뒤에 지우면 이어 켜진 앱의 것을 지울 수 있다
         server.server_close()
-        os.unlink(run)

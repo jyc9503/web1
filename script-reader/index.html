@@ -179,6 +179,7 @@ dialog:focus,dialog:focus-visible{outline:0}#remap small{margin-left:auto;paddin
 #read:not([hidden])~#view{box-shadow:0 -6px 24px #0003}
 .nh [data-team]{margin-left:auto}.ed{margin-left:auto;display:flex;flex:none}.sx+.ed{margin-left:0}.ed .bare{font-size:13px;padding:0 8px;min-height:44px;margin-block:-10px;color:var(--dim)}.ed .bare:last-child{margin-right:-8px}
 .cm i.pv{color:#fff}.cm.ok i.pv{background:var(--line);color:var(--dim)}
+#ver{margin-top:20px}
 </style></head><body>
 <input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden><input type="file" id="opin" accept=".json,.txt,application/json,text/plain" multiple hidden><input type="file" id="bak" hidden>
 <main id="other" class="w" hidden><h1>다른 창에서 열려 있습니다</h1><p>여기서 사용하면 다른 창은 잠깁니다. 남긴 의견은 그대로 이어집니다.</p><button class="main" id="otherY">여기서 사용하기</button></main>
@@ -241,7 +242,7 @@ dialog:focus,dialog:focus-visible{outline:0}#remap small{margin-left:auto;paddin
  <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
  <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
  <section id="tApp"><h3>앱</h3><button class="li go" id="tView">보기 설정</button><button class="li go" id="tFace">캐릭터 얼굴</button><button class="li go" id="tDel">대본 삭제</button></section>
- <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section></dialog>
+ <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section><p id="ver"><small>대본 리더 1.1.1</small></p></dialog>
 <dialog id="link"><header><h2>의견을 대본에 연결</h2><button data-x>닫기</button></header><p><small>파일 이름이 다르면 의견이 저절로 붙지 않습니다. 어느 대본의 의견인지 골라 주세요.</small></p><div id="linkL"></div></dialog>
 <dialog id="odd"><header><h2>이 대본이 맞나요?</h2></header><p id="oddN"></p><div class="acts"><button data-x>취소</button><button class="main" id="oddY">연결</button></div></dialog>
 <dialog id="ask"><header><h2>의견을 지울까요?</h2></header><p id="askN"></p><div class="acts"><button data-x>취소</button><button class="main" id="askY">지우기</button></div></dialog>
@@ -1073,7 +1074,7 @@ const unlink=async d=>{if(held!==d)return;clearTimeout(d.t);if(d.full)home();els
 $('opin').onchange=async e=>{const L=[...e.target.files];e.target.value='';if(!L.length)return;if(await take(L.map(f=>[f.name.normalize('NFC'),()=>f.text()])))$('team').close()};
 $('pasteY').onclick=async()=>{const t=$('pasteT').value.trim();if(t&&await take([['붙여 넣은 내용',async()=>t]])){$('pasteT').value='';$('team').close()}};
 const drawTeam=()=>{const D=!!window.desk&&!!root,n=bk&&items.length?shown().length:0;$('teamH').textContent=bk?'의견 공유':'더보기';$('tSend').hidden=D;$('tAll').hidden=!D;$('tGet').firstChild.textContent=D?'폰에서 보낸 의견 받기':'의견 받기';$('tName').querySelector('small').textContent=me()||'정하지 않음';$('tCopy').hidden=!bk||!th().length;$('expo').textContent=`${n}개 복사`;$('expo').disabled=!n;$('fmt').value=opt.fmt;const X=loose().reduce((s,g)=>s+g.count,0);$('tLink').hidden=!X;$('tLink').querySelector('small').textContent=X||'';
- $('tDesk').hidden=!window.desk||!!bk;$('tApp').hidden=!!bk;$('tDel').hidden=!mineBooks().length;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=!!bk};
+ $('tDesk').hidden=!window.desk||!!bk;$('tApp').hidden=!!bk;$('tDel').hidden=!mineBooks().length;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=$('ver').hidden=!!bk};
 const openTeam=()=>{drawTeam();$('team').showModal();$('team').scrollTop=0};
 document.querySelectorAll('[data-team]').forEach(b=>b.onclick=openTeam);
 $('tSend').onclick=()=>{$('team').close();sendMine()};$('tGet').onclick=()=>$('opin').click();$('tName').onclick=async()=>{await askName(true);drawTeam()};

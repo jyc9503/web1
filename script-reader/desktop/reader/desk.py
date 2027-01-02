@@ -117,6 +117,8 @@ class Desk:
             self.streams = {k: v for k, v in self.streams.items() if v != w}
         return True
 
+    quit = False
+
     def live(self):
         return bool(self.streams)
 
@@ -141,7 +143,7 @@ class Desk:
                     ever, self.ticks = True, 0
                     continue
                 self.ticks += 1
-                if self.ticks >= (closed if self.left else lost if ever else first):
+                if self.quit or self.ticks >= (closed if self.left else lost if ever else first):
                     self.closed = True
                     self.cv.notify_all()
                     return

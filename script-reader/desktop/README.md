@@ -3,7 +3,7 @@
 ## 처음 한 번
 
 1. **파이썬 확인:** 시작 메뉴에서 `Python`을 찾습니다. 3.9 이상이면 됩니다. 없으면 회사에서 권하는 방법으로 설치하세요. 다른 설치물은 없습니다.
-2. `대본리더.zip`을 **압축 풀고**, 폴더째 편한 곳에 둡니다. git 대본 폴더 안에는 두지 마세요.
+2. `대본리더_v숫자.zip`을 **압축 풀고**, 폴더째 편한 곳에 둡니다. git 대본 폴더 안에는 두지 마세요. 새 버전은 이전 폴더를 지우고 그 자리에 푸세요. 설정과 의견은 다른 곳에 있어 그대로 남습니다.
 3. `대본 리더.pyw`를 더블클릭합니다.
 4. 내 이름을 적고 **대본 폴더**를 고릅니다. 시나리오 팀 git 브랜치를 받아 둔 폴더 안에서 엑셀이 들어 있는 폴더입니다.
 
@@ -32,7 +32,7 @@
 ## 개발자용
 
 ```
-python3 script-reader/desktop/pack.py                          # dist/대본리더.zip 만들기 (먼저 build.py)
+python3 script-reader/desktop/pack.py                          # dist/대본리더_v숫자.zip 만들기 (먼저 build.py)
 python3 -m unittest discover -s script-reader/desktop/test     # 시험
 node script-reader/desktop/test/app.js                         # 실제 앱 확인 (Playwright, 리눅스·맥)
 ```

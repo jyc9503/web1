@@ -129,6 +129,21 @@ class AppTest(Base):
         self.assertFalse(t.is_alive())
         self.assertFalse(os.path.exists(os.path.join(self.home, 'run.json')))
 
+    def test_other_version(self):
+        from unittest import mock
+        port = self.port()
+        with mock.patch('reader.server.build', return_value='old'):
+            t, a, _ = self.start(port)
+        with mock.patch('reader.desk.Desk.live', return_value=True):   # 창이 열려 있으면 알리기만 한다
+            t2, b, notes = self.start(port)
+            t2.join(10)
+            self.assertEqual((b, notes), ([], [app.OTHER]))
+        t3, c, notes = self.start(port, first=2)                       # 창이 닫혀 있으면 자리를 넘겨받는다
+        t.join(5)
+        self.assertFalse(t.is_alive())
+        self.assertEqual((len(c), notes), (1, []))
+        t3.join(20)
+
     def test_port_taken(self):
         import socket
         with socket.socket() as s:

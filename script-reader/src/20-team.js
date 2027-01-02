@@ -116,7 +116,7 @@ const unlink=async d=>{if(held!==d)return;clearTimeout(d.t);if(d.full)home();els
 $('opin').onchange=async e=>{const L=[...e.target.files];e.target.value='';if(!L.length)return;if(await take(L.map(f=>[f.name.normalize('NFC'),()=>f.text()])))$('team').close()};
 $('pasteY').onclick=async()=>{const t=$('pasteT').value.trim();if(t&&await take([['붙여 넣은 내용',async()=>t]])){$('pasteT').value='';$('team').close()}};
 const drawTeam=()=>{const D=!!window.desk&&!!root,n=bk&&items.length?shown().length:0;$('teamH').textContent=bk?'의견 공유':'더보기';$('tSend').hidden=D;$('tAll').hidden=!D;$('tGet').firstChild.textContent=D?'폰에서 보낸 의견 받기':'의견 받기';$('tName').querySelector('small').textContent=me()||'정하지 않음';$('tCopy').hidden=!bk||!th().length;$('expo').textContent=`${n}개 복사`;$('expo').disabled=!n;$('fmt').value=opt.fmt;const X=loose().reduce((s,g)=>s+g.count,0);$('tLink').hidden=!X;$('tLink').querySelector('small').textContent=X||'';
- $('tDesk').hidden=!window.desk||!!bk;$('tApp').hidden=!!bk;$('tDel').hidden=!mineBooks().length;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=!!bk};
+ $('tDesk').hidden=!window.desk||!!bk;$('tApp').hidden=!!bk;$('tDel').hidden=!mineBooks().length;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=$('ver').hidden=!!bk};
 const openTeam=()=>{drawTeam();$('team').showModal();$('team').scrollTop=0};
 document.querySelectorAll('[data-team]').forEach(b=>b.onclick=openTeam);
 $('tSend').onclick=()=>{$('team').close();sendMine()};$('tGet').onclick=()=>$('opin').click();$('tName').onclick=async()=>{await askName(true);drawTeam()};

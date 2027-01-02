@@ -29,6 +29,12 @@ def web_dir():
     return p if os.path.isdir(p) else os.path.dirname(os.path.dirname(HERE))
 
 
+def build(web=None):
+    """화면 파일이 같은 버전인지 가리는 짧은 값."""
+    with open(os.path.join(web or web_dir(), 'index.html'), 'rb') as f:
+        return hashlib.sha256(f.read()).hexdigest()[:16]
+
+
 def sign(token, what):
     return hmac.new(token.encode(), what.encode(), hashlib.sha256).hexdigest()
 
@@ -42,6 +48,7 @@ class Server(ThreadingHTTPServer):
         self.keys, self.lock = {}, threading.Lock()
         super().__init__(('127.0.0.1', port), Handler)
         self.port = self.server_address[1]
+        self.build = build(self.web)   # 켤 때의 화면. 켜 둔 채 파일을 덮어쓰면 달라진다
         self.origin = 'http://127.0.0.1:%d' % self.port
 
     def server_bind(self):
@@ -152,7 +159,9 @@ class Handler(BaseHTTPRequestHandler):
             n = h.get('X-Nonce') or ''
             if 'Origin' in h or not 16 <= len(n) <= 100 or not self.same(h.get('X-Sign'), sign(s.token, 'open' + n)):
                 return self.deny()
-            return self.json({'sign': sign(s.token, 'ok' + n), 'url': s.new_url(), 'live': s.desk.live()})
+            if h.get('X-Build') not in (None, s.build) and not s.desk.live():
+                s.desk.quit = True   # 창이 닫힌 이전 버전은 새 버전에 자리를 내준다
+            return self.json({'sign': sign(s.token, 'ok' + n), 'url': s.new_url(), 'live': s.desk.live(), 'build': s.build})
         if (h.get('Origin') != s.origin or h.get('Sec-Fetch-Site', 'same-origin') != 'same-origin' or not self.same(h.get('X-Desk'), s.token)
                 or h.get('Content-Type') != 'application/json' or not self.path.startswith('/api/')):
             return self.deny()
