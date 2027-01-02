@@ -2,12 +2,13 @@
 import hashlib
 import json
 import os
+import secrets
 import subprocess
 import sys
 import threading
 import time
 
-from . import excel, files, git
+from . import excel, files, git, update
 from .files import DeskError, NOTES
 from .run import run
 
@@ -29,7 +30,8 @@ class Desk:
                     'list': lambda a: files.scan(self.need()), 'read': lambda a: files.read_script(self.need(), a['path']),
                     'people': lambda a: self.people(), 'writeMine': lambda a: self.write(a['name'], a['text']),
                     'git': lambda a: self.git().status(self.opt.get('me')), 'pull': lambda a: self.git().pull(), 'push': lambda a: self.git().push(self.opt.get('me')),
-                    'openRow': lambda a: excel.open_row(self.need(), a['path'], a['sheet'], a['row']), 'bye': lambda a: self.bye(str(a['w']))}
+                    'openRow': lambda a: excel.open_row(self.need(), a['path'], a['sheet'], a['row']), 'bye': lambda a: self.bye(str(a['w'])),
+                    'checkUpdate': lambda a: update.check(), 'update': lambda a: self.renew()}
 
     def save(self, **k):
         self.opt.update(k)
@@ -117,7 +119,13 @@ class Desk:
             self.streams = {k: v for k, v in self.streams.items() if v != w}
         return True
 
-    quit = False
+    quit, next = False, None
+
+    def renew(self):
+        """새 버전을 넣고 다시 켠다. 열린 창은 돌려준 열쇠로 새 앱에 이어진다."""
+        v = update.apply()
+        self.next = secrets.token_urlsafe(24)
+        return {'version': v, 'key': self.next}
 
     def live(self):
         return bool(self.streams)
@@ -139,6 +147,10 @@ class Desk:
         while True:
             time.sleep(1)
             with self.cv:
+                if self.next:
+                    self.closed = True
+                    self.cv.notify_all()
+                    return
                 if self.streams:
                     ever, self.ticks = True, 0
                     continue

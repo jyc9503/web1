@@ -167,7 +167,14 @@ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>b.dataset.g==='pu
 const useRoot=async()=>{files=null;git=null;ready=false;wrote='';if(!bk)drawHome();await pullPeople();await listFiles();if(!bk)drawHome();readGit();writeSoon()};
 const pickRoot=async()=>{let r;try{r=await desk.pickRoot()}catch(x){return say(x?.message||'폴더를 열지 못했습니다')}if(!r)return;root=r;await useRoot();if(!me())askName()};
 $('deskP').onclick=()=>pickRoot();
-const startDesk=async()=>{if(!window.desk)return;try{root=await desk.root()}catch{}drawHome();if(root)await useRoot();let t;desk.onChange(()=>{clearTimeout(t);t=setTimeout(async()=>{if(!root||busy||!Gate.mine())return;await pullPeople();await listFiles();gitSoon()},300)})};
+// ---- PC: 앱 업데이트. 열려 있는 창은 새로 켜진 앱에 저절로 이어진다
+const nextV=async ask=>{if(!window.desk?.checkUpdate)return;let r;try{r=await desk.checkUpdate()}catch(x){if(ask)say(x.message);return}$('verB').hidden=!r.on;$('newV').hidden=!r.version;if(r.version)$('newV').querySelector('span').textContent=`새 버전 ${r.version}이 나왔습니다`;if(ask){if(r.version)$('team').close();else say('최신 버전입니다')}};
+$('verB').onclick=()=>nextV(true);
+$('newV').querySelector('button').onclick=async e=>{const b=e.target;b.disabled=true;b.textContent='받는 중';try{seal();await flush();const r=await desk.update();b.textContent='다시 켜는 중';try{sessionStorage.setItem('sr-new',r.version)}catch{}
+ // 새 앱이 켜지면 예전 쿠키를 거절한다(403). 그때 받은 열쇠로 들어간다
+ for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,500));let c=0;try{c=(await fetch('/icon.png',{cache:'no-store'})).status}catch{}if(c===403)return location.replace('/?k='+encodeURIComponent(r.key))}
+ say('업데이트했습니다. 창을 닫고 대본 리더를 다시 실행하세요')}catch(x){say(x?.message||'업데이트하지 못했습니다');b.disabled=false;b.textContent='업데이트'}};
+const startDesk=async()=>{if(!window.desk)return;try{const v=sessionStorage.getItem('sr-new');sessionStorage.removeItem('sr-new');if(v)say(`${v}으로 업데이트했습니다`)}catch{}nextV();try{root=await desk.root()}catch{}drawHome();if(root)await useRoot();let t;desk.onChange(()=>{clearTimeout(t);t=setTimeout(async()=>{if(!root||busy||!Gate.mine())return;await pullPeople();await listFiles();gitSoon()},300)})};
 // ---- PC 폭: 왼쪽 목차, 가운데 본문, 오른쪽 의견. 창에 있던 내용을 옆 칸으로 옮긴다
 const wide=matchMedia('(min-width:1100px)');
 const dock=()=>{const w=wide.matches;for(const d of['toc','note'])if($(d).open)$(d).close();if(bk&&!$('read').hidden)unsel();(w?$('sideL'):$('toc')).append($('tocB'));(w?$('sideR'):$('note')).append($('noteB'));(w?$('sideR'):document.body).append($('row'));if(bk&&!$('read').hidden){if(w){drawNotes();toc()}else cur='';paintWalk()}};

@@ -1,0 +1,69 @@
+{
+ "version": "1.2.0",
+ "files": {
+  "사용법.md": {
+   "src": "desktop/README.md",
+   "sha256": "7c4928b81ecdaaa81114609242fe23ac2726b9b7cfed0c05f57c82d01f25060c"
+  },
+  "reader/__init__.py": {
+   "src": "desktop/reader/__init__.py",
+   "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reader/app.py": {
+   "src": "desktop/reader/app.py",
+   "sha256": "6ae5795f3b666d9ea8d8564953801277dc89acc51a4ad29134726ac5c9887520"
+  },
+  "reader/browser.py": {
+   "src": "desktop/reader/browser.py",
+   "sha256": "04c787a18f295c674e35e43bef833a8759362f4a8631dc71064952ca96952487"
+  },
+  "reader/desk.js": {
+   "src": "desktop/reader/desk.js",
+   "sha256": "1c4ce3cca09f8cb70560627457315417996fecf3ad7e6b794321a501c185974c"
+  },
+  "reader/desk.py": {
+   "src": "desktop/reader/desk.py",
+   "sha256": "7f5d0830876e21881320cd2abe8f22555ef6e29fd290f1147dafa82f6a921314"
+  },
+  "reader/excel.py": {
+   "src": "desktop/reader/excel.py",
+   "sha256": "631b5916c3a7edfb404233a4ed9e1688b0f254b7391b4c737428cba4fc666903"
+  },
+  "reader/files.py": {
+   "src": "desktop/reader/files.py",
+   "sha256": "6ae8cefff6ff0e787a91a801207db767b568dac6df5d256cbef6a8a6c88c0c0d"
+  },
+  "reader/git.py": {
+   "src": "desktop/reader/git.py",
+   "sha256": "4f44d835d0a094a28e6da33ecc04d93363dd332816426d6228c11768bbd59190"
+  },
+  "reader/icon.png": {
+   "src": "desktop/reader/icon.png",
+   "sha256": "4e9098d3a423fe60c893acac9dd27a4aa49de61ab95b11593726be2547c42138"
+  },
+  "reader/pick.py": {
+   "src": "desktop/reader/pick.py",
+   "sha256": "57320feb0dfc5e6de8b496549011d796b4e19da05a1302ce1618db094f6a22f8"
+  },
+  "reader/run.py": {
+   "src": "desktop/reader/run.py",
+   "sha256": "987acd271b04b717cc7864dc3190236a855c7c5b3ee19362a2955d00f7653155"
+  },
+  "reader/server.py": {
+   "src": "desktop/reader/server.py",
+   "sha256": "89df52fedea2b85aff6286ccec537d1518ca5aa2a5a65be1005e3ea27d7b8c15"
+  },
+  "reader/update.py": {
+   "src": "desktop/reader/update.py",
+   "sha256": "7aef62de1cac2c89db0eeb5ee1b28b324994d9faa0543ac9f21197dc076e8d71"
+  },
+  "reader/web/index.html": {
+   "src": "index.html",
+   "sha256": "3e040ef6dc70aee81228717dfe7c63c9335237be20cbb7ae73304ab1e07fea9a"
+  },
+  "대본 리더.pyw": {
+   "src": "desktop/대본 리더.pyw",
+   "sha256": "8a55f9a56570c615dee3c9edd83ed9ccd4acbdbc319cc7992770e3e673a1abbc"
+  }
+ }
+}

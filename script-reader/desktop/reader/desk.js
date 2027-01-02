@@ -7,7 +7,7 @@ const J=(n,a)=>call(n,a).then(r=>r.json());
 const pick=async()=>{const r=await J('pickRoot');if(r!==false)return r;   // 폴더 선택 창을 띄울 수 없는 파이썬
  const p=prompt('대본 폴더 주소를 붙여 넣으세요');return p?J('setRoot',{path:p}):null};
 window.desk=Object.freeze({root:()=>J('root'),pickRoot:pick,list:()=>J('list'),read:path=>call('read',{path}).then(r=>r.arrayBuffer()),people:()=>J('people'),
- writeMine:(name,text)=>J('writeMine',{name,text}),git:()=>J('git'),pull:()=>J('pull'),push:()=>J('push'),openRow:(path,sheet,row)=>J('openRow',{path,sheet,row}),onChange:f=>{cbs.push(f)}});
+ writeMine:(name,text)=>J('writeMine',{name,text}),git:()=>J('git'),pull:()=>J('pull'),push:()=>J('push'),openRow:(path,sheet,row)=>J('openRow',{path,sheet,row}),checkUpdate:()=>J('checkUpdate'),update:()=>J('update'),onChange:f=>{cbs.push(f)}});
 // 이 연결이 살아 있는 동안 앱이 켜져 있다. 폴더가 바뀌면 한 줄이 온다
 (async()=>{for(let wait=500;;wait=Math.min(wait*2,10000)){try{const r=await post('events',{w:W});if(r.status===403)return;const d=r.body.pipeThrough(new TextDecoderStream).getReader();wait=500;
  for(;;){const{done,value}=await d.read();if(done)break;if(value.includes('change'))cbs.forEach(f=>{try{f()}catch(e){console.error(e)}})}}catch{}await new Promise(r=>setTimeout(r,wait))}})();
