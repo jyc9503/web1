@@ -30,7 +30,7 @@ test('폰: 열기, 목차, 읽기, 의견, 답글, 처리, 보내고 받기, 새
  if(await p.locator('#read').isVisible())await p.click('#back');await p.click('#bMore');await L.give(p,()=>p.click('#bUp'),L.book('시험 대본_수정.xlsx',edited()));await p.locator('#chg').waitFor();A.equal(await p.locator('#chgL [data-j]').count(),3);await has(p.locator('#chgL'),/끼워 넣은 줄[\s\S]*완전히 새로 쓴 문장/);await L.closeAll(p);
  await p.click('#bN2');await all(p);await has(of(p,'폰에서 남긴'),/1화에서 지어낸 2번째/);await has(of(p,'둘째 메모'),/완전히 새로 쓴 문장/);await L.closeAll(p);
  // 대본을 지웠다 다시 넣어도 의견이 돌아온다
- if(await p.locator('#read').isVisible())await p.click('#back');await p.click('#bMore');await p.click('#bDel');await p.click('#delY');await p.locator('#home').waitFor();await L.addBook(p,L.book(FILE,edited()));await p.click('#bN2');await all(p);A.equal(await notes(p).count(),2);await L.closeAll(p);
+ if(await p.locator('#read').isVisible())await p.click('#back');await p.click('#bHome');await p.locator('#home [data-team]').click();await p.click('#tDel');await p.locator('#tidyL [data-d]').first().click();await p.click('#delY');await p.locator('#del').waitFor({state:'hidden'});await L.closeAll(p);await L.addBook(p,L.book(FILE,edited()));await p.click('#bN2');await all(p);A.equal(await notes(p).count(),2);await L.closeAll(p);
  // 백업 -> 빈 폰에서 복원
  if(await p.locator('#read').isVisible())await p.click('#back');await p.click('#bHome');await p.locator('#home [data-team]').click();const bak=await L.save(p,()=>p.click('#tSave')),r=await L.phone();await r.locator('#home [data-team]').click();await L.give(r,()=>r.click('#tLoad'),bak);await r.locator('#books [data-o="시험 대본.xlsx"]').click();await r.click('#bN2');await all(r);await has(of(r,'폰에서 남긴'),/반영함[\s\S]*답글 1/);
  // 뒤로 가기는 앱 안에서 한 화면씩
@@ -58,7 +58,7 @@ test('PC: 폰 의견 받기, 올리기, 답글과 처리, 엑셀 새 버전, 작
  // 모두의 의견을 폰으로
  await L.openScript(g,'시험 대본');await L.closeAll(g);await g.click('#bGo');await share(g);const every=await L.save(g,()=>g.click('#tAll'));A.match(await take(p,every),/나래/);await openNotes(p);await all(p);await has(of(p,'폰에서 남긴'),/반영함[\s\S]*답글 1/);await has(p.locator('#noteL'),/작가의 메모/);clean(p,g,n)});
 
-require('./safe')(test);require('./link')(test);require('./form')(test);
+require('./safe')(test);require('./link')(test);require('./form')(test);require('./view')(test);
 (async()=>{const t0=Date.now();let bad=0,run=0;const stop=setTimeout(()=>{console.log('FAIL 5분을 넘겨 멈춤');L.done().finally(()=>process.exit(1))},3e5);
  for(const[n,f]of T){if(only&&!n.includes(only))continue;run++;const t=Date.now();try{await f();console.log(`  ok ${n} (${((Date.now()-t)/1000).toFixed(1)}초)`)}catch(e){bad++;console.log('FAIL',n,'\n',e.stack)}}
  clearTimeout(stop);await L.done();console.log(`${run-bad}/${run} 통과, ${((Date.now()-t0)/1000).toFixed(1)}초`);process.exit(bad||!run?1:0)})();

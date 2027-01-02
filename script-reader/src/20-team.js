@@ -8,7 +8,6 @@ const ini=n=>{const all=[...new Set([...th().map(T=>T.by),...th().flatMap(T=>T.r
 // 사람마다 다른 색. 겹치지 않게 이름 순서로 나눈다
 const HUE=[215,160,28,285,340,95],tone=n=>{const L=names().filter(x=>x!==me()),i=L.indexOf(n);return HUE[(i<0?L.length:i)%6]};
 const face=(n,c='')=>`<i class="pv${c}" style="--h:${tone(n)}" aria-hidden="true">${esc(ini(n||'나'))}</i>`;
-const dots=A=>{const m=new Map;for(const T of A)if(!T.mine)m.set(T.by,(m.get(T.by)??true)&&fin(T));if(!m.size)return'';const L=[...m].sort((a,b)=>a[1]-b[1]),s=L.slice(0,3);return`\u00a0<span class="pvs" role="img" aria-label="${esc(L.map(x=>x[0]).join(', '))}의 의견${L.every(x=>x[1])?', 처리함':''}">${s.map(([n,f])=>face(n,f?' ok':'')).join('')}${L.length>3?`<small>+${L.length-3}</small>`:''}</span>`};
 const day=t=>{const d=new Date(t||0),n=new Date;return t?`${n-d>15e9?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일`:''};
 // 대본마다 처리할 의견 수. 열지 않은 대본도, 다른 시트의 것도 센다
 const waiting=()=>{const C=Share.core,P=[C.mine(),...C.others().values()],S=new Map,G=new Map,W=new Map;for(const p of P)for(const[k,g]of p.gone)if(!G.get(k))G.set(k,g.to||'');
@@ -20,14 +19,14 @@ const canXl=()=>!!window.desk&&!!bk?.path,memoOf=T=>`${T.tags.map(t=>`<b>${esc(t
 const brief=T=>`${face(T.by)}<span>${memoOf(T)}</span>${T.replies.length?`<small>답글 ${T.replies.length}</small>`:''}`;
 const openR=new Set,draft=new Map;
 // full: 답글과 처리 단추를 모두 편 카드, plain: 읽기만 하는 카드(PC 목록), 나머지는 폰 목록
-const card=(T,o)=>{const x=txt(T),R=T.replies,open=openR.has(T.id),more=o.full||o.open||open,who=T.mine?'나':T.by,st=T.st?`<span class="sx${T.st==='hold'?' hold':''}">${STN[T.st]}</span>`:'',
-  rp=R.map(r=>`<div class="rp">${face(r.by)}<div><small>${esc(r.mine?'나':r.by)} · ${day(r.at)}</small><p>${esc(r.text)}</p></div>${r.mine?`<button class="bare" data-a="unrep" data-r="${esc(r.id)}" aria-label="내 답글 지우기">지우기</button>`:''}</div>`).join(''),
+const card=(T,o)=>{const x=txt(T),R=T.replies,open=openR.has(T.id),more=o.full||o.open||open,who=T.by||'나',st=T.st?`<span class="sx${T.st==='hold'?' hold':''}">${STN[T.st]}</span>`:'',
+  rp=R.map(r=>`<div class="rp">${face(r.by)}<div><small>${esc(r.by||'나')} · ${day(r.at)}</small><p>${esc(r.text)}</p></div>${r.mine?`<button class="bare" data-a="unrep" data-r="${esc(r.id)}" aria-label="내 답글 지우기">지우기</button>`:''}</div>`).join(''),
   form=`<div data-rf><textarea rows="1" placeholder="답글" aria-label="${esc(who)}의 의견에 답글">${esc(draft.get(T.id)||'')}</textarea><button data-a="send">남기기</button></div>`,
-  btn=(v,l)=>`<button data-a="st" data-v="${v}">${l}</button>`,del=T.lost&&T.mine&&!o.plain?`<button data-a="drop">지우기</button>`:'';
+  btn=(v,l)=>`<button data-a="st" data-v="${v}">${l}</button>`,own=T.i>=0&&at(T.i).some(x=>x.mine),wr=o.full&&T.i>=0&&(T.mine||!own)?`<button class="bare" data-a="edit">${T.mine?'수정':'내 의견 쓰기'}</button>`:'',del=wr+(T.mine&&!o.plain?`<button class="bare" data-a="drop">지우기</button>`:'');
  return`<article class="nt${o.now?' now':''}${o.full?' full':''}" data-id="${esc(T.id)}">${o.quote?`<button class="q" ${T.i<0&&!wide.matches?'disabled':'data-a="go"'}><small>${esc(where(T))}${x.n?' · '+esc(x.n):''}</small><span>${esc(x.t)}</span></button>${o.full&&canXl()&&T.i>=0?'<button class="bare xl" data-a="xl">엑셀에서 열기</button>':''}`:''}
- <div class="who">${face(T.by)}<b>${esc(who)}</b><small>${day(T.at)}</small>${st}</div><p class="bd">${memoOf(T)}</p>${more?rp:''}${o.plain?(R.length?`<small class="rc">답글 ${R.length}</small>`:''):o.full?
- `<footer>${T.st?'':btn('applied','반영함')+btn('hold','보류')+btn('declined','반영 안 함')}${T.st==='hold'?btn('applied','반영함')+btn('declined','반영 안 함'):''}${T.st?btn('','되돌리기'):''}${del}</footer>${T.st&&T.stBy&&T.stBy!==me()?`<small class="rc">${esc(T.stBy)} · ${day(T.stAt)}에 ${STN[T.st]}</small>`:''}${form}`:
- `<footer><select data-a="sel" aria-label="처리 상태">${[['','처리 전'],...Object.entries(STN)].map(([v,l])=>`<option value="${v}"${v===T.st?' selected':''}>${l}</option>`).join('')}</select><button data-a="rep" aria-expanded="${open}">답글${R.length?' '+R.length:''}</button>${del}</footer>${open?form:''}`}</article>`};
+ <div class="who">${face(T.by)}<b>${esc(who)}</b><small>${day(T.at)}</small>${st}${del?`<span class="ed">${del}</span>`:''}</div><p class="bd">${memoOf(T)}</p>${more?rp:''}${o.plain?(R.length?`<small class="rc">답글 ${R.length}</small>`:''):o.full?
+ `<footer>${T.st?'':btn('applied','반영함')+btn('hold','보류')+btn('declined','반영 안 함')}${T.st==='hold'?btn('applied','반영함')+btn('declined','반영 안 함'):''}${T.st?btn('','되돌리기'):''}</footer>${T.st&&T.stBy&&T.stBy!==me()?`<small class="rc">${esc(T.stBy)} · ${day(T.stAt)}에 ${STN[T.st]}</small>`:''}${form}`:
+ `<footer><select data-a="sel" aria-label="처리 상태">${[['','처리 전'],...Object.entries(STN)].map(([v,l])=>`<option value="${v}"${v===T.st?' selected':''}>${l}</option>`).join('')}</select><button data-a="rep" aria-expanded="${open}">답글${R.length?' '+R.length:''}</button></footer>${open?form:''}`}</article>`};
 // 되돌리기는 다른 알림이 와도 제 시간 동안 남는다. 그 사이 온 알림은 아래 줄에 보이고, 되돌리기가 끝나면 남은 시간만큼 혼자 남는다
 const act=(s,l,f)=>{const m=$('msg'),un=l==='되돌리기',b=document.createElement('button');b.textContent=l;b.onclick=()=>{m.hidden=true;f()};if(!un&&undoing&&!m.hidden)return undoing(s,b);
  undoing=null;say(s);const t=document.createElement('span');t.textContent=s;m.replaceChildren(t,b);clearTimeout(mt);let x=null,till=0;const end=()=>{undoing=null;const left=x?till-Date.now():0;if(left<500)return m.hidden=true;m.replaceChildren(x);mt=setTimeout(()=>m.hidden=true,left)};mt=setTimeout(end,8000);
@@ -41,14 +40,16 @@ const reveal=id=>$('noteL').querySelector(`[data-id="${CSS.escape(id)}"]`)?.scro
 // PC: 오른쪽 목록에서 고르면 가운데 본문이 그 대사로 간다
 const choose=id=>{unsel();cur=id;const L=shown().filter(T=>T.i>=0).map(T=>({id:T.id,i:T.i})),k=L.findIndex(a=>a.id===id);if(k>=0){walk={t:'note',L,k};hop(L[k].i,true,true)}else{walk=null;paintWalk()}drawNotes();reveal(id)};
 const judge=async(id,st,quiet)=>{const T=byId(id);if(!T||T.st===st)return;const old=T.st,B=shown(),k=B.findIndex(x=>x.id===id);
- try{await setState(id,st)}catch{return say('저장하지 못했습니다')}TH=null;const L=shown(),gone=k>=0&&!L.some(x=>x.id===id),list=$('note').open||wide.matches&&$('row').hidden;
+ try{await setState(id,st)}catch{return say('저장하지 못했습니다')}TH=null;const L=shown(),gone=k>=0&&!L.some(x=>x.id===id),list=$('note').open||wide.matches;
  if(gone&&wide.matches&&cur===id&&!$('read').hidden){const n=L[Math.min(k,L.length-1)];if(n)choose(n.id);else{cur='';walk=null}}render();
  if(gone&&list&&!quiet)act(st?STN[st]+(st==='hold'?'로':'으로')+' 표시했습니다':'처리 전으로 되돌렸습니다','되돌리기',async()=>{await judge(id,old,true);if(wide.matches&&byId(id)&&shown().some(x=>x.id===id))choose(id)})};
+const dropT=T=>{const o=bk.notes?.[T.sheet]?.[T.key];if(!o)return;const old=snap0(o);o.tags=[];o.memo='';o.old=old;touch(o);save();return erase(T.id,old)};
 const cards=box=>{box.addEventListener('click',async e=>{if(e.target.closest('#noteM')){cap+=100;return drawNotes()}const el=e.target.closest('[data-id]');if(!el)return;const id=el.dataset.id,T=byId(id),b=e.target.closest('[data-a]'),a=b?.dataset.a;if(!T)return;
   if(a==='send')return send(id);if(a==='st')return judge(id,b.dataset.v);if(a==='xl')return openXl(items[T.i].row);
   if(a==='rep'){openR.has(id)?openR.delete(id):openR.add(id);box===$('rowL')?drawRow():drawNotes();if(openR.has(id))box.querySelector(`[data-id="${CSS.escape(id)}"] textarea`)?.focus();return}
   if(a==='unrep'){await delReply(b.dataset.r);TH=null;return render()}
-  if(a==='drop'){const o=bk.notes?.[T.sheet]?.[T.key];if(!o)return;const old=snap0(o);o.tags=[];o.memo='';o.old=old;touch(o);save();return erase(T.id,old)}
+  if(a==='drop'){if(box===$('rowL'))closeRow();return dropT(T)}
+  if(a==='edit'){const g=()=>$('text').querySelector(`[data-i="${T.i}"]`);if(!g())jump(T.i,true);const r=g();return r&&pick(r,true)}
   if(a==='go'&&!wide.matches){const L=shown().filter(T=>T.i>=0).map(T=>({id:T.id,i:T.i}));$('note').close();return startWalk('note',L,Math.max(0,L.findIndex(x=>x.id===id)))}
   if(box===$('noteL')&&wide.matches&&cur!==id&&!String(getSelection()))choose(id)});
  box.addEventListener('change',e=>{if(e.target.dataset.a==='sel')judge(e.target.closest('[data-id]').dataset.id,e.target.value)});
@@ -115,12 +116,12 @@ const unlink=async d=>{if(held!==d)return;clearTimeout(d.t);if(d.full)home();els
 $('opin').onchange=async e=>{const L=[...e.target.files];e.target.value='';if(!L.length)return;if(await take(L.map(f=>[f.name.normalize('NFC'),()=>f.text()])))$('team').close()};
 $('pasteY').onclick=async()=>{const t=$('pasteT').value.trim();if(t&&await take([['붙여 넣은 내용',async()=>t]])){$('pasteT').value='';$('team').close()}};
 const drawTeam=()=>{const D=!!window.desk&&!!root,n=bk&&items.length?shown().length:0;$('teamH').textContent=bk?'의견 공유':'더보기';$('tSend').hidden=D;$('tAll').hidden=!D;$('tGet').firstChild.textContent=D?'폰에서 보낸 의견 받기':'의견 받기';$('tName').querySelector('small').textContent=me()||'정하지 않음';$('tCopy').hidden=!bk||!th().length;$('expo').textContent=`${n}개 복사`;$('expo').disabled=!n;$('fmt').value=opt.fmt;const X=loose().reduce((s,g)=>s+g.count,0);$('tLink').hidden=!X;$('tLink').querySelector('small').textContent=X||'';
- $('tDesk').hidden=!window.desk||!!bk;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=!!bk};
+ $('tDesk').hidden=!window.desk||!!bk;$('tApp').hidden=!!bk;$('tDel').hidden=!mineBooks().length;$('tRoot').querySelector('small').textContent=root||'';$('tBack').hidden=!!bk};
 const openTeam=()=>{drawTeam();$('team').showModal();$('team').scrollTop=0};
 document.querySelectorAll('[data-team]').forEach(b=>b.onclick=openTeam);
 $('tSend').onclick=()=>{$('team').close();sendMine()};$('tGet').onclick=()=>$('opin').click();$('tName').onclick=async()=>{await askName(true);drawTeam()};
 $('tAll').onclick=async()=>{bury();if(!await askName())return;$('team').close();const t=exportAll();deliver(`의견_모두_${stamp()}.json`,new Blob([t],{type:'application/json'}),t)};
-$('tFile').onclick=()=>{$('team').close();pickFile(null)};$('tRoot').onclick=()=>{$('team').close();pickRoot()};
+$('tFace').onclick=()=>{$('team').close();faces()};$('tFile').onclick=()=>{$('team').close();pickFile(null)};$('tRoot').onclick=()=>{$('team').close();pickRoot()};
 // ---- 백업
 $('tSave').onclick=async()=>{seal();$('team').close();say('백업 파일을 만드는 중입니다');try{const b=await makeBackup();await deliver(`대본리더_백업_${stamp()}.${/zip/.test(b.type)?'zip':/json/.test(b.type)?'json':'srbackup'}`,b)}catch(x){say(x.message||'백업 파일을 만들지 못했습니다')}};
 $('tLoad').onclick=()=>$('bak').click();
@@ -173,10 +174,10 @@ const dock=()=>{const w=wide.matches;for(const d of['toc','note'])if($(d).open)$
 wide.onchange=dock;
 // 한글 입력 상태에서도 되도록 글자가 아니라 키 자리로 알아본다
 addEventListener('keydown',e=>{if(!wide.matches||!bk||$('read').hidden||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||e.target.closest?.('input,textarea,select'))return;
- const c=e.code,ok=()=>{e.preventDefault();return true};if(c==='Escape'){if(!$('row').hidden)closeRow();else if(cur){cur='';walk=null;drawNotes();paintWalk()}return}
+ const c=e.code,ok=()=>{e.preventDefault();return true};if(c==='Escape'){if(!$('row').hidden)closeRow();else if(cur){unsel();cur='';walk=null;drawNotes();paintWalk()}return}
  if(c==='KeyJ'||c==='KeyK'){ok();const L=shown(),d=c==='KeyJ'?1:-1;if(!L.length)return;let k=L.findIndex(T=>T.id===cur);if(k<0){const p=$('row').hidden?bk.pos||0:sel,a=L.findIndex(T=>T.i>=p);k=d>0?a<0?0:a:a<0?L.length-1:Math.max(0,a-1)}else k=Math.min(L.length-1,Math.max(0,k+d));return choose(L[k].id)}
- const A=$('row').hidden?[]:at(sel),T=$('row').hidden?byId(cur):A.length===1?A[0]:null;if(!T)return;const v={Digit1:'applied',Digit2:'hold',Digit3:'declined',Digit0:'',Numpad1:'applied',Numpad2:'hold',Numpad3:'declined',Numpad0:''}[c];
- if(v!==undefined){ok();judge(T.id,v)}else if(c==='KeyR'){const t=($('row').hidden?$('noteL'):$('rowL')).querySelector(`[data-id="${CSS.escape(T.id)}"] textarea`);if(t){ok();t.focus()}}else if(c==='KeyO'&&canXl()&&T.i>=0){ok();openXl(items[T.i].row)}});
+ const A=$('row').hidden?[]:at(sel),T=byId(cur)||(A.length===1?A[0]:null);if(!T)return;const v={Digit1:'applied',Digit2:'hold',Digit3:'declined',Digit0:'',Numpad1:'applied',Numpad2:'hold',Numpad3:'declined',Numpad0:''}[c];
+ if(v!==undefined){ok();judge(T.id,v)}else if(c==='KeyR'){const t=$('noteL').querySelector(`[data-id="${CSS.escape(T.id)}"] textarea`);if(t){ok();t.focus()}}else if(c==='KeyO'&&canXl()&&T.i>=0){ok();openXl(items[T.i].row)}});
 dock();
 {const o=new ResizeObserver(msgAt);[$('msg'),$('walk'),$('row'),...document.querySelectorAll('dialog,main')].forEach(e=>o.observe(e));addEventListener('resize',msgAt)}
 // ---- 시작

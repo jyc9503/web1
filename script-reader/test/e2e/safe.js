@@ -27,7 +27,7 @@ test('창 두 개: 앞 창이 멈춰 있어도 넘겨받는다',async()=>{
  await read(r);await L.note(r,'1화에서 지어낸 9번째',{memo:'둘째 창'});await p.evaluate(()=>{document.dispatchEvent(new Event('visibilitychange'));dispatchEvent(new Event('pagehide'))});await W(p);await p.close();A.equal((await memos(r)).length,2)});
 test('의견 지우기: 되돌리면 답글까지, 남의 답글이 있으면 먼저 묻는다',async()=>{
  const p=await L.phone();await L.addBook(p,L.book(FILE,L.story()));await p.click('#bGo');await L.note(p,'1화에서 지어낸 2번째',{tag:'말투',memo:'지울 것'});await L.note(p,'1화에서 지어낸 5번째',{tag:'말투'});
- const clear=async t=>{await hush(p);await hit(p,t);if(await p.inputValue('#memo'))await p.fill('#memo','');await p.locator('#tags [aria-pressed=true]').click();await p.click('#rowX')},mk=t=>L.line(p,t).locator('.mk').count();
+ const clear=async t=>{await hush(p);await hit(p,t);if(await p.inputValue('#memo'))await p.fill('#memo','');await p.locator('#tags [aria-pressed=true]').click();await p.click('#rowX')},mk=t=>L.line(p,t).locator('.cm').count();
  await clear('1화에서 지어낸 5번째');await undo(p).waitFor();A.equal(await mk('1화에서 지어낸 5번째'),0);await undo(p).click();await W(p,200);A.equal(await mk('1화에서 지어낸 5번째'),1);
  const o=(await sent(p)).opinions;A.equal(o.length,2);const on=o.find(x=>x.memo==='지울 것').id;await give(p,{replies:[{id:'reply-00001',on,text:'남의 답글',at:1,upd:1}]});await p.locator('#msg').waitFor();
  // 취소

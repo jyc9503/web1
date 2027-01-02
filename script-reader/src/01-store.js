@@ -9,4 +9,4 @@ const put=async(s,k,v)=>{mem[s].set(k,v);const d=await dbOf(s);if(!d)return fals
 const rm=async(s,k)=>{mem[s].delete(k);const d=await dbOf(s);if(d)await new Promise(r=>{try{const t=d.transaction(s,'readwrite');t.objectStore(s).delete(k);t.oncomplete=t.onerror=t.onabort=r}catch{r()}})};
 const load=async s=>{const d=await dbOf(s);if(d)await new Promise(r=>{try{const q=d.transaction(s).objectStore(s).openCursor();q.onsuccess=()=>{const c=q.result;if(!c)return r();mem[s].set(c.key,c.value);c.continue()};q.onerror=()=>r()}catch{r()}})};
 const TAGS=['체크','좋음','말투','어색함','오탈자','길다','설정 확인','연출','질문'];
-let opt={fs:18,lh:1.85,goth:false,face:true,dir:true,chg:true,hideOk:false,fmt:'tag',tags:TAGS};try{Object.assign(opt,JSON.parse(localStorage.getItem('sr-opt')||'{}'))}catch{}
+let opt={fs:18,lh:1.85,theme:'',font:'',see:'all',face:true,dir:true,chg:true,hideOk:false,fmt:'tag',tags:TAGS};try{Object.assign(opt,JSON.parse(localStorage.getItem('sr-opt')||'{}'));if(opt.goth&&!opt.font)opt.font='g';delete opt.goth}catch{}

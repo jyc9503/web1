@@ -42,8 +42,12 @@ $('file').onchange=async e=>{const f=e.target.files[0],up=upId;e.target.value=''
   if(L.length){let ns,o=null,s=-1;try{ns=await parse(buf)}catch(x){return say(x.message||'파일을 열지 못했습니다')}for(const b of L){const v=await likeness(b,buf,ns);if(v>s){s=v;o=b}}
    if(twin.length&&s>=.5)id=o.id;else{const a=await askSame(o,twin.length);if(!a)return;id=a==='up'?o.id:freeId(fn)}}}await ingest(buf,fn,id)};
 $('open').onclick=()=>pickFile(null);
-$('bDel').onclick=()=>{$('set').close();if(bk.sample)return say('예시 대본은 삭제할 수 없습니다');delId=bk.id;$('delN').textContent=`'${bk.name}'을 내 대본에서 지웁니다. 남긴 의견은 보관되어 같은 대본을 다시 열면 돌아옵니다. 원본 엑셀 파일은 지워지지 않습니다.`;$('del').showModal()};
-$('delY').onclick=async()=>{bury();await dropBook(delId);$('del').close();home()};
+// 폴더에서 온 대본은 폴더가 원본이라 지울 것이 없다
+const mineBooks=()=>[...mem.books.values()].filter(b=>!(window.desk&&b.path)).sort((a,b)=>b.at-a.at);
+const drawTidy=()=>$('tidyL').innerHTML=mineBooks().map(b=>`<div class="pp"><span>${esc(nice(b.name))}</span><button data-d="${esc(b.id)}">삭제</button></div>`).join('')||'<p class="none">대본이 없습니다</p>';
+$('tDel').onclick=()=>{$('team').close();drawTidy();$('tidy').showModal()};
+$('tidyL').onclick=e=>{const b=mem.books.get(e.target.closest('[data-d]')?.dataset.d);if(!b)return;delId=b.id;$('delN').textContent=`'${b.name}'을 내 대본에서 지웁니다. 남긴 의견은 보관되어 같은 대본을 다시 열면 돌아옵니다. 원본 엑셀 파일은 지워지지 않습니다.`;$('del').showModal()};
+$('delY').onclick=async()=>{bury();await dropBook(delId);$('del').close();home();drawTidy()};
 // ---- 열 선택 화면
 let cf,R0;
 const col=i=>{let s='';for(i++;i;i=(i-1)/26|0)s=String.fromCharCode(65+(i-1)%26)+s;return s};
@@ -53,11 +57,12 @@ const drawMaps=()=>{const H=heads(R0,cf.head),w=Math.max(0,...R0.slice(cf.head,c
  return`<label class="f"><b>${l}</b><select id="m-${k}" data-k="${k}"><option value="-1">사용 안 함</option>${Array.from({length:w},(_,i)=>`<option value="${i}"${i===c?' selected':''}>${col(i)}열 ${esc((H[i]||'').slice(0,30))}</option>`).join('')}</select><small>${c<0?d:'예: '+esc(ex.join(' / ').slice(0,90)||'값 없음')}</small></label>`}).join('')};
 const pickSheet=async i=>{R0=await src.rows(i);const h=guessHead(R0);cf={sheet:i,head:h,map:guess(R0,h)};drawMaps()};
 const setup=async at=>{$('sheet').innerHTML=src.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');
- if(at!==undefined)await pickSheet(at);else if(bk.cfg&&bk.cfg.sheet<src.names.length){cf=structuredClone(bk.cfg);R0=await src.rows(cf.sheet);drawMaps()}else await pickSheet((await best(src))?.cfg.sheet||0);$('sheet').value=cf.sheet;show('setup')};
+ if(at!==undefined)await pickSheet(at);else if(bk.cfg&&bk.cfg.sheet<src.names.length){cf=structuredClone(bk.cfg);R0=await src.rows(cf.sheet);drawMaps()}else await pickSheet((await best(src))?.cfg.sheet||0);$('sheet').value=cf.sheet;$('splitF').hidden=$('auto').hidden=!bk.cfg;if(bk.cfg){$('split').value=bk.split||'auto';$('split').options[1].disabled=!items.some(mark);$('split').options[2].disabled=!items.some(x=>x.s)}show('setup')};
+$('auto').onclick=async()=>{const r=(await best(src))?.cfg;if(!r)return say('자동으로 찾지 못했습니다');cf=structuredClone(r);R0=await src.rows(cf.sheet);drawMaps();$('sheet').value=cf.sheet;$('split').value='auto'};
 $('sheet').onchange=e=>pickSheet(+e.target.value).catch(()=>say('시트를 열지 못했습니다'));$('head').onchange=e=>{cf.head=+e.target.value;cf.map=guess(R0,cf.head);drawMaps()};
 $('maps').onchange=e=>{cf.map[e.target.dataset.k]=+e.target.value;const id=e.target.id;drawMaps();$(id).focus()};
 $('cancel').onclick=()=>bk.cfg?start():home();
-$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열을 선택하세요');if(bk.cfg&&bk.cfg.sheet!==cf.sheet)return toSheet(cf.sheet,cf);bk.cfg=cf;start()};
+$('go').onclick=()=>{if(cf.map.text<0)return say('대사 열을 선택하세요');const key=c=>JSON.stringify([c.sheet,c.head,F.map(f=>c.map[f[0]]??-1)]);best(src).then(r=>{const m=!r||key(r.cfg)!==key(cf)||$('split').value!=='auto'&&!$('splitF').hidden;if(bk.cfg&&bk.cfg.sheet!==cf.sheet){bk.man=m;return toSheet(cf.sheet,cf)}if(!$('splitF').hidden)bk.split=$('split').value;bk.man=m;bk.cfg=cf;start()})};
 // ---- 시트 바꾸기: 읽던 위치, 읽을 열, 나눈 화를 시트마다 따로 둔다
 // mv: 이 시트를 마지막으로 연 뒤에 대본이 새 버전으로 바뀐 횟수. 한 번이면 다음에 열 때 비교해서 옮긴다
 const PER=['cfg','pos','home','cuts','done','split','at2'];

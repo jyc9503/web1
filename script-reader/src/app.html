@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>대본 리더</title>
 <meta name="claude:search" content="엑셀 게임 대본을 웹소설처럼 읽는 폰용 리더 앱. 엑셀 파일을 열고 화자, 대사, 지문 열을 고르면 대사와 지문이 이어지는 글로 보인다. 캐릭터 얼굴 이미지를 붙이고, 웹소설처럼 화를 나눠 이전 화와 다음 화로 넘기며, 대사마다 분류를 탭해 검토 의견을 남기고 모아서 복사하며, 수정된 엑셀을 이전 버전과 비교하고, 목차와 검색, 글자 크기, 이어 읽기를 쓸 수 있다. 첫 화면은 표지가 놓인 서재이고, 대본을 누르면 회차와 등장인물이 있는 작품 페이지가 열린다. 표지와 작품 페이지는 공식 일러스트를 쓴다. 의견을 남긴 대사에는 붉은 밑줄이 그어진다. 흰 바탕에 진홍색. Excel script reader, visual novel script viewer.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500&display=swap">
 <style>
 /*CSS*/</style></head><body>
 <input type="file" id="file" accept=".xlsx,.xlsm,.csv" hidden><input type="file" id="pic" accept="image/*" hidden><input type="file" id="pics" accept="image/*" multiple hidden><input type="file" id="opin" accept=".json,.txt,application/json,text/plain" multiple hidden><input type="file" id="bak" hidden>
@@ -20,20 +20,22 @@
  <label class="f"><b>시트</b><select id="sheet"></select></label>
  <label class="f"><b>제목 줄</b><select id="head"></select></label>
  <div id="maps"></div>
+ <label class="f" id="splitF"><b>화 나누기</b><select id="split"><option value="auto">자동</option><option value="mark">대본에 적힌 화</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select></label>
+ <button id="auto">자동으로 되돌리기</button>
  <div class="acts"><button id="cancel">취소</button><button class="main" id="go">완료</button></div></main>
 <main id="read" hidden><aside id="sideL" aria-label="목차와 검색"></aside><div id="mid">
- <div id="bar"><div class="w"><button class="bare" id="back" aria-label="화 목록으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="ttl"></span><button class="bare" id="bToc" aria-label="목차와 검색"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button><button class="bare" id="bNote" aria-label="의견 모아 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11h-8l-4 3.5V16H5z"/></svg></button><button class="bare" id="bSet" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></div><div id="prog"></div><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button></div>
+ <div id="bar"><div class="w"><button class="bare" id="back" aria-label="화 목록으로"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span id="ttl"></span><button class="bare" id="bToc" aria-label="목차와 검색"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10"/></svg></button><button class="bare" id="bNote" aria-label="의견 모아 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v11h-8l-4 3.5V16H5z"/></svg></button><button class="bare" id="bView" aria-label="보기 설정"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18L8 5.5 13.5 18M4.4 14h7.2M21 11.5V18M21 14.8a3 3.2 0 1 1-6 0 3 3.2 0 1 1 6 0"/></svg></button><button class="bare" id="bSet" aria-label="더보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.6"/></svg></button></div><div id="prog"></div><button class="upd" hidden>엑셀 파일이 수정되었습니다<b>새 버전 보기</b></button></div>
  <div id="text" class="w"></div></div><aside id="sideR" aria-label="의견"></aside></main>
 <section id="walk" aria-label="이동" hidden><div><span id="wT" role="status"></span><button class="bare" id="wL">목록</button><button id="wB">읽던 곳으로</button><button class="bare" id="wX">여기서 읽기</button></div><button id="wC" aria-label="의견 열기"></button>
  <div class="st" id="wS"><button id="wP">이전</button><button id="wOk">반영함</button><button id="wN">다음</button></div></section>
 <section id="row" aria-label="이 줄에 의견 남기기" hidden><header><span id="rowT"></span><button class="bare" id="rowX">닫기</button></header>
  <div id="rowL"></div>
- <div id="rowM" role="group"><div class="chips" id="tags"></div><textarea id="memo" rows="1" autocomplete="off" placeholder="메모" aria-label="메모"></textarea></div>
- <footer><button id="cut"></button><button id="copy">대사 복사</button><button id="rowOk">반영함</button><button id="rowXl" hidden>엑셀에서 열기</button></footer></section>
+ <div id="rowM" role="group"><div class="chips" id="tags"></div><div class="mr"><textarea id="memo" rows="1" autocomplete="off" placeholder="메모" aria-label="메모"></textarea><button class="main" id="rowGo">완료</button></div></div>
+ <footer><button id="copy">대사 복사</button><button id="rowOk">반영함</button><button id="rowXl" hidden>엑셀에서 열기</button><button id="rowDel">지우기</button></footer></section>
 <div id="msg" role="status" hidden></div>
-<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><div id="tocB"><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><p id="sum"></p><details id="splitF"><summary>화 나누는 기준 바꾸기</summary><select id="split" aria-label="화 나누는 기준"><option value="auto">자동</option><option value="mark">대본에 적힌 화</option><option value="col">장면 구분 열</option><option value="60">짧게, 약 60줄</option><option value="120">보통, 약 120줄</option><option value="200">길게, 약 200줄</option></select><p><small>본문에서 대사를 눌러 직접 나눌 수도 있습니다</small></p></details><div id="tocL"></div></div></dialog>
+<dialog id="toc"><header><h2>목차와 검색</h2><button data-x>닫기</button></header><div id="tocB"><input type="search" id="q" placeholder="대사, 이름 검색" aria-label="대사, 이름 검색"><p id="sum"></p><div id="tocL"></div></div></dialog>
 <dialog id="face"><header><h2>캐릭터 얼굴</h2><button data-x>닫기</button></header>
- <p><small>파일 이름을 캐릭터 이름과 같게 해 주세요<br>예: 유키.png, 유키_웃음.png</small></p>
+ <p><small>모든 대본에 함께 쓰입니다<br>파일 이름을 캐릭터 이름과 같게 해 주세요. 예: 유키.png, 유키_웃음.png</small></p>
  <p style="margin:12px 0"><button class="main" id="bulk">이미지 추가</button></p><div id="faceL"></div></dialog>
 <dialog id="note"><header><h2>의견 모아 보기</h2><button data-x>닫기</button></header>
  <div id="noteB"><div class="nh"><div class="seg" id="noteT" role="group" aria-label="처리 상태로 거르기"></div><button class="bare" data-team>공유</button></div>
@@ -46,19 +48,25 @@
  <div class="chips" id="chgF" style="margin-top:10px"></div><label class="op">본문에 변경 표시<input type="checkbox" id="showC"></label><div id="chgL"></div></dialog>
 <dialog id="cp"><header><h2>복사하기</h2><button data-x>닫기</button></header><p><small>아래 글을 길게 눌러 전체 선택한 뒤 복사하세요</small></p><textarea id="cpT" readonly aria-label="복사할 내용"></textarea></dialog>
 <dialog id="set"><header><h2>더보기</h2><button data-x>닫기</button></header><p id="setF" hidden></p>
- <h3>이 대본</h3><button class="li go" id="bFace">캐릭터 얼굴</button><button class="li go" id="bChg">이전 버전과 비교</button><button class="li go" id="bUp">새 버전 엑셀 열기</button><button class="li go" id="remap">읽을 열 바꾸기</button><button class="li go" id="bDel">이 대본 삭제</button>
- <h3>보기 설정</h3>
+ <button class="li go" id="bChg">이전 버전과 비교</button><button class="li go" id="bUp">새 버전 엑셀 열기</button><button class="li go" id="sView">보기 설정</button><button class="li go" id="remap"><span>읽을 열과 화 나누기</span><small></small></button></dialog>
+<dialog id="view"><header><h2>보기 설정</h2><button data-x>닫기</button></header>
+ <h3>본문에 표시</h3>
+ <div class="op"><span>의견</span><div data-k="see" role="group" aria-label="본문에 표시할 의견"><button data-v="all">모두</button><button data-v="mine">내 의견</button><button data-v="none">숨기기</button></div></div>
+ <label class="op">캐릭터 얼굴<input type="checkbox" id="showF"></label>
+ <label class="op">지문·연출<input type="checkbox" id="showD"></label>
+ <h3>화면과 글자</h3>
+ <div class="op"><span>밝기</span><div data-k="theme" role="group" aria-label="밝기"><button data-v="">기기 설정</button><button data-v="light">라이트</button><button data-v="dark">다크</button></div></div>
+ <div class="op"><span>글꼴</span><div data-k="font" role="group" aria-label="글꼴"><button data-v="g">고딕</button><button data-v="s">명조</button></div></div>
  <div class="op"><span>글자 크기 <small id="fsV"></small></span><div><button id="fsm" aria-label="글자 작게">작게</button><button id="fsp" aria-label="글자 크게">크게</button></div></div>
- <div class="op"><span>줄 간격 <small id="lhV"></small></span><div><button id="lhm" aria-label="줄 간격 좁게">좁게</button><button id="lhp" aria-label="줄 간격 넓게">넓게</button></div></div>
- <label class="op">고딕체로 보기<input type="checkbox" id="goth"></label>
- <label class="op">얼굴 보이기<input type="checkbox" id="showF"></label>
- <label class="op">지문·연출 보이기<input type="checkbox" id="showD"></label></dialog>
+ <div class="op"><span>줄 간격 <small id="lhV"></small></span><div><button id="lhm" aria-label="줄 간격 좁게">좁게</button><button id="lhp" aria-label="줄 간격 넓게">넓게</button></div></div></dialog>
+<dialog id="tidy"><header><h2>대본 삭제</h2><button data-x>닫기</button></header><div id="tidyL"></div></dialog>
 <dialog id="team"><header><h2 id="teamH">의견 공유</h2><button data-x>닫기</button></header>
  <h3>팀 의견</h3><button class="li go" id="tSend">의견 보내기</button><button class="li go" id="tGet">의견 받기</button><button class="li go" id="tAll">폰으로 가져갈 의견 파일</button><button class="li go" id="tName"><span>내 이름</span><small></small></button>
  <details><summary>붙여 넣어 받기</summary><textarea id="pasteT" rows="3" aria-label="받은 의견 내용" placeholder="받은 내용을 붙여 넣으세요"></textarea><button id="pasteY">받기</button></details>
  <button class="li go" id="tLink" hidden><span>연결되지 않은 의견</span><small></small></button>
  <section id="tCopy"><h3>지금 보이는 의견 복사</h3><div class="two"><select id="fmt" aria-label="복사 형식"><option value="tag">분류별로</option><option value="row">대본 순서로</option><option value="tsv">엑셀용 표로</option></select><button id="expo"></button></div></section>
  <section id="tDesk"><h3>대본 폴더</h3><button class="li go" id="tRoot"><span>폴더 바꾸기</span><small></small></button><button class="li go" id="tFile">엑셀 파일 직접 열기</button></section>
+ <section id="tApp"><h3>앱</h3><button class="li go" id="tView">보기 설정</button><button class="li go" id="tFace">캐릭터 얼굴</button><button class="li go" id="tDel">대본 삭제</button></section>
  <section id="tBack"><h3>백업</h3><button class="li go" id="tSave">백업 파일 만들기</button><button class="li go" id="tLoad">백업에서 복원</button></section></dialog>
 <dialog id="link"><header><h2>의견을 대본에 연결</h2><button data-x>닫기</button></header><p><small>파일 이름이 다르면 의견이 저절로 붙지 않습니다. 어느 대본의 의견인지 골라 주세요.</small></p><div id="linkL"></div></dialog>
 <dialog id="odd"><header><h2>이 대본이 맞나요?</h2></header><p id="oddN"></p><div class="acts"><button data-x>취소</button><button class="main" id="oddY">연결</button></div></dialog>

@@ -11,7 +11,7 @@ const book=()=>{const p=bk.home??bk.pos??0,c=epOf(p),nn=th().length,td=todo(),nc
   // 썸네일: 그 화에서 대사가 많은 인물. 앞 화와 같은 그림이 이어지면 다음으로 많은 인물을 쓴다
   const W=Object.entries(w).sort((a,b)=>(a[0]==='주인공')-(b[0]==='주인공')||b[1]-a[1]).map(x=>x[0]),K=W.filter(kit),m=K.find(x=>x!==last)||K[0]||W.find(x=>x!==last)||W[0]||'';last=m;const f=kit(m),u=f?`img/eye/${f}.webp`:url(m),ok=bk.done?.includes(items[E.s].row),cur=k===c&&p>0;
   return`<button class="er${cur?' cur':ok?' ok':''}" data-k="${k}"><span class="th" style="background:${m?`hsl(${hue(m)} 22% 34%)`:'#4a4046'}">${esc([...m][0]||'')}${u?`<img src="${u}" alt="" loading="lazy">`:''}</span><span><b>${E.x&&E.h?`<i>${esc(E.l)}</i>${E.hh||esc(E.h)}`:esc(title(E))}</b><small>${num(len(items.slice(E.s,E.e)))}${n?` · 의견 ${n}`:''}${v?` · 변경 ${v}`:''}</small></span><em>${cur?'읽는 중':ok?'읽음':''}</em></button>`});
- $('eps').innerHTML=(rev?R.reverse():R).join('')||'<p>표시할 대사가 없습니다. 더보기에서 읽을 열을 바꿔 보세요.</p>';bk.at2=E?title(E):'';show('book')};
+ $('eps').innerHTML=(rev?R.reverse():R).join('')||'<p>표시할 대사가 없습니다. 더보기에서 읽을 열을 확인하세요.</p>';bk.at2=E?title(E):'';show('book')};
 // 시트가 여럿이면 여기서 바꾼다. 다른 시트에 의견이 있으면 수를 보여 준다
 const scripts=async(S,now)=>{const on=new Set,N=S.names.map((_,i)=>i).filter(i=>!aux(S,i));try{const all=!(await look(S,now)).sure;for(const i of N)if(all||(await look(S,i)).sure)on.add(i)}catch{}return on};
 // 대본으로 보이는 시트만 고르게 한다. 나머지는 '읽을 열 바꾸기'에 있다
@@ -21,7 +21,7 @@ $('shS').onchange=async e=>{await toSheet(+e.target.value);if(bk&&!$('book').hid
 const toBook=()=>{clearTimeout(sv);walk=back=null;cur='';book();save();const c=$('eps').querySelector('.cur');if(c&&c.getBoundingClientRect().top>innerHeight-120)c.scrollIntoView({block:'center'})};
 $('eps').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const E=eps[+b.dataset.k],p=bk.home??bk.pos??0;delete bk.home;jump(p>=E.s&&p<E.e?p:E.s)};
 $('bGo').onclick=()=>{const p=bk.home??bk.pos??0;delete bk.home;jump(p)};$('bHome').onclick=()=>{save();home()};$('bMore').onclick=()=>$('bSet').click();$('bN2').onclick=()=>openNotes();$('bC2').onclick=()=>changes();
-const stay=f=>()=>{const y=scrollY;f();book();scrollTo(0,y)};$('eO').onclick=stay(()=>rev=true);$('eF').onclick=stay(()=>rev=false);$('tE').onclick=stay(()=>tab='E');$('tC').onclick=stay(()=>tab='C');$('cast').onclick=e=>{const f=e.target.closest('[data-f]');if(f)faces(f.dataset.f)};
+const stay=f=>()=>{const y=scrollY;f();book();scrollTo(0,y)};$('eO').onclick=stay(()=>rev=true);$('eF').onclick=stay(()=>rev=false);$('tE').onclick=stay(()=>tab='E');$('tC').onclick=stay(()=>tab='C');
 const again=()=>{if($('read').hidden){const y=scrollY;$('text').innerHTML='';book();scrollTo(0,y)}else{const p=bk.pos||0;draw();jump(p)}};
 const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;$('prog').style.width=(m>0?Math.min(1,scrollY/m)*100:100)+'%'};
 let st,sv;addEventListener('scroll',()=>{if($('read').hidden||st)return;st=setTimeout(()=>{st=0;if($('read').hidden||!bk||!$('nav'))return;prog();const r=[...$('text').querySelectorAll('.r')].findLast(e=>e.getBoundingClientRect().top<=90);let i=r?+r.dataset.i:eps[ce].s;if($('nav').getBoundingClientRect().top<innerHeight){markDone();if(ce===eps.length-1)i=items.length-1}bk.pos=i;if(back!==null&&!walk&&Math.abs(i-hopAt)>40)settle();if(eps[ce]&&back===null)bk.at2=title(eps[ce]);clearTimeout(sv);sv=setTimeout(save,600)},150)},{passive:true});
@@ -42,26 +42,30 @@ const revive=d=>{if(dead===d){clearTimeout(d.t);dead=null}const p=spot(d.b,d.id)
 $('askY').onclick=()=>$('ask').close('ok');
 // 알림이 끝나기 전에 앱이 닫혀 빈 채로 남은 것. 남의 답글이 있으면 살려 둔다
 const settleBlank=()=>{for(const b of mem.books.values())for(const s in b.notes||{})for(const[k,o]of Object.entries(b.notes[s]))if(o&&isBlank(o))inBook(b,()=>{if(o.old&&repsOn(o.id)){Object.assign(o,o.old);delete o.old;touch(o);save()}else dropNote(s,k)})};
-const unsel=()=>{sweep();$('text').querySelector('.on')?.classList.remove('on');$('row').hidden=true;$('noteB').inert=false};
+const unsel=()=>{sweep();$('text').querySelector('.on')?.classList.remove('on');$('row').hidden=true};
 const mineAt=()=>at(sel).find(T=>T.mine);
-const paintTags=()=>{const o=notes()[items[sel].row],T=mineAt();$('tags').innerHTML=[...new Set([...opt.tags,...(o?.tags||[])])].map(t=>`<button data-t="${esc(t)}" aria-pressed="${!!o?.tags.includes(t)}">${esc(t)}</button>`).join('')};
+const paintTags=()=>{const o=notes()[items[sel].row];$('rowGo').disabled=!o||isBlank(o);$('tags').innerHTML=[...new Set([...opt.tags,...(o?.tags||[])])].map(t=>`<button data-t="${esc(t)}" aria-pressed="${!!o?.tags.includes(t)}">${esc(t)}</button>`).join('')};
 // 이 줄의 의견. 내 것은 답글이나 처리 상태가 있을 때만 카드로 보이고, 평소에는 아래 분류와 메모가 그 자리를 맡는다
-const drawRow=()=>{const A=at(sel),T=A.find(T=>T.mine),L=A.filter(x=>!x.mine||x.replies.length||x.st&&x.st!=='applied'||A.length>1),S=$('rowL').scrollTop;$('rowL').hidden=!L.length;$('row').classList.toggle('has',!!L.length);$('rowL').innerHTML=L.map(x=>card(x,{full:wide.matches,open:true})).join('');$('rowL').scrollTop=S;
- $('rowOk').hidden=!T||L.includes(T);$('rowOk').setAttribute('aria-pressed',!!T?.st);$('rowM').setAttribute('aria-label',L.length?'내 의견':'의견');paintTags()};
+const drawRow=()=>{const A=at(sel),T=A.find(T=>T.mine),L=wide.matches?[]:A.filter(x=>!x.mine||x.replies.length||x.st&&x.st!=='applied'||A.length>1),S=$('rowL').scrollTop;$('rowL').hidden=!L.length;$('row').classList.toggle('has',!!L.length);$('rowL').innerHTML=L.map(x=>card(x,{open:true})).join('');$('rowL').scrollTop=S;
+ $('rowDel').hidden=!T;$('rowOk').hidden=!T||wide.matches||L.includes(T);$('rowOk').setAttribute('aria-pressed',!!T?.st);$('rowM').setAttribute('aria-label',L.length?'내 의견':'의견');paintTags()};
 $('rowOk').onclick=()=>{const T=mineAt();if(T)judge(T.id,T.st?'':'applied')};
 const seen=el=>{if(wide.matches)return;const o=el.getBoundingClientRect().bottom+16-$('row').getBoundingClientRect().top;if(o>0)scrollBy(0,o);rowY=scrollY};
-const pick=el=>{unsel();sel=+el.dataset.i;el.classList.add('on');if(wide.matches&&walk?.t==='note'){walk=null;cur='';drawNotes();paintWalk()}const x=items[sel],a=eps[ce].s===sel;$('rowT').textContent=`엑셀 ${x.row}행${x.n?' · '+x.n:''}`;$('rowXl').hidden=!canXl();was0=snap0(notes()[x.row]);$('memo').value=notes()[x.row]?.memo||'';$('cut').hidden=!sel;$('cut').textContent=a?'앞 화와 합치기':'여기서 새 화';$('rowL').scrollTop=0;drawRow();$('row').hidden=false;$('noteB').inert=wide.matches;grow();seen(el)};
+// PC: 의견이 있는 줄을 누르면 오른쪽 목록에서 그 의견을 펴고, 없는 줄이면 목록 아래에 쓰는 칸을 연다. 목록은 늘 보인다
+const point=T=>{if(!shown().some(x=>x.id===T.id)){nst=T.st==='hold'?'hold':T.st?'done':'todo';if(!pass(T))nf=np=''}walk=null;cur=T.id;drawNotes();paintWalk();reveal(T.id)};
+const pick=(el,write)=>{unsel();sel=+el.dataset.i;el.classList.add('on');const A=at(sel);if(wide.matches){if(A.length&&!write)return point(A.find(T=>T.id===cur)||A.find(T=>!T.st)||A[0]);if(!A.some(T=>T.id===cur)){walk=null;cur='';drawNotes();paintWalk()}}const x=items[sel];$('rowT').textContent=`엑셀 ${x.row}행${x.n?' · '+x.n:''}`;$('rowXl').hidden=!canXl();was0=snap0(notes()[x.row]);$('memo').value=notes()[x.row]?.memo||'';$('rowL').scrollTop=0;drawRow();$('row').hidden=false;grow();seen(el);if(wide.matches){$('memo').focus({preventScroll:true});if(cur)reveal(cur)}};
 const grow=()=>{const m=$('memo');m.style.height='auto';m.style.height=Math.min(132,m.scrollHeight+2)+'px'};
 let rowY=0;addEventListener('scroll',()=>{if(!wide.matches&&!$('row').hidden&&document.activeElement.tagName!=='TEXTAREA'&&Math.abs(scrollY-rowY)>60)unsel()},{passive:true});$('memo').onblur=()=>rowY=scrollY;
-$('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();if(d&&back!==null&&!walk)settle();return d?jump(eps[ce+d].s):toBook()}const f=e.target.closest('[data-f]');if(f)return faces(f.dataset.f);const r=e.target.closest('.r');if(!r||String(getSelection()))return;r.classList.contains('on')?unsel():pick(r)};
-$('text').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('r')){e.preventDefault();pick(e.target);$('tags').querySelector('button')?.focus()}};
+$('text').onclick=e=>{const g=e.target.closest('[data-e]');if(g){const d=+g.dataset.e;if(d>=0)markDone();if(d&&back!==null&&!walk)settle();return d?jump(eps[ce+d].s):toBook()}const r=e.target.closest('.r');if(!r||String(getSelection()))return;if(!r.classList.contains('on'))return pick(r);unsel();if(wide.matches&&cur){cur='';drawNotes()}};
+$('text').onkeydown=e=>{if(e.key==='Enter'&&e.target.classList.contains('r')){e.preventDefault();pick(e.target);if(!$('row').hidden&&!wide.matches)$('tags').querySelector('button')?.focus()}};
 $('row').onkeydown=e=>{if(e.key==='Escape'){e.stopPropagation();closeRow()}};
 const closeRow=()=>{const i=sel;unsel();$('text').querySelector(`[data-i="${i}"]`)?.focus({preventScroll:true})};
 // 의견은 누르는 즉시 저장한다. 분류도 메모도 없으면 지운다. 내용을 고치면 다시 처리할 의견이 된다
 const edit=(fn,soon)=>{const x=items[sel],N=notes(),had=N[x.row],o=had||{tags:[],memo:'',at:Date.now()},st=mineAt()?.st;fn(o);const full=!isBlank(o);if(full)delete o.old;else if(was0)o.old=was0;if(full||had){N[x.row]=o;touch(o,x);jotDown(src.names[bk.cfg.sheet],x.row,o);if(st&&full)setState(o.id,'')}empty=full?null:{b:bk,s:src.names[bk.cfg.sheet],r:x.row};
  TH=null;repaint();drawRow();const el=$('text').querySelector(`[data-i="${sel}"]`);if(el)seen(el);soon?saveSoon():save();changed()};
 $('tags').onclick=e=>{const t=e.target.closest('[data-t]')?.dataset.t;if(!t)return;edit(o=>o.tags=o.tags.includes(t)?o.tags.filter(y=>y!==t):[...o.tags,t]);[...$('tags').children].find(b=>b.dataset.t===t)?.focus({preventScroll:true})};
-$('memo').oninput=e=>{edit(o=>o.memo=e.target.value,true);grow()};$('memo').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();closeRow()}};
-$('cut').onclick=()=>{const r=items[sel].row,a=eps[ce].s===sel;bk.cuts={...bk.cuts,[r]:a?0:1};bk.pos=sel;resplit();say(a?'앞 화와 합쳤습니다':`여기부터 ${lab(ce)}입니다`)};
+$('memo').oninput=e=>{edit(o=>o.memo=e.target.value,true);grow()};$('memo').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();finish()}};
+// 완료: 의견은 이미 저장되어 있다. 누가 남겼는지 보이도록 이름이 없으면 처음 한 번 묻는다
+let asked=false;const finish=async()=>{const T=mineAt();closeRow();if(!T)return;if(!me()&&!bk.sample&&!asked){asked=true;await askName();TH=null;repaint()}const n=at(T.i).find(x=>x.mine);if(n&&wide.matches)point(n)};
+$('rowGo').onclick=finish;$('rowDel').onclick=()=>{const T=mineAt();closeRow();if(T)dropT(T)};
 const copyText=async(t,ok)=>{try{await navigator.clipboard.writeText(t);say(ok)}catch{$('cpT').value=t;$('cp').showModal();$('cpT').select()}};
 $('rowX').onclick=closeRow;$('copy').onclick=()=>{const x=items[sel];copyText(`[${x.row}행] ${x.n?x.n+': ':''}${x.t||x.d||x.s}`,'복사했습니다');unsel()};$('rowXl').onclick=()=>openXl(items[sel].row);
